@@ -487,6 +487,16 @@ app.use(express.static(path.join(__dirname, "../frontend/public"), {
   },
 }));
 
+// /r/ proxy route — serves images/icons from frontend/public without exposing folder structure in DevTools
+app.use("/r", express.static(path.join(__dirname, "../frontend/public"), {
+  maxAge: STATIC_CACHE_MAX_AGE * 1000,
+  setHeaders: (res, filePath) => {
+    res.setHeader("Cache-Control", `public, max-age=${STATIC_CACHE_MAX_AGE}`);
+    res.removeHeader("SourceMap");
+    res.removeHeader("X-SourceMap");
+  },
+}));
+
 app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   maxAge: STATIC_CACHE_MAX_AGE * 1000,
   setHeaders: (res, filePath) => {
