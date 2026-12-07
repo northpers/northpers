@@ -1,0 +1,100 @@
+<!--
+  NORTHLINE CHAT WIDGET - CANONICAL
+  ============================================================
+  Sumber tunggal untuk chat-widget di seluruh halaman.
+  Jangan edit markup ini secara manual di halaman lain.
+  Ubah file ini lalu jalankan:  node update_chat_widget.js
+  UI disamakan dengan AppNorthChatStore (header putih, bubble bulat,
+  wallpaper, quick reply biru, kartu produk).
+  ============================================================
+-->
+<div id="ncw-widget" class="fixed z-[999] bg-white shadow-2xl flex flex-col origin-bottom-right scale-0 opacity-0 pointer-events-none transition-all duration-300 w-full h-[100dvh] top-0 left-0 md:w-[380px] md:h-[600px] md:bottom-20 md:right-5 md:left-auto md:top-auto border border-gray-200 overflow-hidden">
+
+    <!-- HEADER -->
+    <div class="h-[55px] bg-white border-b flex items-center px-1 gap-3 shrink-0">
+        <button id="chat-close" type="button" aria-label="Tutup chat" class="shrink-0 cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+            <img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F" class="w-6 h-6" alt=""
+                loading="lazy">
+        </button>
+        <div class="relative shrink-0">
+            <img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
+                class="w-[40px] h-[40px] border-[1px] rounded-full object-cover" alt="Northpers" loading="lazy">
+        </div>
+        <div class="flex-1 min-w-0">
+            <h2 class="text-[15px] truncate flex items-center">
+                <span class="bg-red-600 py-[1px] px-2 rounded text-white text-[9px] mr-1">Mall | Ori</span>NorthPers Official
+            </h2>
+            <div class="flex items-center gap-1 text-[11px] text-neutral-500">
+                <span id="ncw-online-dot" class="w-1.5 h-1.5 bg-green-500 rounded-full shrink-0"></span>
+                <span id="ncw-seller-status">Online</span>
+                <span>|</span>
+                <span class="text-[#DF414F]">10RB+ pembeli kembali</span>
+            </div>
+        </div>
+        <div class="relative shrink-0 flex items-center">
+            <button id="ncw-menu-btn" type="button" aria-label="Menu chat"
+                class="cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+                <img src="https://img.icons8.com/?size=100&id=98963&format=png&color=737373" class="w-5 h-5" alt=""
+                    loading="lazy">
+            </button>
+
+            <div id="ncw-menu" class="chat-menu-panel">
+                <div class="absolute -top-1.5 right-2 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
+                <button type="button" data-chat-action="clear" class="chat-menu-item">
+                    <img src="https://img.icons8.com/?size=100&id=nerFBdXcYDve&format=png&color=DF414F" alt="" loading="lazy">
+                    <span>Hapus Riwayat</span>
+                </button>
+                <button type="button" data-chat-action="chatstore" class="chat-menu-item">
+                    <img src="https://img.icons8.com/?size=100&id=38977&format=png&color=DF414F" alt="" loading="lazy">
+                    <span>Chat Northpers</span>
+                </button>
+                <button type="button" data-chat-action="share" class="chat-menu-item">
+                    <img src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=DF414F" alt="" loading="lazy">
+                    <span>Share</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESAN -->
+    <div id="ncw-messages" class="chat-wallpaper chat-scroll flex-1 overflow-y-auto p-2 space-y-3">
+        <div id="ncw-welcome" class="flex justify-start mb-1">
+            <div class="flex flex-col max-w-[95%]">
+                <div class="chat-bubble chat-bubble--bot flex flex-col gap-1">
+                    <span class="ncw-welcome-text" style="transition:transform .3s ease,opacity .3s ease;">Hi 👋 Selamat datang di Northpers!</span>
+                </div>
+                <div class="flex items-center justify-between border-t border-neutral-200 mt-1 pt-1">
+                    <span class="text-[12px] text-neutral-400">Dikirim oleh Northpers</span>
+                    <span class="text-[10px] text-neutral-400" data-ncw-time></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK REPLY -->
+    <div id="ncw-quick-replies" class="flex gap-2 overflow-x-auto scrollbar-hide px-3 py-2 bg-white border-t"></div>
+
+    <!-- INPUT -->
+    <div id="keyboard-target" class="bg-white border-t p-3 flex items-center gap-2 transition-all duration-200">
+        <input id="ncw-input" type="text" maxlength="1000" autocomplete="off" placeholder="Tulis Pesan..."
+            class="flex-1 h-8 border rounded-full px-4 text-sm outline-none focus:border-[#DF414F]">
+        <button id="ncw-send" type="button" aria-label="Kirim pesan"
+            class="border rounded-full p-1 hover:bg-neutral-50 transition cursor-pointer">
+            <img src="https://img.icons8.com/?size=100&id=bmqaSU1DN4QP&format=png&color=737373" class="w-6 h-6" alt=""
+                loading="lazy">
+        </button>
+    </div>
+
+    <!-- SHIM: script chat lama (AppNorthAiService.js) mencari id ini saat load.
+         Disembunyikan supaya tidak bentrok & tidak error. -->
+    <input id="chat-input" type="text" aria-hidden="true" tabindex="-1" style="display:none !important;">
+    <button id="send-message" type="button" aria-hidden="true" tabindex="-1" style="display:none !important;"></button>
+    <div id="chat-messages" aria-hidden="true" style="display:none !important;"></div>
+    <div id="chat-header-status" aria-hidden="true" style="display:none !important;"></div>
+    <div id="quick-questions" aria-hidden="true" style="display:none !important;"></div>
+    <button id="chat-menu-btn" type="button" aria-hidden="true" style="display:none !important;"></button>
+    <div id="chat-dropdown" aria-hidden="true" style="display:none !important;"></div>
+    <button id="menu-hapus-riwayat" type="button" aria-hidden="true" style="display:none !important;"></button>
+    <button id="menu-chat-northline" type="button" aria-hidden="true" style="display:none !important;"></button>
+    <button id="menu-share" type="button" aria-hidden="true" style="display:none !important;"></button>
+</div>

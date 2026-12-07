@@ -5,5 +5,8 @@
     "@simplewebauthn/server": "^13.3.2",
     "axios": "^1.16.1",
     "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^5.9.1"
   }
 }

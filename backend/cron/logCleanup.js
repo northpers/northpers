@@ -5,7 +5,14 @@ async function cleanupOldLogs() {
         const days = 30;
         const [result1] = await db.execute(`DELETE FROM server_logs WHERE created_at < DATE_SUB(NOW(), INTERVAL ${days} DAY)`);
         const [result2] = await db.execute(`DELETE FROM visitor_sessions WHERE last_visit < DATE_SUB(NOW(), INTERVAL ${days} DAY)`);
-        console.log(`[LogCleanup] Removed ${result1.affectedRows} server_logs, ${result2.affectedRows} visitor_sessions older than ${days} days`);
+        let analyticsDeleted = 0;
+        try {
+            const [result3] = await db.execute('DELETE FROM analytics_events WHERE created_at < DATE_SUB(NOW(), INTERVAL 180 DAY)');
+            analyticsDeleted = result3.affectedRows;
+        } catch (err) {
+            if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+        }
+        console.log(`[LogCleanup] Removed ${result1.affectedRows} server_logs, ${result2.affectedRows} visitor_sessions, ${analyticsDeleted} analytics_events`);
     } catch (err) {
         console.error('[LogCleanup] Error:', err.message);
     }

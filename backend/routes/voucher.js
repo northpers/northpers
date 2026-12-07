@@ -4,8 +4,82 @@ const db = require('../config/db');
 const jwt = require('jsonwebtoken');
 const { VOUCHERS, findVoucher, isVoucherExpired, isVoucherClaimable, toPublicVoucher } = require('../voucher');
 const { cachedQuery, invalidate, invalidateByPrefix } = require('../config/redis');
+const guestVouchers = require('../guestVouchers');
 
 const JWT_SECRET = process.env.JWT_SECRET;
+
+function getClientIp(req) {
+  return guestVouchers.getGuestClientIp(req);
+}
+
+async function ensureGuestClaimsTable() {
+  return guestVouchers.ensureGuestClaimsTable();
+}
+
+async function getGuestClaims(ip) {
+  return guestVouchers.getGuestClaimsMap(ip);
+}
+
+// ========== GUEST ROUTES (no auth required) ==========
+
+router.get('/guest', async (req, res) => {
+  try {
+    await ensureGuestClaimsTable();
+    const ip = getClientIp(req);
+    const claims = await getGuestClaims(ip);
+    const list = VOUCHERS.filter((v) => v.group === 'guest').map((v) => {
+      const pub = toPublicVoucher(v);
+      const expired = isVoucherExpired(v);
+      pub.expired = expired;
+      pub.claimable = !expired && !claims[v.code];
+      pub.claimed = !!claims[v.code];
+      pub.used = claims[v.code] === 'used';
+      pub.claimStatus = claims[v.code] || null;
+      return pub;
+    });
+    res.json({ success: true, vouchers: list });
+  } catch (err) {
+    console.error('guest vouchers error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/claim/guest/:code', async (req, res) => {
+  try {
+    await ensureGuestClaimsTable();
+    const ip = getClientIp(req);
+    const code = String(req.params.code || '').trim();
+    const voucher = findVoucher(code);
+    if (!voucher || voucher.group !== 'guest') {
+      return res.status(404).json({ success: false, message: 'Voucher guest tidak ditemukan' });
+    }
+    if (isVoucherExpired(voucher)) {
+      return res.status(400).json({ success: false, message: 'Voucher sudah kedaluwarsa' });
+    }
+    const claims = await getGuestClaims(ip);
+    if (claims[code]) {
+      return res.status(400).json({ success: false, message: claims[code] === 'used' ? 'Voucher sudah dipakai pada perangkat ini' : 'Voucher sudah diklaim pada perangkat ini' });
+    }
+    try {
+      await db.execute(
+        'INSERT INTO voucher_guest_claims (client_ip, voucher_code, claimed_at) VALUES (?, ?, NOW())',
+        [ip, code]
+      );
+      await invalidate(`guest:claims:${ip}`);
+    } catch (e) {
+      if (e.code === 'ER_DUP_ENTRY') {
+        return res.status(400).json({ success: false, message: 'Voucher sudah diklaim pada perangkat ini' });
+      }
+      throw e;
+    }
+    res.json({ success: true, message: 'Voucher berhasil diklaim', voucher: toPublicVoucher(voucher) });
+  } catch (err) {
+    console.error('guest voucher claim error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ========== AUTHENTICATED ROUTES (require login) ==========
 
 async function verifyToken(req, res, next) {
   let token = null;
@@ -18,7 +92,7 @@ async function verifyToken(req, res, next) {
   }
   if (!token) return res.status(401).json({ success: false, message: 'Unauthorized' });
   try {
-        const authData = jwt.verify(token, JWT_SECRET);
+    const authData = jwt.verify(token, JWT_SECRET);
     const [[user]] = await db.execute("SELECT auth_version FROM user_northline WHERE id = ?", [authData.id]);
     if (!user || (authData.authVersion || 0) !== user.auth_version) {
       return res.status(401).json({ success: false, message: "Sesi berakhir, silakan login ulang" });
@@ -29,8 +103,6 @@ async function verifyToken(req, res, next) {
     return res.status(401).json({ success: false, message: 'Invalid token' });
   }
 }
-
-router.use(verifyToken);
 
 async function getUserFlags(userId) {
   const cacheKey = `user:flags:${userId}`;
@@ -49,6 +121,8 @@ async function getUserFlags(userId) {
     };
   });
 }
+
+router.use(verifyToken);
 
 async function getClaims(userId) {
   const cacheKey = `user:claims:${userId}`;

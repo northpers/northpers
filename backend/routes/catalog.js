@@ -6,8 +6,24 @@ const fs = require("fs");
 const path = require("path");
 const flashDiscount = require("../utils/flashDiscount");
 const { aiRecAllowed } = require("../utils/aiRecGate");
-const { sendCopilotPrompt } = require("../services/copilotAiClient");
+const { sendWithFallback } = require("../services/aiModelRouter");
 const { filterCatalogProducts } = require("../utils/catalogFilters");
+const catalogStore = require("../services/catalogStore");
+function overridesMtimeMs() {
+  try {
+    return catalogStore.sourceMtimeMs
+      ? catalogStore.sourceMtimeMs()
+      : fs.statSync(catalogStore.OVERRIDES_PATH).mtimeMs;
+  } catch (e) {
+    return 0;
+  }
+}
+
+// Katalog aktif = NORTHLINE_CATALOG statis + override admin (hidden/update/custom)
+function getMergedCatalog() {
+  return catalogStore.getMerged(NORTHLINE_CATALOG);
+}
+
 const { loadStorePolicies } = require("../utils/storePolicies");
 
 const SIZE_EXTRA = { S: 0, M: 500, L: 1000, XL: 1500, XXL: 2000 };
@@ -458,6 +474,11 @@ function getProductCode(id) {
 const FEATURED_IDS = [13, 12, 11, 10, 9, 8];
 
 function getCategories(product) {
+  if (Array.isArray(product && product.categories) && product.categories.length) {
+    return product.categories
+      .map((item) => String(item == null ? "" : item).toLowerCase().trim())
+      .filter(Boolean);
+  }
   const n = String(product.name || "").toLowerCase();
   const cats = [];
   if (/hoodie/.test(n)) cats.push("hoodie");
@@ -470,11 +491,11 @@ function getCategories(product) {
 function findCatalogProduct(ref) {
   if (!ref) return null;
   const key = String(ref).trim().toLowerCase();
-  let p = NORTHLINE_CATALOG.find((x) => getProductCode(x.id) === key);
+  let p = getMergedCatalog().find((x) => getProductCode(x.id) === key);
   if (!p) {
     const idMatch = key.match(/^\d+$/);
     if (idMatch) {
-      p = NORTHLINE_CATALOG.find((x) => String(x.id) === key);
+      p = getMergedCatalog().find((x) => String(x.id) === key);
     }
   }
   return p || null;
@@ -597,6 +618,7 @@ function computeUnitPrice(catalogProduct, model, size, sizeGroup) {
 
 let productsCache = null;
 let productsCacheAt = 0;
+let productsCacheMtime = -1;
 const PRODUCTS_CACHE_TTL = 30 * 1000;
 
 async function applyFlashPrices(list) {
@@ -616,10 +638,11 @@ async function applyFlashPrices(list) {
 
 router.get("/products", async (req, res) => {
   let list;
-  if (productsCache && Date.now() - productsCacheAt < PRODUCTS_CACHE_TTL) {
+  const overridesMtime = overridesMtimeMs();
+  if (productsCache && productsCacheMtime === overridesMtime && Date.now() - productsCacheAt < PRODUCTS_CACHE_TTL) {
     list = productsCache;
   } else {
-    list = NORTHLINE_CATALOG.map(withCode);
+    list = getMergedCatalog().map(withCode);
     try {
       const [rows] = await db.execute(
         "SELECT product_id, COUNT(*) c, AVG(rating) a FROM product_reviews GROUP BY product_id",
@@ -645,6 +668,7 @@ router.get("/products", async (req, res) => {
     }
     productsCache = list;
     productsCacheAt = Date.now();
+    productsCacheMtime = overridesMtime;
   }
   const result = await applyFlashPrices(list);
   if (!(await aiRecAllowed(req))) {
@@ -735,7 +759,7 @@ router.get("/reviews", async (req, res) => {
       });
 
       const reviewMap = new Map();
-      NORTHLINE_CATALOG.forEach((p) => {
+      getMergedCatalog().forEach((p) => {
         const m = prodMeta[p.id] || { totalReviews: 0, avgRating: 0 };
         reviewMap.set(p.id, {
           id: p.id,
@@ -759,25 +783,6 @@ router.get("/reviews", async (req, res) => {
       Object.keys(reviewMap).forEach((id) => {
         if (!byProduct[id]) byProduct[id] = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
         reviewMap.get(id).ratingCounts = byProduct[id];
-      });
-
-      // Produk id baru tanpa review DB -> isi otomatis dari template AI
-      NORTHLINE_CATALOG.forEach((p) => {
-        const meta = reviewMap.get(p.id);
-        if (!meta || meta.totalReviews > 0) return;
-        const tpl = aiReviewsForProduct(p.id);
-        if (!tpl.length) return;
-        const groups = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-        tpl.forEach((r) => {
-          groups[Math.min(5, Math.max(1, r.rating || 5))]++;
-        });
-        meta.totalReviews = 16 + tpl.length;
-        meta.avgRating =
-          Math.round(
-            (tpl.reduce((s, r) => s + (r.rating || 5), 0) / tpl.length) * 10,
-          ) / 10;
-        meta.ratingCounts = groups;
-        meta.aiGenerated = true;
       });
 
       const totalReviews = rows.length;
@@ -813,56 +818,12 @@ router.get("/reviews", async (req, res) => {
         createdAt: r.created_at,
       }));
 
-      // Review virtual dari template AI untuk produk baru (tanpa review DB)
-      if ((!productId || reviews.length === 0) && aiReviewTemplates.generatedAt) {
-        const virtualTargets =
-          productId && reviews.length === 0
-            ? [String(productId)]
-            : NORTHLINE_CATALOG.map((p) => String(p.id));
-        const aiCreatedAt = new Date(aiReviewTemplates.generatedAt)
-          .toISOString()
-          .slice(0, 19)
-          .replace("T", " ");
-        virtualTargets.forEach((pid) => {
-          if (reviews.some((r) => String(r.productId) === pid)) return;
-          const tpl = aiReviewsForProduct(pid);
-          if (!tpl.length) return;
-          tpl.forEach((r, i) => {
-            reviews.push({
-              id: -pid - 1 - i,
-              productId: Number(pid),
-              productName:
-                (reviewMap.get(Number(pid)) || {}).name || null,
-              productImage:
-                (reviewMap.get(Number(pid)) || {}).image || null,
-              userName: r.username || "Pembeli Northline",
-              userAvatar: null,
-              rating: Math.min(5, Math.max(1, r.rating || 5)),
-              ratingBahan: null,
-              ratingUkuran: null,
-              ratingWarna: null,
-              variantColor: null,
-              variantSize: null,
-              variantModel: null,
-              images: [],
-              verified: true,
-              replyText: null,
-              replyAt: null,
-              replyBy: null,
-              text: r.text || "",
-              createdAt: aiCreatedAt,
-              aiGenerated: true,
-            });
-          });
-        });
-      }
-
       return {
         success: true,
         totalReviews,
         avgRating: avg,
         ratingCounts: allCounts,
-        aiGenerated: aiReviewTemplates.generatedAt > 0,
+        aiGenerated: false,
         products: Array.from(reviewMap.values()).filter(
           (p) => p.totalReviews > 0,
         ),
@@ -899,10 +860,12 @@ const aiReviewTemplates = loadAiReviewTemplates();
 
 const AI_PICK_COUNT = 10;
 let aiPickCache = null;
+let aiPickCacheMtime = -1;
 
 function aiPickIds() {
-  if (aiPickCache) return aiPickCache;
-  if (!Array.isArray(NORTHLINE_CATALOG) || NORTHLINE_CATALOG.length === 0) {
+  const overridesMtime = overridesMtimeMs();
+  if (aiPickCache && aiPickCacheMtime === overridesMtime) return aiPickCache;
+  if (!Array.isArray(getMergedCatalog()) || getMergedCatalog().length === 0) {
     if (aiReviewTemplates && Array.isArray(aiReviewTemplates.recommended)) {
       aiPickCache = new Set(aiReviewTemplates.recommended.map(Number));
     } else {
@@ -911,19 +874,20 @@ function aiPickIds() {
     return aiPickCache;
   }
   aiPickCache = new Set(
-    NORTHLINE_CATALOG
+    getMergedCatalog()
       .slice()
       .sort((a, b) => Number(b.id) - Number(a.id))
       .slice(0, AI_PICK_COUNT)
       .map((p) => Number(p.id))
   );
+  aiPickCacheMtime = overridesMtime;
   return aiPickCache;
 }
 
 function aiReviewsForProduct(productId) {
   const tpl = aiReviewTemplates;
   if (!tpl || !tpl.generatedAt) return [];
-  const product = NORTHLINE_CATALOG.find(
+  const product = getMergedCatalog().find(
     (p) => p.id === Number(productId) || p.id === parseInt(productId) || String(p.id) === String(productId),
   );
   if (!product) return [];
@@ -974,7 +938,7 @@ router.post("/ai-reviews/generate", async (req, res) => {
       });
     }
 
-    const lines = NORTHLINE_CATALOG.map((p) => {
+    const lines = getMergedCatalog().map((p) => {
       const cats = getCategories(p).join("/") || "default";
       const kids = p.sizesChildren && p.sizesChildren.length ? "/kids" : "";
       return [
@@ -988,21 +952,15 @@ router.post("/ai-reviews/generate", async (req, res) => {
       ].join("|");
     }).join("\n");
 
-    const prompt = `Analisis data katalog brand fashion Northline berikut (format: id|nama|kategori|warna|harga|modelStyle|stock):\n\n${lines}\n\nInstruksi:\n1. Bandingkan SEMUA produk, lalu pilih 3 id TERBAIK untuk direkomendasikan AI (pertimbangkan desain, nilai harga, kesan premium, non-kids).\n2. Buat template review konsumen realistis per kategori yang relevan: shortsleeve, longsleeve, hoodie, workshirt, kids, default. Tiap kategori maksimal 2 review.\n3. Username: nama orang Indonesia (variasi). Rating: 4 atau 5. Teks: 1-2 kalimat, bahasa Indonesia natural, PUJI bahan/kualitas/boxy/kenyamanan sesuai kategori (shortsleeve=kaos, hoodie=hoodie, dll), TANPA emoji, TANPA hashtag.\n4. Kategori yang tidak mewakili produk apa pun: isi [] (default WAJIB diisi 2 review, kids WAJIB diisi bila ada ukuran anak).\n\nJAWAB HANYA SATU JSON VALID (tanpa markdown, tanpa teks lain):\n{"recommended":[3 id terbaik],"stores":{"shortsleeve":[{"username":"...","rating":5,"text":"..."},{"username":"...","rating":4,"text":"..."}],"longsleeve":[...],"hoodie":[...],"workshirt":[...],"kids":[...],"default":[...]}}`;
+    const prompt = `Analisis data katalog brand fashion Northpers berikut (format: id|nama|kategori|warna|harga|modelStyle|stock):\n\n${lines}\n\nInstruksi:\n1. Bandingkan SEMUA produk, lalu pilih 3 id TERBAIK untuk direkomendasikan AI (pertimbangkan desain, nilai harga, kesan premium, non-kids).\n2. Buat template review konsumen realistis per kategori yang relevan: shortsleeve, longsleeve, hoodie, workshirt, kids, default. Tiap kategori maksimal 2 review.\n3. Username: nama orang Indonesia (variasi). Rating: 4 atau 5. Teks: 1-2 kalimat, bahasa Indonesia natural, PUJI bahan/kualitas/boxy/kenyamanan sesuai kategori (shortsleeve=kaos, hoodie=hoodie, dll), TANPA emoji, TANPA hashtag.\n4. Kategori yang tidak mewakili produk apa pun: isi [] (default WAJIB diisi 2 review, kids WAJIB diisi bila ada ukuran anak).\n\nJAWAB HANYA SATU JSON VALID (tanpa markdown, tanpa teks lain):\n{"recommended":[3 id terbaik],"stores":{"shortsleeve":[{"username":"...","rating":5,"text":"..."},{"username":"...","rating":4,"text":"..."}],"longsleeve":[...],"hoodie":[...],"workshirt":[...],"kids":[...],"default":[...]}}`;
 
-    const [models] = await db.execute(
-      "SELECT model_id FROM ai_models WHERE provider='copilot' AND enabled=1 ORDER BY is_active DESC, id ASC LIMIT 1",
-    );
-    if (models.length === 0) {
-      throw new Error("Belum ada model GitHub Copilot aktif. Sinkronkan model Copilot dari halaman admin.");
-    }
-    const raw = await sendCopilotPrompt({
-      model: models[0].model_id,
+    const aiResult = await sendWithFallback({
       prompt,
       systemPrompt:
         "Kamu asisten analis data e-commerce. Sampaikan JSON valid saja, tanpa kata pengantar.",
       timeout: 180000,
     });
+    const raw = aiResult.reply;
     const fenced = raw.match(/```json\s*([\s\S]*?)```/i);
     const plain = raw.match(/\{[\s\S]*\}/);
     const jsonText = (fenced ? fenced[1] : plain ? plain[0] : "").trim();
@@ -1018,7 +976,7 @@ router.post("/ai-reviews/generate", async (req, res) => {
       .map(Number)
       .filter((n) => Number.isFinite(n));
     aiReviewTemplates.stores = parsed.stores;
-    aiReviewTemplates.catalogIds = NORTHLINE_CATALOG.map((p) => p.id);
+    aiReviewTemplates.catalogIds = getMergedCatalog().map((p) => p.id);
     saveAiReviewTemplates(aiReviewTemplates);
 
     setTimeout(() => invalidateByPrefix("catalog:").catch?.(() => {}), 0);
@@ -1037,9 +995,19 @@ router.post("/ai-reviews/generate", async (req, res) => {
   }
 });
 
+// Register invalidasi cache katalog (dipanggil oleh admin saat produk diubah/hapus)
+catalogStore.registerInvalidate(() => {
+  productsCache = null;
+  productsCacheMtime = -1;
+  aiPickCache = null;
+  aiPickCacheMtime = -1;
+  Promise.resolve(invalidateByPrefix("catalog:reviews:")).catch(() => {});
+});
+
 module.exports = {
   router,
   NORTHLINE_CATALOG,
+  getMergedCatalog,
   getProductCode,
   aiPickIds,
   findCatalogProduct,

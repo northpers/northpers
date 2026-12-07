@@ -15,7 +15,7 @@ router.get("/search", async (req, res) => {
 
         const kw = keyword.toLowerCase();
 
-        const catalogProducts = catalogRoutes.NORTHLINE_CATALOG
+        const catalogProducts = (catalogRoutes.getMergedCatalog ? catalogRoutes.getMergedCatalog() : catalogRoutes.NORTHLINE_CATALOG)
             .filter(p => p.name && p.name.toLowerCase().includes(kw) && (p.stock || 0) > 0)
             .map(p => ({
                 id: p.id,

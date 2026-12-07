@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {
   MAX_ORDER_QUANTITY,
   parseOrderQuantity,
+  isTodBagGiftEligible,
   validateShippingCustomer,
   getOrderReceiptState,
   getDeliveryTransitionIssue,
@@ -19,6 +20,17 @@ test("rejects missing, fractional, zero, negative, and excessive quantities", ()
   for (const value of [undefined, null, "", 0, -1, 1.5, "2x", MAX_ORDER_QUANTITY + 1]) {
     assert.equal(parseOrderQuantity(value), null, `expected ${String(value)} to be rejected`);
   }
+});
+
+test("awards a Tod Bag only for two or more eligible shirts priced above IDR 100,000", () => {
+  const tshirt = { name: "Northpers - Shortsleeve Orbital Puffer." };
+  assert.equal(isTodBagGiftEligible(tshirt, 2, 100001, true), true);
+  assert.equal(isTodBagGiftEligible({ name: "Northpers - Tshirt StreetDivision." }, 2, 115880, true), true);
+  assert.equal(isTodBagGiftEligible({ name: "Northpers - T-shirt Boxy." }, 2, 115880, true), true);
+  assert.equal(isTodBagGiftEligible(tshirt, 1, 150000, true), false);
+  assert.equal(isTodBagGiftEligible(tshirt, 2, 100000, true), false);
+  assert.equal(isTodBagGiftEligible({ name: "Northpers - Tod Bag Pers" }, 2, 150000, true), false);
+  assert.equal(isTodBagGiftEligible(tshirt, 2, 150000, false), false);
 });
 
 test("validates shipping recipient name, phone, and address", () => {

@@ -7,6 +7,12 @@ function parseOrderQuantity(value) {
     : null;
 }
 
+function isTodBagGiftEligible(product, quantity, unitPrice, giftAvailable) {
+  const name = String(product?.name || "").toLowerCase();
+  const isTshirt = /short\s*sleeve|long\s*sleeve|t[\s-]?shirt/.test(name);
+  return giftAvailable && isTshirt && quantity >= 2 && unitPrice > 100000;
+}
+
 function validateShippingCustomer(customer) {
   const name = typeof customer.name === "string" ? customer.name.trim() : "";
   const phone = typeof customer.phone === "string" ? customer.phone.trim() : "";
@@ -75,6 +81,7 @@ function validateCatalogOptions(product, options) {
 module.exports = {
   MAX_ORDER_QUANTITY,
   parseOrderQuantity,
+  isTodBagGiftEligible,
   validateShippingCustomer,
   getOrderReceiptState,
   getDeliveryTransitionIssue,

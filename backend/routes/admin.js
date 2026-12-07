@@ -5,8 +5,20 @@ const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { grantCommission } = require('./affiliate');
 const { getDeliveryTransitionIssue } = require('../utils/orderValidation');
+const { isPrivateIpAddress } = require('../utils/network');
 const aiRoutes = require('./ai');
-const { listCopilotModels, sendCopilotPrompt } = require('../services/copilotAiClient');
+const {
+  syncProviderModels,
+  testProvider: testAiProvider,
+  clearCooldown: clearAiCooldown,
+  resetAllCooldowns: resetAiCooldowns,
+  invalidateModelsCache: invalidateAiModelCache,
+} = require('../services/aiModelRouter');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
+const catalogStore = require('../services/catalogStore');
+const catalogRoutes = require('./catalog');
 const CHAT_AI_QUOTA_MESSAGES = aiRoutes.CHAT_AI_QUOTA_MESSAGES || 500;
 const CHAT_AI_QUOTA_BYTES = aiRoutes.CHAT_AI_QUOTA_BYTES || (2 * 1024 * 1024);
 
@@ -21,12 +33,10 @@ const adminLoginLimiter = rateLimit({
 
 const adminAuth = async (req, res, next) => {
   const ip = req.ip || req.connection?.remoteAddress || '';
-  const normalizedIp = ip.replace('::ffff:', '');
-  const isLocalhost = normalizedIp === '127.0.0.1' || normalizedIp === '::1' || normalizedIp === '';
 
-  // Block non-localhost IPs entirely
-  if (!isLocalhost) {
-    return res.status(403).json({ success: false, message: 'Forbidden: admin panel only accessible from localhost' });
+  // Allow the server itself and devices on the same LAN only.
+  if (!isPrivateIpAddress(ip)) {
+    return res.status(403).json({ success: false, message: 'Forbidden: admin panel only accessible from the local network' });
   }
 
   let token = null;
@@ -109,6 +119,88 @@ router.post('/login', adminLoginLimiter, async (req, res) => {
 });
 
 router.use(adminAuth);
+
+// ===== Admin catalog product management (override katalog statis) =====
+// Katalog bawaan ada di backend/routes/catalog.js (NORTHLINE_CATALOG).
+// Admin bisa tambah / ubah / hapus (hide) produk; perubahan disimpan di
+// backend/data/catalog_overrides.json dan digabung lewat catalogStore.getMerged().
+const CATALOG_UPLOAD_DIR = path.join(__dirname, '..', '..', 'frontend', 'public', 'image', 'CatalogUploads');
+const CATALOG_UPLOAD_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
+const catalogUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 6 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    if (CATALOG_UPLOAD_EXT[file.mimetype]) return cb(null, true);
+    cb(new Error('Format gambar tidak didukung (gunakan JPG, PNG, WebP, atau GIF)'));
+  },
+});
+
+function catalogBaseList() {
+  const base = (catalogRoutes && catalogRoutes.NORTHLINE_CATALOG) || [];
+  return catalogStore.getBaseCatalog ? catalogStore.getBaseCatalog(base) : base;
+}
+
+function catalogMutation(fn) {
+  try {
+    const result = fn();
+    catalogStore.invalidateAll();
+    return result;
+  } catch (err) {
+    err.statusCode = err.statusCode || 500;
+    throw err;
+  }
+}
+
+router.post('/catalog/products', (req, res) => {
+  try {
+    const product = catalogMutation(() => catalogStore.createProduct(req.body || {}));
+    res.status(201).json({ success: true, product, message: 'Produk berhasil ditambahkan ke katalog' });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ success: false, message: err.message || 'Gagal menambahkan produk' });
+  }
+});
+
+router.put('/catalog/products/:id', (req, res) => {
+  try {
+    const product = catalogMutation(() => catalogStore.updateProduct(catalogBaseList(), req.params.id, req.body || {}));
+    res.json({ success: true, product, message: 'Produk berhasil diupdate' });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ success: false, message: err.message || 'Gagal mengupdate produk' });
+  }
+});
+
+router.delete('/catalog/products/:id', (req, res) => {
+  try {
+    catalogMutation(() => catalogStore.hideProduct(catalogBaseList(), req.params.id));
+    res.json({ success: true, message: 'Produk berhasil dihapus dari katalog' });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ success: false, message: err.message || 'Gagal menghapus produk' });
+  }
+});
+
+router.post('/catalog/products/upload', (req, res) => {
+  catalogUpload.single('image')(req, res, (uploadErr) => {
+    if (uploadErr) {
+      const message = uploadErr.code === 'LIMIT_FILE_SIZE'
+        ? 'Ukuran gambar maksimal 6MB'
+        : (uploadErr.message || 'Gagal mengunggah gambar');
+      return res.status(400).json({ success: false, message });
+    }
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ success: false, message: 'File gambar wajib diunggah (field "image")' });
+    }
+    try {
+      fs.mkdirSync(CATALOG_UPLOAD_DIR, { recursive: true });
+      const ext = CATALOG_UPLOAD_EXT[req.file.mimetype] || '.jpg';
+      const name = 'catalog-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext;
+      fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, name), req.file.buffer);
+      res.json({ success: true, imageUrl: '/public/image/CatalogUploads/' + name });
+    } catch (err) {
+      res.status(500).json({ success: false, message: 'Gagal menyimpan gambar: ' + err.message });
+    }
+  });
+});
+// ===== End admin catalog product management =====
 
 async function ensureAdminOperationsTables() {
   await db.execute(`
@@ -1966,26 +2058,94 @@ router.post('/database/maintenance', async (req, res) => {
   } finally { if (conn) conn.release(); }
 });
 
+// ---------- Migrasi & Data Updates ----------
+const { runMigrations, listMigrationFiles, getTrackerMap, getLastMigrationRun } = require('../config/migrations');
+const { getMonthlyUpdateStatus, getMonthlyUpdateHistory, monthlyDataRefresh } = require('../cron/monthlyUpdates');
+
+router.get('/database/migrations', async (req, res) => {
+  try {
+    const files = await listMigrationFiles();
+    const tracker = await getTrackerMap();
+    const migrations = files.map((name) => {
+      const t = tracker.get(name) || null;
+      return {
+        name,
+        status: t ? (t.status || 'applied') : 'pending',
+        applied: Boolean(t && t.status === 'applied'),
+        failed: Boolean(t && t.status === 'failed'),
+        appliedAt: t && t.appliedAt ? new Date(t.appliedAt).toISOString() : null,
+      };
+    });
+    const lastRun = await getLastMigrationRun();
+    const appliedCount = migrations.filter((m) => m.status === 'applied').length;
+    const failedCount = migrations.filter((m) => m.status === 'failed').length;
+    res.json({ success: true, migrations, lastRun, appliedCount, failedCount, pendingCount: migrations.length - appliedCount - failedCount });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/database/migrate', async (req, res) => {
+  try {
+    const result = await runMigrations();
+    const files = await listMigrationFiles();
+    res.json({ success: true, applied: result.applied, alreadyApplied: result.alreadyApplied, failed: result.failed, skipped: result.skipped, total: files.length });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.get('/data-updates/status', async (req, res) => {
+  try {
+    const status = await getMonthlyUpdateStatus();
+    const history = await getMonthlyUpdateHistory(12);
+    res.json({ success: true, ...status, history });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/data-updates/run', async (req, res) => {
+  try {
+    const result = await monthlyDataRefresh();
+    res.json({ success: true, applied: result.applied, failed: result.failed });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // ---------- AI Models (chat) ----------
 router.get('/ai-models', async (req, res) => {
   try {
-    const [rows] = await db.execute('SELECT id, provider, model_id, display_name, is_active, enabled, last_error, last_checked_at, total_messages, total_tokens, last_used_at FROM ai_models ORDER BY is_active DESC, id ASC');
-    const [activeRows] = await db.execute("SELECT provider, model_id FROM ai_models WHERE is_active=1 AND enabled=1 LIMIT 1");
+    const [rows] = await db.execute('SELECT id, provider, model_id, display_name, is_active, enabled, is_free, priority, supports_vision, last_error, last_checked_at, cooldown_until, total_messages, total_tokens, last_used_at FROM ai_models ORDER BY is_active DESC, is_free DESC, priority ASC, id ASC');
+    const [activeRows] = await db.execute("SELECT provider, model_id, is_free FROM ai_models WHERE is_active=1 AND enabled=1 LIMIT 1");
 
     const [[totals]] = await db.execute(`
       SELECT 
         COALESCE(SUM(total_messages),0) AS total_messages,
         COALESCE(SUM(total_tokens),0) AS total_tokens,
-        COALESCE(SUM(CASE WHEN provider NOT IN ('opencode', 'copilot') THEN total_tokens * 0.000003 ELSE 0 END),0) AS est_cost,
+        COALESCE(SUM(CASE WHEN provider NOT IN ('opencode', 'copilot', 'ollama') THEN total_tokens * 0.000003 ELSE 0 END),0) AS est_cost,
         COUNT(CASE WHEN enabled=1 THEN 1 END) AS total_enabled,
         COUNT(CASE WHEN is_active=1 AND enabled=1 THEN 1 END) AS total_active,
+        COUNT(CASE WHEN is_free=1 AND enabled=1 THEN 1 END) AS total_free,
         MAX(last_used_at) AS last_used_at
       FROM ai_models
     `);
 
+    const providers = {};
+    for (const row of rows) {
+      if (!providers[row.provider]) {
+        providers[row.provider] = { provider: row.provider, total: 0, enabled: 0, free: 0 };
+      }
+      providers[row.provider].total += 1;
+      if (Number(row.enabled) === 1) providers[row.provider].enabled += 1;
+      if (Number(row.is_free) === 1) providers[row.provider].free += 1;
+    }
+
     res.json({
       success: true,
       models: rows,
+      providers: Object.values(providers),
       active: activeRows[0] || null,
       activeName: activeRows[0] ? `${activeRows[0].provider}/${activeRows[0].model_id}` : null,
       summary: {
@@ -1994,6 +2154,7 @@ router.get('/ai-models', async (req, res) => {
         estCost: totals.est_cost,
         totalEnabled: totals.total_enabled,
         totalActive: totals.total_active,
+        totalFree: totals.total_free,
         lastUsedAt: totals.last_used_at
       }
     });
@@ -2006,103 +2167,99 @@ router.post('/ai-models/select', async (req, res) => {
   try {
     const { provider, model_id } = req.body;
     if (!provider || !model_id) return res.status(400).json({ success: false, message: 'provider dan model_id wajib diisi' });
-    if (provider !== 'copilot') return res.status(400).json({ success: false, message: 'Pilih model GitHub Copilot.' });
     const [rows] = await db.execute('SELECT id FROM ai_models WHERE provider=? AND model_id=?', [provider, model_id]);
-    if (rows.length === 0) return res.status(404).json({ success: false, message: 'Model tidak ditemukan' });
+    if (rows.length === 0) return res.status(404).json({ success: false, message: 'Model tidak ditemukan. Sinkronkan model terlebih dahulu.' });
     await db.execute('UPDATE ai_models SET is_active=0 WHERE is_active=1');
-    await db.execute('UPDATE ai_models SET is_active=1, enabled=1 WHERE provider=? AND model_id=?', [provider, model_id]);
-    aiRoutes.invalidateAiModelsCache();
+    await db.execute('UPDATE ai_models SET is_active=1, enabled=1, cooldown_until=NULL, last_error=NULL WHERE provider=? AND model_id=?', [provider, model_id]);
+    invalidateAiModelCache();
     res.json({ success: true, message: `Model AI diganti ke ${provider}/${model_id}` });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-router.post('/ai-models/sync', async (req, res) => {
-  let connection;
-  let transactionStarted = false;
+router.post('/ai-models/connect', async (req, res) => {
   try {
-    const availableModels = await listCopilotModels();
-    const models = Array.from(new Map(
-      availableModels
-        .filter(model => model.id)
-        .map(model => [model.id, { id: model.id, name: model.name || model.id }])
-    ).values());
-    if (models.length === 0) {
-      return res.status(502).json({ success: false, message: 'GitHub Copilot tidak mengembalikan daftar model.' });
-    }
+    const provider = String(req.body?.provider || '').trim().toLowerCase();
+    const apiKey = String(req.body?.api_key || '').trim();
+    if (!provider || !apiKey) return res.status(400).json({ success: false, message: 'provider dan api_key wajib diisi' });
+    const envMap = {
+      opencode: 'OPENCODE_API_KEY',
+      openai: 'OPENAI_API_KEY',
+      anthropic: 'ANTHROPIC_API_KEY',
+      google: 'GOOGLE_API_KEY',
+      openrouter: 'OPENROUTER_API_KEY',
+      groq: 'GROQ_API_KEY'
+    };
+    const envName = envMap[provider];
+    if (envName) process.env[envName] = apiKey;
+    // best-effort runtime only; persistent config depends on deployment env/secrets
+    res.json({ success: true, message: envName ? `API key ${provider} diset untuk proses ini (${envName}). Untuk permanen, simpan di environment server.` : `Provider ${provider} diterima (runtime). Untuk permanen, simpan di environment server.` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
-    connection = await db.getConnection();
-    await connection.beginTransaction();
-    transactionStarted = true;
-    const [activeRows] = await connection.execute(
-      "SELECT model_id FROM ai_models WHERE provider='copilot' AND is_active=1 AND enabled=1 LIMIT 1",
-    );
-    const activeModelId = activeRows[0]?.model_id;
-    const selectedModelId = models.some(model => model.id === activeModelId)
-      ? activeModelId
-      : models[0].id;
-
-    await connection.execute('UPDATE ai_models SET is_active=0, enabled=0');
-    for (const model of models) {
-      const [existingRows] = await connection.execute(
-        'SELECT id FROM ai_models WHERE provider=? AND model_id=? LIMIT 1',
-        ['copilot', model.id],
-      );
-      if (existingRows.length) {
-        await connection.execute(
-          'UPDATE ai_models SET display_name=?, is_active=?, enabled=1, last_error=NULL WHERE provider=? AND model_id=?',
-          [model.name, model.id === selectedModelId ? 1 : 0, 'copilot', model.id],
-        );
-      } else {
-        await connection.execute(
-          'INSERT INTO ai_models (provider, model_id, display_name, is_active, enabled) VALUES (?, ?, ?, ?, 1)',
-          ['copilot', model.id, model.name, model.id === selectedModelId ? 1 : 0],
-        );
-      }
-    }
-    await connection.commit();
-    transactionStarted = false;
-    aiRoutes.invalidateAiModelsCache();
+router.post('/ai-models/sync', async (req, res) => {
+  try {
+    const provider = String(req.body?.provider || 'all').trim() || 'all';
+    const result = await syncProviderModels(provider);
+    const activeName = result.active ? `${result.active.provider}/${result.active.modelID}` : 'Tidak Aktif';
+    const failed = (result.results || []).filter((item) => item.error);
+    const warning = failed.length
+      ? ` Sebagian provider gagal: ${failed.map((item) => `${item.provider} (${item.error})`).join('; ')}`
+      : '';
     res.json({
       success: true,
-      message: `${models.length} model GitHub Copilot disinkronkan.`,
-      activeModel: selectedModelId,
+      message: `${result.synced} model disinkronkan.${warning}`,
+      activeModel: activeName,
+      results: result.results,
     });
   } catch (err) {
-    if (connection && transactionStarted) {
-      try {
-        await connection.rollback();
-      } catch (rollbackError) {
-        console.error('Copilot model sync rollback error:', rollbackError.message);
-      }
-    }
-    console.error('Copilot model sync error:', err.message);
-    res.status(503).json({ success: false, message: err.message });
-  } finally {
-    if (connection) connection.release();
+    console.error('AI model sync error:', err.message);
+    res.status(err.status || 503).json({ success: false, message: err.message, results: err.results });
   }
 });
 
 router.post('/ai-models/check', async (req, res) => {
   const { provider, model_id } = req.body;
   if (!provider || !model_id) return res.status(400).json({ success: false, message: 'provider dan model_id wajib diisi' });
-  if (provider !== 'copilot') {
-    return res.status(400).json({ success: false, message: 'Hanya model GitHub Copilot yang dapat diuji.' });
-  }
   try {
-    const reply = await sendCopilotPrompt({
-      model: model_id,
-      prompt: 'Balas dengan satu kata: OK',
-      systemPrompt: 'Kamu adalah bot uji. Balas HANYA dengan satu kata: OK',
-      timeout: 30000,
-    });
-    await db.execute('UPDATE ai_models SET last_error=NULL, last_checked_at=NOW() WHERE provider=? AND model_id=?', [provider, model_id]);
+    const reply = await testAiProvider(provider, model_id);
+    await db.execute(
+      'UPDATE ai_models SET last_error=NULL, cooldown_until=NULL, last_checked_at=NOW() WHERE provider=? AND model_id=?',
+      [provider, model_id]
+    );
+    invalidateAiModelCache();
     res.json({ success: true, reply, message: `Model ${provider}/${model_id} aktif & merespons` });
   } catch (err) {
     const msg = err.message || 'Model tidak merespons (mungkin kena limit)';
-    await db.execute('UPDATE ai_models SET last_error=?, last_checked_at=NOW() WHERE provider=? AND model_id=?', [String(msg).substring(0, 290), req.body.provider, req.body.model_id]);
+    await db.execute(
+      'UPDATE ai_models SET last_error=?, last_checked_at=NOW() WHERE provider=? AND model_id=?',
+      [String(msg).substring(0, 290), provider, model_id]
+    );
+    invalidateAiModelCache();
     res.status(503).json({ success: false, message: `Model ${provider}/${model_id} gagal: ${msg}`, error: String(msg) });
+  }
+});
+
+router.post('/ai-models/cooldown/reset', async (req, res) => {
+  const { provider, model_id } = req.body;
+  if (!provider || !model_id) return res.status(400).json({ success: false, message: 'provider dan model_id wajib diisi' });
+  try {
+    await clearAiCooldown(provider, model_id);
+    res.json({ success: true, message: `Cooldown ${provider}/${model_id} direset` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/ai-models/cooldown/reset-all', async (req, res) => {
+  try {
+    await resetAiCooldowns();
+    res.json({ success: true, message: 'Semua cooldown model AI direset' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 

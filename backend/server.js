@@ -24,6 +24,7 @@ const { stopCopilotClient } = require("./services/copilotAiClient");
 const { safeExtensionFromMime, detectImageExtFromFile } = require("./utils/uploadValidation");
 const {
   parseOrderQuantity,
+  isTodBagGiftEligible,
   validateShippingCustomer,
   validateCatalogOptions,
 } = require("./utils/orderValidation");
@@ -119,15 +120,22 @@ const adminRoutes = require("./routes/admin");
 const npinjamRoutes = require("./routes/npinjam");
 const mysqlManagerRoutes = require("./routes/mysqlManager");
 const adminLogsRoutes = require("./routes/adminLogs");
+const analyticsPublicRoutes = require("./routes/analyticsPublic");
+const adminAnalyticsRoutes = require("./routes/adminAnalytics");
 const adminDomainRoutes = require("./routes/adminDomain");
 const adminFileManagerRoutes = require("./routes/adminFileManager");
 const adminTechStackRoutes = require("./routes/adminTechStack");
 const adminSecurityRoutes = require("./routes/adminSecurity");
-const adminDomainManagerRoutes = require("./routes/adminDomainManager");
+const adminNPanelRoutes = require("./routes/adminNPanel");
+const npanelGitcorn = require("./services/northpersNPanelGitcorn");
+const { isPrivateIpAddress, isPrivateHostName } = require("./utils/network");
 const adminNpinjamScannerRoutes = require("./routes/adminNpinjamScanner");
 const requestLogger = require("./middleware/requestLogger");
 const { startLogCleanupCron } = require("./cron/logCleanup");
+const { runMigrations } = require("./config/migrations");
+const { startMonthlyUpdatesCron } = require("./cron/monthlyUpdates");
 const voucherHelpers = require("./voucher");
+const guestVoucherHelpers = require("./guestVouchers");
 const shippingModule = { exports: {} };
 const shippingSource = fs.readFileSync(path.join(__dirname, "../frontend/java/AppNorthShipping.js"), "utf8");
 new Function("module", "exports", "self", shippingSource)(shippingModule, shippingModule.exports, undefined);
@@ -141,6 +149,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 require("./config/io").setIO(io);
+try { require('./services/ptySocket').attach(io); console.log('[PTY] admin PTY socket attached'); } catch(e) { console.warn('[PTY] attach failed:', e.message); }
 
 const redisReconnectStrategy = (retries) => Math.min(1000 + retries * 2000, 60000);
 const redisConnectOptions = {
@@ -244,21 +253,15 @@ app.use(cors({
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      // Loopback dengan port apa pun tetap boleh. Server ini listens di IPv6
-      // loopback (log startup Cetak "[::1]"), sementara Allowlist di atas hanya
-      // memuat localhost/127.0.0.1 port 9000. Akibatnya POST dari
-      // http://[::1]:9000 - yang sah untuk dev lokal - ditolak CORS dan
-      // menjadi 500 untuk semua request yang mengubah state. Hanya host
-      // loopback yang diloloskan, jadi ini tidak memperluas akses dari
-      // jaringan.
-      let loopback = false;
+      // Loopback dan alamat LAN privat dengan port apa pun tetap boleh, supaya
+      // panel bisa dipakai dari perangkat lain di jaringan yang sama
+      // (mis. http://192.168.1.104:9001). Alamat publik tetap ditolak.
       try {
-        const h = new URL(origin).hostname;
-        loopback = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1';
+        const parsed = new URL(origin);
+        if (/^https?:$/.test(parsed.protocol) && isPrivateHostName(parsed.hostname)) {
+          return callback(null, true);
+        }
       } catch (e) { /* origin tidak valid -> tolak di bawah */ }
-      if (loopback && /^https?:$/.test(new URL(origin).protocol)) {
-        return callback(null, true);
-      }
       return callback(new Error('Not allowed by CORS'));
     },
     credentials: true
@@ -269,7 +272,7 @@ app.use(helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "cdn.tailwindcss.com", "unpkg.com", "cdn.jsdelivr.net", "cdnjs.cloudflare.com", "img.icons8.com", "https://www.gstatic.com", "https://apis.google.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "cdn.tailwindcss.com", "unpkg.com", "cdn.jsdelivr.net", "cdnjs.cloudflare.com", "img.icons8.com", "https://www.gstatic.com", "https://apis.google.com", "https://cse.google.com"],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'", "fonts.googleapis.com", "cdn.jsdelivr.net", "unpkg.com"],
         // blob: wajib untuk pratinjau upload. Tanpa ini CSP memblokir
@@ -279,14 +282,36 @@ app.use(helmet({
         mediaSrc: ["'self'"],
         fontSrc: ["'self'", "fonts.gstatic.com", "cdn.jsdelivr.net"],
         connectSrc: ["'self'", "https:", "http:", "ws:", "wss:"],
-        frameSrc: ["'self'", "https://accounts.google.com", "https://www.gstatic.com", "https://apis.google.com"],
+        workerSrc: ["'self'", "blob:"],
+        childSrc: ["'self'", "blob:"],
+        frameSrc: ["'self'", "https://accounts.google.com", "https://www.gstatic.com", "https://apis.google.com", "https://cse.google.com"],
         objectSrc: ["'none'"],
         upgradeInsecureRequests: null,
       },
     },
 }));
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ limit: "500kb", extended: true }));
+app.use(express.json({
+  limit: "50mb",
+  verify: (req, res, buf) => {
+    // GitHub webhook signatures are computed over the raw body.
+    if (req.originalUrl && req.originalUrl.startsWith('/api/gitcorn/webhook/')) {
+      req.rawBody = Buffer.from(buf);
+    }
+  },
+}));
+app.use(express.urlencoded({ limit: "50mb", extended: true }));
+// Body-parser error (mis. HTTP 413 payload terlalu besar) -> balas JSON, bukan HTML,
+// supaya client admin (fmEdAiSuggest/api) bisa membaca pesannya dan tidak kena
+// "Server mengembalikan respons bukan-JSON (HTTP 413...)".
+app.use((err, req, res, next) => {
+  if (err && (err.type === 'entity.too.large' || err.status === 413 || err.statusCode === 413)) {
+    return res.status(413).json({ success: false, message: 'Payload terlalu besar (HTTP 413). Kurangi ukuran konten/upload.' });
+  }
+  if (err && (err.type === 'entity.parse.failed' || err.status === 400 || err.statusCode === 400) && err instanceof SyntaxError) {
+    return res.status(400).json({ success: false, message: 'JSON tidak valid: ' + err.message });
+  }
+  return next(err);
+});
 
 app.use(compression());
 app.use(requestLogger);
@@ -298,8 +323,7 @@ function forbiddenPage(code, title, desc) {
 // Block admin panel, auth admin, DB manager, and domain manager from public access
 app.use((req, res, next) => {
   const ip = req.ip || req.connection?.remoteAddress || '';
-  const normalizedIp = ip.replace('::ffff:', '');
-  const isLocalhost = normalizedIp === '127.0.0.1' || normalizedIp === '::1' || normalizedIp === '';
+  const isLocalhost = isPrivateIpAddress(ip);
 
   const adminPages = ['/AppNorthAdmin', '/AppNorthAuthAdmin', '/AppNorthDbManager'];
   const adminApiPaths = ['/api/admin/login', '/api/admin/dashboard', '/api/admin/orders',
@@ -307,8 +331,10 @@ app.use((req, res, next) => {
     '/api/admin/settings', '/api/admin/database', '/api/admin/notifications', '/api/admin/whatsapp',
     '/api/admin/reports', '/api/admin/northpay', '/api/admin/affiliate', '/api/admin/npinjam',
     '/api/admin/seller-earnings', '/api/admin/flash-discount', '/api/admin/ai-models',
-    '/api/admin/domain', '/api/admin/filemanager', '/api/admin/techstack', '/api/admin/security',
-    '/api/admin/domain-manager', '/api/admin/product-reports'];
+    '/api/admin/domain', '/api/admin/domains', '/api/admin/cloudflare',
+    '/api/admin/dns', '/api/admin/subdomains',
+    '/api/admin/filemanager', '/api/admin/techstack', '/api/admin/security',
+    '/api/admin/product-reports', '/api/admin/data-updates'];
 
   const isPage = adminPages.some(p => req.path === p || req.path === p + '.html');
   const isApi = adminApiPaths.some(p => req.path.startsWith(p));
@@ -366,6 +392,7 @@ app.get("/health/ready", async (req, res) => {
 // Hanya 10 pembeli pertama yang mendapatkan, Afterwards 0.
 const FIRST_BUYER_DISCOUNT_RATE = 0.005; // 0,5%
 const FIRST_BUYER_QUOTA = 10;
+const PPN_FEE = 2500; // Pajak PPN tetap per invoice
 
 const generalLimiter = isLocalDev ? (req, res, next) => next() : rateLimit({
     windowMs: 60 * 1000,
@@ -405,6 +432,33 @@ app.use("/api/auth/chat", strictLimiter);
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
 
+const isNpanelApiPath = (pathname) =>
+  /^\/(?:npanel(?:\/|$)|domains(?:\/|$)|dns(?:\/|$)|subdomains(?:\/|$)|cloudflare\/(?:status|zones|tunnel)$)/.test(pathname);
+
+// Gitcorn GitHub webhook receiver. Publicly reachable (GitHub cannot send an
+// admin session cookie) and secured by the per-repository HMAC signature.
+app.post("/api/gitcorn/webhook/:repoId", async (req, res) => {
+  try {
+    const result = await npanelGitcorn.handleWebhook(req);
+    res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("[Gitcorn webhook]", error);
+    res.status(500).json({ success: false, message: error.message || "Webhook processing failed" });
+  }
+});
+
+app.use("/api/admin", (req, res, next) => {
+  if (!isNpanelApiPath(req.path)) return next();
+  return adminNPanelRoutes(req, res, (error) => {
+    if (error) return next(error);
+    return res.status(404).json({
+      success: false,
+      code: "NPANEL_ROUTE_NOT_FOUND",
+      message: `Npanel API route not found: ${req.method} ${req.path}`,
+    });
+  });
+});
+
 app.get("/googlec36545397c19bb82.html", (req, res) => {
   res.type("text/plain");
   res.send("google-site-verification: googlec36545397c19bb82.html");
@@ -440,7 +494,24 @@ app.use((req, res, next) => {
 // Security: Block direct exposure of sensitive project files, source maps, configs, and hidden files
 const SENSITIVE_EXTENSIONS = /\.(map|lock|env|ini|git|bak|sql|yml|yaml|ts|jsx|tsx|py|sh|md|txt)$/i;
 const SENSITIVE_FILENAMES = /^(package\.json|package-lock\.json|tailwind\.config\.js|vite\.config\.js|\.user\.ini|\.gitignore)$/i;
-const SENSITIVE_DIRS = /^\/(node_modules|\.git|\.wwebjs|\.venv|test|scripts|java)/i;
+const SENSITIVE_DIRS = /^\/(node_modules|\.git|\.wwebjs|\.venv|test|scripts)/i;
+
+// Script frontend yang diizinkan diakses publik meski berada di /java/
+const PUBLIC_JAVA_SCRIPTS = new Set([
+  "/java/AppNorthAccount.js",
+  "/java/AppNorthAuth.js",
+  "/java/AppNorthCatalog.js",
+  "/java/AppNorthChatStore.js",
+  "/java/AppNorthDbManager.js",
+  "/java/AppNorthGlobalLoader.js",
+  "/java/AppNorthLanguage.js",
+  "/java/AppNorthLanguageManager.js",
+  "/java/AppNorthPayment.js",
+  "/java/AppNorthScript.js",
+  "/java/AppNorthSlide.js",
+  "/java/AppNorthStore.js",
+  "/java/AppNorthVoucher.js",
+]);
 
 app.use((req, res, next) => {
   const cleanPath = req.path.split('?')[0];
@@ -470,6 +541,8 @@ app.use(
     setHeaders: (res, filePath) => {
       if (filePath.endsWith(".html")) {
         res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      } else if (filePath.endsWith("sw.js")) {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
       } else if (filePath.includes("tailwind")) {
         res.setHeader("Cache-Control", `public, max-age=${STATIC_CACHE_MAX_AGE_IMMUTABLE}, immutable`);
       } else {
@@ -511,8 +584,13 @@ app.use("/models", express.static(path.join(__dirname, "public/models"), {
   },
 }));
 
+app.use("/api/nl-events", analyticsPublicRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/catalog", catalogRoutes.router);
+// Admin catalog management (mount catalog routes under /api/admin)
+app.use("/api/admin", catalogRoutes.router);
+// Admin catalog management (mount catalog routes under /api/admin)
+app.use("/api/admin", catalogRoutes.router);
 
 app.get("/googlec36545397c19bb82.html", (req, res) => {
   res.type("text/plain");
@@ -559,7 +637,7 @@ app.get("/sitemap.xml", (req, res) => {
     ["/AppNorthVoucher", "0.7", "weekly"],
     ["/AppNorthOrders", "0.5", "monthly"],
   ];
-  const productUrls = (catalogRoutes.NORTHLINE_CATALOG || []).map((p) =>
+  const productUrls = (catalogRoutes.getMergedCatalog ? catalogRoutes.getMergedCatalog() : (catalogRoutes.NORTHLINE_CATALOG || [])).map((p) =>
     `  <url><loc>${base}/product/${encodeURIComponent(catalogRoutes.getProductCode(p.id))}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`
   );
   const urlset = pages.map(([path, prio, freq]) =>
@@ -815,14 +893,21 @@ app.post("/api/save-order", verifyTokenIfPresent, orderCsrfIfAuthenticated, stri
   const computedSubtotal = unitPrice * quantityNum;
 
   const requestedVoucherId = typeof req.body.voucherId === "string" ? req.body.voucherId.trim() : "";
-  if (!userId && requestedVoucherId && requestedVoucherId !== "free_shipping") {
+  const guestClaimIp = userId ? "" : guestVoucherHelpers.getGuestClientIp(req);
+  const guestRequestedMeta = !userId && requestedVoucherId && requestedVoucherId !== "free_shipping"
+    ? voucherHelpers.findVoucher(requestedVoucherId)
+    : null;
+  const isGuestVoucher = !!(guestRequestedMeta && guestRequestedMeta.group === 'guest');
+  if (!userId && requestedVoucherId && requestedVoucherId !== "free_shipping" && !isGuestVoucher) {
     return res.status(401).json({ success: false, message: "Login diperlukan untuk menggunakan voucher akun" });
   }
-  const voucherId = (userId || requestedVoucherId === "free_shipping") ? requestedVoucherId : "";
+  const voucherId = (userId || requestedVoucherId === "free_shipping" || isGuestVoucher) ? requestedVoucherId : "";
   const voucherMeta = voucherId ? voucherHelpers.findVoucher(voucherId) : null;
   const voucherDiscount = userId
     ? await computeServerDiscount(userId, voucherId, computedSubtotal, quantityNum, catalogRoutes.getCategories(catalogProduct))
-    : { discountAmount: 0, voucherLabel: '' };
+    : (isGuestVoucher
+        ? await guestVoucherHelpers.computeGuestVoucherDiscount(guestClaimIp, voucherId, computedSubtotal, quantityNum, catalogRoutes.getCategories(catalogProduct))
+        : { discountAmount: 0, voucherLabel: '' });
 
   let isDiscounted = voucherDiscount.discountAmount > 0;
   let discountAmount = voucherDiscount.discountAmount;
@@ -895,7 +980,7 @@ app.post("/api/save-order", verifyTokenIfPresent, orderCsrfIfAuthenticated, stri
   if (voucherId === 'free_shipping' && shippingQuote.zone === 'karawang') {
     shippingFee = 0;
   }
-  totalPrice = computedTotalPrice + shippingFee;
+  totalPrice = computedTotalPrice + shippingFee + PPN_FEE;
 
   try {
     if (paymentMethod === 'northpay') {
@@ -963,6 +1048,7 @@ app.post("/api/save-order", verifyTokenIfPresent, orderCsrfIfAuthenticated, stri
         }
 
         await markVoucherUsed(userId, voucherId, orderId);
+        await guestVoucherHelpers.markGuestVoucherUsed(guestClaimIp, voucherId, orderId);
 
         return res.json({
           success: true,
@@ -971,6 +1057,7 @@ app.post("/api/save-order", verifyTokenIfPresent, orderCsrfIfAuthenticated, stri
           subtotal,
           discountAmount,
           shippingFee,
+          ppn: PPN_FEE,
           isDiscounted,
           guestOrderToken,
         });
@@ -1001,6 +1088,7 @@ app.post("/api/save-order", verifyTokenIfPresent, orderCsrfIfAuthenticated, stri
     await db.query(sql, values);
 
     await markVoucherUsed(userId, voucherId, orderId);
+    await guestVoucherHelpers.markGuestVoucherUsed(guestClaimIp, voucherId, orderId);
 
     res.json({
       success: true,
@@ -1009,6 +1097,7 @@ app.post("/api/save-order", verifyTokenIfPresent, orderCsrfIfAuthenticated, stri
       subtotal,
       discountAmount,
       shippingFee,
+      ppn: PPN_FEE,
       isDiscounted,
       guestOrderToken,
     });
@@ -1060,11 +1149,17 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
     : null;
   const sanitize = (str) => String(str || '').replace(/[<>\"'&]/g, '').trim().slice(0, 255);
   const requestedVoucherId = typeof req.body.voucherId === "string" ? req.body.voucherId.trim() : "";
-  if (!userId && requestedVoucherId && requestedVoucherId !== "free_shipping") {
+  const guestClaimIp = userId ? "" : guestVoucherHelpers.getGuestClientIp(req);
+  const guestRequestedMeta = !userId && requestedVoucherId && requestedVoucherId !== "free_shipping"
+    ? voucherHelpers.findVoucher(requestedVoucherId)
+    : null;
+  const isGuestVoucher = !!(guestRequestedMeta && guestRequestedMeta.group === 'guest');
+  if (!userId && requestedVoucherId && requestedVoucherId !== "free_shipping" && !isGuestVoucher) {
     return res.status(401).json({ success: false, message: "Login diperlukan untuk menggunakan voucher akun" });
   }
-  const voucherId = (userId || requestedVoucherId === "free_shipping") ? requestedVoucherId : "";
+  const voucherId = (userId || requestedVoucherId === "free_shipping" || isGuestVoucher) ? requestedVoucherId : "";
   const voucherMeta = voucherId ? voucherHelpers.findVoucher(voucherId) : null;
+  const useBasketVoucher = req.body.voucherScope === 'basket' && !!voucherMeta;
   let fixedVoucherApplied = false;
 
   let affiliateUserId = null;
@@ -1099,10 +1194,47 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
   let computedTotal = 0;
   let totalDiscount = 0;
   let userUsedPromo = false;
+  const todBagProduct = catalogRoutes.findCatalogProduct(53);
+  const todBagInStock = Number(todBagProduct?.stock) > 0;
+
+  let qualifiesForTodBagGift = false;
+  for (const item of items) {
+    const shirt = catalogRoutes.findCatalogProduct(
+      typeof item.code === 'string' ? item.code.trim() : '' || item.productId
+    );
+    if (!shirt) continue;
+    const quantity = parseOrderQuantity(item.quantity);
+    if (quantity === null || quantity < 2) continue;
+    const unitPrice = await catalogRoutes.computeUnitPriceWithFlash(
+      shirt,
+      item.chosenModel || '',
+      item.chosenSize || '',
+      item.chosenSizeGroup || '',
+    );
+    if (isTodBagGiftEligible(shirt, quantity, unitPrice, todBagInStock)) {
+      qualifiesForTodBagGift = true;
+      break;
+    }
+  }
+  const giftItems = items.filter((item) => {
+    const catalogProduct = catalogRoutes.findCatalogProduct(
+      typeof item.code === 'string' ? item.code.trim() : '' || item.productId
+    );
+    return catalogProduct && Number(catalogProduct.id) === 53 && item.isGift === true;
+  });
+  if (qualifiesForTodBagGift && giftItems.length !== 1) {
+    return res.status(400).json({ success: false, message: "Tod Bag Pers gratis harus disertakan pada pesanan yang memenuhi promo" });
+  }
+  if ((!qualifiesForTodBagGift && giftItems.length > 0) || giftItems.some((item) => parseOrderQuantity(item.quantity) !== 1)) {
+    return res.status(400).json({ success: false, message: "Tod Bag Pers gratis tidak memenuhi syarat promo" });
+  }
+  if (items.some((item) => item.isGift === true) && giftItems.length !== 1) {
+    return res.status(400).json({ success: false, message: "Item hadiah tidak valid" });
+  }
 
   const preCheckProductIds = items.map(it => {
     const cp = catalogRoutes.findCatalogProduct(typeof it.code === 'string' ? it.code.trim() : '' || it.productId);
-    return cp ? cp.id : null;
+    return cp && it.isGift !== true ? cp.id : null;
   }).filter(Boolean);
   const willBeCombo = preCheckProductIds.length === 2 && preCheckProductIds.includes(13) && preCheckProductIds.includes(37);
 
@@ -1117,6 +1249,10 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
     const orderId = typeof item?.orderId === 'string' ? item.orderId.trim() : '';
     const productCode = typeof item.code === 'string' ? item.code.trim() : "";
     const catalogProduct = catalogRoutes.findCatalogProduct(productCode || item.productId);
+    const isGift = item.isGift === true;
+    if (isGift && Number(catalogProduct?.id) !== 53) {
+      return res.status(400).json({ success: false, message: "Item hadiah tidak valid" });
+    }
 
     if (!catalogProduct || !orderId || orderId.length > 50 || sanitize(orderId) !== orderId || seenOrderIds.has(orderId)) {
       return res.status(400).json({
@@ -1130,6 +1266,12 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
     if (quantityNum === null) {
       return res.status(400).json({ success: false, message: "Jumlah setiap produk harus antara 1 dan 99" });
     }
+    if ([47, 53].includes(Number(catalogProduct.id))) {
+      const availableStock = Number(catalogProduct.stock);
+      if (Number.isFinite(availableStock) && quantityNum > availableStock) {
+        return res.status(400).json({ success: false, message: `${catalogProduct.name} hanya tersedia ${availableStock} item` });
+      }
+    }
     const optionError = validateCatalogOptions(catalogProduct, {
       color: item.chosenColor,
       size: item.chosenSize,
@@ -1137,12 +1279,18 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
       sizeGroup: item.chosenSizeGroup,
     });
     if (optionError) return res.status(400).json({ success: false, message: optionError });
-    const unitPrice = await catalogRoutes.computeUnitPriceWithFlash(catalogProduct, item.chosenModel || '', item.chosenSize || '', item.chosenSizeGroup || '');
+    const unitPrice = isGift
+      ? 0
+      : await catalogRoutes.computeUnitPriceWithFlash(catalogProduct, item.chosenModel || '', item.chosenSize || '', item.chosenSizeGroup || '');
     const computedSubtotal = unitPrice * quantityNum;
 
     let voucherDiscount = { discountAmount: 0, voucherLabel: '' };
-    if (userId && !willBeCombo) {
-      voucherDiscount = await computeServerDiscount(userId, voucherId, computedSubtotal, quantityNum, catalogRoutes.getCategories(catalogProduct));
+    if (!isGift && !willBeCombo && !useBasketVoucher) {
+      if (userId) {
+        voucherDiscount = await computeServerDiscount(userId, voucherId, computedSubtotal, quantityNum, catalogRoutes.getCategories(catalogProduct));
+      } else if (isGuestVoucher) {
+        voucherDiscount = await guestVoucherHelpers.computeGuestVoucherDiscount(guestClaimIp, voucherId, computedSubtotal, quantityNum, catalogRoutes.getCategories(catalogProduct));
+      }
     }
     let isDiscounted = voucherDiscount.discountAmount > 0;
     let discountAmount = voucherDiscount.discountAmount;
@@ -1156,7 +1304,7 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
       }
     }
 
-    if (userId && !isDiscounted && !userUsedPromo && !(voucherMeta && voucherMeta.claimRequired)) {
+    if (!isGift && !useBasketVoucher && userId && !isDiscounted && !userUsedPromo && !(voucherMeta && voucherMeta.claimRequired)) {
       try {
         const [userPromo] = await db.execute(
           'SELECT id FROM transactions WHERE user_id = ? AND is_discounted = 1 AND status != \'cancelled\' LIMIT 1',
@@ -1197,10 +1345,87 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
       discountAmount,
       totalPrice: itemTotal,
       isDiscounted: isDiscounted ? 1 : 0,
+      isGift,
     });
   }
 
-  const checkedProductIds = prepared.map(p => p.productIdNum);
+  if (useBasketVoucher && !willBeCombo) {
+    const eligibleItems = prepared.filter((item) => {
+      if (item.isGift) return false;
+      const product = catalogRoutes.findCatalogProduct(item.productIdNum);
+      return product && voucherHelpers.productMatchesCategories(voucherMeta, catalogRoutes.getCategories(product));
+    });
+    const eligibleSubtotal = eligibleItems.reduce((sum, item) => sum + item.subtotal, 0);
+    const eligibleQuantity = eligibleItems.reduce((sum, item) => sum + item.quantity, 0);
+    const eligibleCategories = [...new Set(eligibleItems.flatMap((item) => {
+      const product = catalogRoutes.findCatalogProduct(item.productIdNum);
+      return product ? catalogRoutes.getCategories(product) : [];
+    }))];
+    let basketVoucherDiscount = 0;
+    if (userId) {
+      const discount = await computeServerDiscount(userId, voucherId, eligibleSubtotal, eligibleQuantity, eligibleCategories);
+      basketVoucherDiscount = discount.discountAmount;
+    } else if (isGuestVoucher) {
+      const discount = await guestVoucherHelpers.computeGuestVoucherDiscount(
+        guestClaimIp,
+        voucherId,
+        eligibleSubtotal,
+        eligibleQuantity,
+        eligibleCategories,
+      );
+      basketVoucherDiscount = discount.discountAmount;
+    }
+
+    basketVoucherDiscount = Math.min(eligibleSubtotal, Math.max(0, basketVoucherDiscount));
+    if (basketVoucherDiscount > 0 && eligibleSubtotal > 0) {
+      let allocated = 0;
+      eligibleItems.forEach((item, index) => {
+        const share = index === eligibleItems.length - 1
+          ? basketVoucherDiscount - allocated
+          : Math.floor(basketVoucherDiscount * item.subtotal / eligibleSubtotal);
+        const safeShare = Math.min(item.subtotal, Math.max(0, share));
+        item.discountAmount += safeShare;
+        item.totalPrice -= safeShare;
+        item.isDiscounted = 1;
+        allocated += safeShare;
+      });
+      computedTotal -= allocated;
+      totalDiscount += allocated;
+    } else if (userId && !(voucherMeta && voucherMeta.claimRequired)) {
+      try {
+        const [userPromo] = await db.execute(
+          "SELECT id FROM transactions WHERE user_id = ? AND is_discounted = 1 AND status != 'cancelled' LIMIT 1",
+          [userId]
+        );
+        if (userPromo.length === 0) {
+          const [quota] = await db.execute(
+            "SELECT COUNT(DISTINCT user_id) AS total FROM transactions WHERE is_discounted = 1 AND status != 'cancelled'"
+          );
+          if (quota[0].total < FIRST_BUYER_QUOTA && computedTotal > 0) {
+            const firstBuyerDiscount = Math.round(computedTotal * FIRST_BUYER_DISCOUNT_RATE);
+            let allocated = 0;
+            const paidItems = prepared.filter((item) => !item.isGift);
+            paidItems.forEach((item, index) => {
+              const share = index === paidItems.length - 1
+                ? firstBuyerDiscount - allocated
+                : Math.floor(firstBuyerDiscount * item.totalPrice / computedTotal);
+              const safeShare = Math.min(item.totalPrice, Math.max(0, share));
+              item.discountAmount += safeShare;
+              item.totalPrice -= safeShare;
+              item.isDiscounted = 1;
+              allocated += safeShare;
+            });
+            computedTotal -= allocated;
+            totalDiscount += allocated;
+          }
+        }
+      } catch (e) {
+        console.log('Diskon cek skip:', e.message);
+      }
+    }
+  }
+
+  const checkedProductIds = prepared.filter(p => !p.isGift).map(p => p.productIdNum);
   const isComboPromo = userId ? await isComboPromoEligible(userId, checkedProductIds) : false;
 
   let comboDiscount = 0;
@@ -1218,10 +1443,11 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
     });
   }
 
-  const totalPaid = finalComputedTotal + shippingFee;
+  const totalPaid = finalComputedTotal + shippingFee + PPN_FEE;
   if (prepared.length > 0) {
-    prepared[0].totalPrice += shippingFee;
-    prepared[0].shipping_cost = shippingFee;
+    const shippingItem = prepared.find((item) => !item.isGift) || prepared[0];
+    shippingItem.totalPrice += shippingFee + PPN_FEE;
+    shippingItem.shipping_cost = shippingFee;
   }
   for (const p of prepared) {
     if (p.shipping_cost === undefined) p.shipping_cost = 0;
@@ -1347,6 +1573,7 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
         }
 
         await markVoucherUsed(userId, voucherId, prepared[0]?.orderId);
+        await guestVoucherHelpers.markGuestVoucherUsed(guestClaimIp, voucherId, prepared[0]?.orderId);
 
         return res.json({
           success: true,
@@ -1354,10 +1581,16 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
           subtotal: computedTotal + totalDiscount,
           discountAmount: totalDiscount,
           shippingFee,
+          ppn: PPN_FEE,
           guestOrderToken,
           isComboPromo,
           orders: prepared.map((p) => ({
             orderId: p.orderId,
+            productId: p.productIdNum,
+            productName: p.productName,
+            productImage: p.productImage,
+            quantity: p.quantity,
+            isGift: p.isGift,
             subtotal: p.subtotal,
             discountAmount: p.discountAmount,
             totalPrice: p.totalPrice,
@@ -1375,6 +1608,7 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
     await insertQris();
 
     await markVoucherUsed(userId, voucherId, prepared[0]?.orderId);
+    await guestVoucherHelpers.markGuestVoucherUsed(guestClaimIp, voucherId, prepared[0]?.orderId);
 
     res.json({
       success: true,
@@ -1382,9 +1616,15 @@ app.post("/api/save-order/bulk", verifyTokenIfPresent, orderCsrfIfAuthenticated,
       subtotal: computedTotal + totalDiscount,
       discountAmount: totalDiscount,
       shippingFee,
+      ppn: PPN_FEE,
       isComboPromo,
       orders: prepared.map((p) => ({
         orderId: p.orderId,
+        productId: p.productIdNum,
+        productName: p.productName,
+        productImage: p.productImage,
+        quantity: p.quantity,
+        isGift: p.isGift,
         subtotal: p.subtotal,
         discountAmount: p.discountAmount,
         totalPrice: p.totalPrice,
@@ -2401,7 +2641,7 @@ app.use("/api/admin/domain", adminDomainRoutes);
 app.use("/api/admin/filemanager", adminFileManagerRoutes);
 app.use("/api/admin/techstack", adminTechStackRoutes);
 app.use("/api/admin/security", adminSecurityRoutes);
-app.use("/api/admin/domain-manager", adminDomainManagerRoutes);
+app.use("/api/admin/analytics", adminAnalyticsRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin", adminLogsRoutes);
 app.use("/api/wishlist", wishlistRoutes);
@@ -2411,11 +2651,35 @@ app.use("/api/affiliate", affiliateRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/mysql-manager", mysqlManagerRoutes);
 
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    success: false,
+    code: "API_ROUTE_NOT_FOUND",
+    message: `API route not found: ${req.method} ${req.path}`,
+  });
+});
+
 const { runAutoPayout } = require("./utils/payout");
+const { syncAllProviders } = require("./services/aiModelRouter");
 runAutoPayout().catch((e) => console.error("Auto payout startup:", e));
 setInterval(() => {
   runAutoPayout().catch((e) => console.error("Auto payout interval:", e));
 }, 6 * 60 * 60 * 1000);
+
+const AI_AUTO_SYNC = String(process.env.AI_AUTO_SYNC || "1") !== "0";
+const AI_SYNC_INTERVAL_MS = Math.max(60000, Number(process.env.AI_SYNC_INTERVAL_MS || 10 * 60 * 1000));
+if (AI_AUTO_SYNC) {
+  const runAiModelSync = () => {
+    syncAllProviders()
+      .then((result) => {
+        const active = result.active ? `${result.active.provider}/${result.active.modelID}` : "tidak ada";
+        console.log(`[AI] Sinkronisasi model: ${result.synced} model, aktif ${active}`);
+      })
+      .catch((error) => console.warn("[AI] Sinkronisasi model otomatis gagal:", error.message));
+  };
+  setTimeout(runAiModelSync, 5000);
+  setInterval(runAiModelSync, AI_SYNC_INTERVAL_MS);
+}
 
 function cleanupTempUploads() {
   const tempDir = path.join(__dirname, "uploads", "temp");
@@ -2460,6 +2724,13 @@ app.get("/", (req, res) => {
   if (affValid && !req.query.product) {
     return res.redirect(302, `/affiliate/${encodeURIComponent(aff)}?aff=${encodeURIComponent(aff)}`);
   }
+  // Jangan simpan index.html di cache browser/service worker. File ini berisi
+  // seluruh bundel inline, jadi versi lama harus selalu diganti saat reload.
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+  });
   res.sendFile(path.join(__dirname, "../frontend", "index.html"));
 });
 
@@ -2624,16 +2895,44 @@ app.use((req, res) => {
 });
 
 const PORT = process.env.PORT || 9000;
+// Bind host: loopback by default, set NPANEL_HOST="::" (or "0.0.0.0") to
+// expose the panel to other devices on the same LAN.
+const HOST = process.env.NPANEL_HOST || '::1';
 
 startLogCleanupCron();
+const migrationReady = runMigrations().then((r) => {
+  console.log(`[Migrations] Auto-update: applied=${r.applied.length}, alreadyApplied=${r.alreadyApplied.length}, failed=${r.failed.length}, skipped=${r.skipped.length}`);
+  const requiredNpanelMigrations = [
+    '20261205_northpers_npanel_foundation.sql',
+    '20261205_northpers_npanel_z_dns.sql',
+    '20261205_northpers_npanel_zz_subdomains.sql',
+  ];
+  const npanelFailure = r.failed.find((item) => requiredNpanelMigrations.includes(item.file));
+  if (npanelFailure) {
+    throw new Error(`Northpers NPanel schema migration ${npanelFailure.file} failed: ${npanelFailure.error}`);
+  }
+  return adminNPanelRoutes.importLegacyDomains();
+}).then((result) => {
+  if (result.legacyTable) {
+    console.log(`[Northpers NPanel] Legacy domain import: imported=${result.imported}, skipped=${result.skipped}`);
+  }
+}).catch((e) => {
+  console.error("[Migrations] Auto-update error:", e.message);
+  throw e;
+});
+startMonthlyUpdatesCron();
 
 Promise.all([
+  migrationReady,
   productReportRoutes.ensureProductReportsTable(),
   adminRoutes.ensureAdminOperationsTables(),
 ])
   .then(() => {
-    server.listen(PORT, "::1", () => {
-      console.log(`Server jalan di port ${PORT} (IPv6 loopback)`);
+    server.listen(PORT, HOST, () => {
+      const scope = HOST === '::' || HOST === '0.0.0.0'
+        ? 'all interfaces - LAN + loopback'
+        : HOST;
+      console.log(`Server jalan di port ${PORT} (${scope})`);
     });
   })
   .catch((error) => {

@@ -31,6 +31,25 @@ yarn-error.log*
 # Database dump
 *.sql
 !backend/migrations/guest_order_customer.sql
+!backend/migrations/20261205_northpers_npanel_foundation.sql
+!backend/migrations/20261205_northpers_npanel_z_dns.sql
+!backend/migrations/20261205_northpers_npanel_zz_subdomains.sql
 
 # Aider
 .aider*
+
+# Protected sources (unobfuscated originals) & local backups
+private/
+backups/
+*.bak
+*.orig
+
+# Bulk seller uploads
+frontend/public/image/CatalogUploads/
+
+# Internal notes (may contain infrastructure identifiers)
+NORTHPERS-NPANEL-STATUS.md
+
+# OS junk
+*:Zone.Identifier
+/typescript

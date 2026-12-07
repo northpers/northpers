@@ -92,3 +92,6 @@ function requestLogger(req, res, next) {
 }
 
 module.exports = requestLogger;
+module.exports.parseUserAgent = parseUserAgent;
+module.exports.generateFingerprint = generateFingerprint;
+module.exports.BOT_PATTERNS = BOT_PATTERNS;

@@ -1,477 +1,510 @@
 <div id="product-modal" class="fixed inset-0 z-[9999] hidden bg-white backdrop-blur-sm items-center justify-center md:p-0 md:items-stretch">
-    <div class="bg-white w-full h-full md:h-[90%] md:max-h-none md:w-[60%] md:mt-10 md:rounded-none flex flex-col md:flex-row relative overflow-y-hidden md:shadow-none animate-fade-in md:items-start">
+<div id="product-modal-content" class="bg-white w-full h-full md:h-[90%] md:max-h-none md:w-[70%] md:max-w-[1200px] md:mt-10 md:rounded-none flex flex-col relative overflow-y-hidden md:shadow-none animate-fade-in md:items-start">
 
-        <nav class="absolute left-0 right-0 top-4 z-[110] text-gray-500 cursor-pointer">
-            <div class="flex items-center w-full md:px-0 px-4 gap-3">
+<nav class="absolute left-0 right-0 top-4 z-[110] text-gray-500 cursor-pointer md:relative md:top-auto md:left-auto md:right-auto md:flex-none md:w-full md:self-stretch md:min-h-[72px] md:bg-white md:px-2 md:pt-6 md:pb-3" style="width:100%;align-self:stretch;box-sizing:border-box">
+<div class="flex items-center w-full md:px-0 px-2 gap-3 md:gap-1.5" style="width:100%;box-sizing:border-box">
 
-                <!-- CLOSE KIRI -->
-                <button onclick="closeModal()" class="shrink-0">
-                    <img
-                        src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
-                        class="h-[20px] w-[20px]">
-                </button>
+<button onclick="closeModal()" class="shrink-0">
+<img
+src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
+class="h-[20px] w-[20px]">
+</button>
 
-                <!-- SEARCH TENGAH -->
-                <div class="flex-1 min-w-0">
-                    <div class="h-8 bg-gray-100 rounded-sm flex items-center px-3 w-full">
-                        <img
-                            src="https://img.icons8.com/ios-glyphs/30/999999/search--v1.png"
-                            class="w-4 h-4 shrink-0">
+<div class="flex-1 min-w-0" style="flex:1 1 0%;min-width:0">
+<div class="h-8 bg-gray-100 rounded-sm flex items-center px-3 w-full">
+<img
+src="https://img.icons8.com/ios-glyphs/30/999999/search--v1.png"
+class="w-4 h-4 shrink-0">
 
-                        <input
-                            id="modal-product-search"
-                            type="text"
-                            placeholder=""
-                            class="w-full flex-1 bg-transparent outline-none px-2 text-[13px] text-gray-700">
-                        <input id="modal-product-search-camera-input" type="file" accept="image/*" capture="environment" class="hidden">
-                        <button type="button" class="modal-product-search-camera shrink-0" aria-label="Cari produk dengan gambar">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=56577&format=png&color=000000"
-                                class="w-5 h-5 opacity-50"
-                                alt="">
-                        </button>
-                    </div>
+<input
+id="modal-product-search"
+type="text"
+placeholder=""
+class="w-full flex-1 bg-transparent outline-none px-2 text-[13px] text-gray-700">
+<input id="modal-product-search-camera-input" type="file" accept="image/*" capture="environment" class="hidden">
+<button type="button" class="modal-product-search-camera shrink-0" aria-label="Cari produk dengan gambar">
+<img
+src="https://img.icons8.com/?size=100&id=56577&format=png&color=DF414F"
+class="w-5 h-5 opacity-50"
+alt="">
+</button>
+</div>
 
-                    <div
-                        id="modal-search-result"
-                        class="hidden absolute top-full left-4 right-4 mt-1 bg-white border border-gray-200 shadow-xl rounded-md overflow-hidden z-[999999] max-h-64 overflow-y-auto">
-                    </div>
-                </div>
+<div
+id="modal-search-result"
+class="hidden absolute top-full left-4 right-4 mt-1 bg-white border border-gray-200 shadow-xl rounded-md overflow-hidden z-[999999] max-h-64 overflow-y-auto">
+</div>
+</div>
 
-                <!-- SHARE KANAN -->
-                <button onclick="shareProduct()" class="shrink-0">
-                    <img
-                        src="https://img.icons8.com/material-outlined/24/DF414F/share.png"
-                        class="h-[20px] w-[20px]">
-                </button>
+<button onclick="shareProduct()" class="shrink-0">
+<img
+src="https://img.icons8.com/material-outlined/24/DF414F/share.png"
+class="h-[20px] w-[20px]">
+</button>
 
-                <!-- MENU KANAN -->
-                <div class="relative shrink-0" id="product-menu-wrapper">
-                    <button onclick="toggleProductMenu()" class="cursor-pointer flex items-center">
-                        <img
-                            src="https://img.icons8.com/ios-glyphs/30/DF414F/menu-2.png"
-                            class="h-[20px] w-[20px]">
-                    </button>
+<div class="relative shrink-0" id="product-menu-wrapper">
+<button onclick="toggleProductMenu()" class="cursor-pointer flex items-center">
+<img
+src="https://img.icons8.com/ios-glyphs/30/DF414F/menu-2.png"
+class="h-[20px] w-[20px]">
+</button>
 
-                    <div id="product-menu"
-                        class="absolute top-full right-0 mt-1 w-[180px] bg-white border border-gray-200 shadow-xl p-2 invisible opacity-0 translate-y-2 transition-all duration-200 z-[9999]">
+<div id="product-menu"
+class="absolute top-full right-0 mt-1 w-[180px] bg-white border border-gray-200 shadow-xl p-2 invisible opacity-0 translate-y-2 transition-all duration-200 z-[9999]">
 
-                        <div class="absolute -top-1.5 right-2 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
+<div class="absolute -top-1.5 right-2 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
 
-                            <button onclick="window.location.href='/AppNorthStore'" class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-md transition">
-                                <img src="https://img.icons8.com/?size=100&id=5B2IjBNporYk&format=png&color=000000"
-                                    class="w-5 h-5 opacity-50">
-                                <span class="text-xs text-gray-700">
-                                    Lihat Toko
-                                </span>
-                            </button>
+<button onclick="window.location.href='/AppNorthStore'" class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-md transition">
+<img src="https://img.icons8.com/?size=100&id=5B2IjBNporYk&format=png&color=DF414F"
+class="w-5 h-5 opacity-50">
+<span class="text-xs text-gray-700">
+Lihat Toko
+</span>
+</button>
 
-                            <button type="button" onclick="openProductReport()" class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-md transition">
-                                <img src="https://img.icons8.com/?size=100&id=5342&format=png&color=000000"
-                                    class="w-5 h-5 opacity-50">
-                                <span class="text-xs text-gray-700">
-                                    Laporkan Produk
-                                </span>
-                            </button>
+<button type="button" onclick="openProductReport()" class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-md transition">
+<img src="https://img.icons8.com/?size=100&id=5342&format=png&color=DF414F"
+class="w-5 h-5 opacity-50">
+<span class="text-xs text-gray-700">
+Laporkan Produk
+</span>
+</button>
 
-                            <button type="button" onclick="openProductInformation()" class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-md transition">
-                                <img src="https://img.icons8.com/?size=100&id=14093&format=png&color=000000"
-                                    class="w-5 h-5 opacity-50">
-                                <span class="text-xs text-gray-700">
-                                    Informasi Produk
-                                </span>
-                            </button>
+<button type="button" onclick="openProductInformation()" class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-md transition">
+<img src="https://img.icons8.com/?size=100&id=14093&format=png&color=DF414F"
+class="w-5 h-5 opacity-50">
+<span class="text-xs text-gray-700">
+Informasi Produk
+</span>
+</button>
 
-                    </div>
-                </div>
+</div>
+</div>
 
-            </div>
-        </nav>
-        
-        <div class="w-full md:w-[42%] flex flex-col bg-white shrink-0 pt-14 md:pt-10">
-            <div id="thumb-container"
-                class="order-2 md:flex flex flex-row justify-center items-center gap-2 overflow-x-auto pt-3 w-full max-w-[500px] mx-auto">
-            </div>
-            <div class="order-1 sm:order-2 md:order-1 pl-4 pr-4 flex-1 flex flex-col items-center justify-center">
-                <div id="preview-box" onclick="toggleImageZoom()" class="relative aspect-square w-full max-w-[500px] max-h-[250px] md:max-h-[500px] bg-white border border-gray-200 shadow-sm overflow-hidden">
-                    <div id="dynamic-bg"
-                        class="absolute inset-0 transition-all duration-700 scale-150 blur-[40px] opacity-15">
-                    </div>
-                    <div id="slide-counter"
-                        class="absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-md text-white text-[10px] font-black px-2 py-0.5 select-none tracking-wider">
-                        1 / 1
-                    </div>
-                    <button onclick="event.stopPropagation(); closeImageZoom()"
-                        class="zoom-close-btn absolute top-3 right-3 z-30 items-center justify-center w-8 h-8 bg-white/90 text-gray-800 hover:bg-white shadow-md transition cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                    <img id="main-preview"
-                        src="..."
-                        class="absolute inset-0 w-full h-full object-contain z-10 transition-all duration-200 cursor-zoom-in"
-                        alt="Product Preview">
-                </div>
-            </div>
-        </div>
+</div>
+</nav>
 
-        <div class="w-full h-screen md:h-full md:w-[58%] p-5 md:p-12 flex flex-col gap-4 md:gap-5 overflow-y-auto pb-28 md:pb-8">
-            
-            <div class="space-y-3">
+<div id="product-modal-scroll-area" class="w-full md:flex-1 md:min-h-0 md:overflow-y-auto md:overscroll-contain">
+<div id="product-modal-main" class="w-full flex flex-col md:flex-row md:min-h-[620px]">
+<div id="product-modal-preview" class="w-full md:w-[42%] flex flex-col bg-white shrink-0 pt-14 md:pt-6">
+<div id="thumb-container"
+class="order-2 md:flex flex flex-row justify-center items-center gap-2 overflow-x-auto pt-3 w-full max-w-[500px] mx-auto">
+</div>
+<div class="order-1 sm:order-2 md:order-1 pl-4 pr-4 flex-1 flex flex-col items-center justify-center md:flex-none md:justify-start">
+<div id="preview-box" onclick="toggleImageZoom()" class="relative aspect-square w-full max-w-[500px] max-h-[250px] md:max-h-[500px] bg-white border border-gray-200 shadow-sm overflow-hidden">
+<div id="dynamic-bg"
+class="absolute inset-0 transition-all duration-700 scale-150 blur-[40px] opacity-15">
+</div>
+<div id="slide-counter"
+class="absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-md text-white text-[10px] font-black px-2 py-0.5 select-none tracking-wider">
+1 / 1
+</div>
+<button onclick="event.stopPropagation(); closeImageZoom()"
+class="zoom-close-btn w-8 h-8 bg-white/90 text-gray-800 hover:bg-white shadow-md absolute top-3 left-3 z-30 items-center justify-center transition cursor-pointer">
+<img src="https://img.icons8.com/ios-filled/50/left.png" alt="Arrow Left" class="w-5 h-5 object-contain">
+</button>
+<button type="button" onclick="event.stopPropagation(); zoomInImage()" aria-label="Zoom in"
+class="zoom-in-btn absolute top-3 right-15 z-30 items-center justify-center w-8 h-8 bg-white/90 text-gray-800 hover:bg-white shadow-md transition cursor-pointer">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16M4 12h16"></path></svg>
+</button>
+<button type="button" onclick="event.stopPropagation(); zoomOutImage()" aria-label="Zoom out"
+class="zoom-out-btn absolute top-3 right-23 z-30 items-center justify-center w-8 h-8 bg-white/90 text-gray-800 hover:bg-white shadow-md transition cursor-pointer">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path></svg>
+</button>
+<button type="button" onclick="event.stopPropagation(); window.slideProductImage(-1)"
+aria-label="Gambar sebelumnya"
+class="preview-slide-control absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 md:w-10 md:h-10 rounded-full bg-white/90 text-gray-700 shadow-md hover:bg-white flex items-center justify-center transition"
+hidden>
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 18-6-6 6-6"></path></svg>
+</button>
+<button type="button" onclick="event.stopPropagation(); window.slideProductImage(1)"
+aria-label="Gambar berikutnya"
+class="preview-slide-control absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 md:w-10 md:h-10 rounded-full bg-white/90 text-gray-700 shadow-md hover:bg-white flex items-center justify-center transition"
+hidden>
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"></path></svg>
+</button>
+<img id="main-preview"
+src="#..."
+class="absolute inset-0 w-full h-full object-contain z-10 transition-all duration-200 cursor-grab"
+draggable="false"
+alt="Product Preview">
+</div>
+</div>
+</div>
 
-                <div class="flex flex-col gap-y-0.5 w-full">
-                    <div class="block w-full leading-tight">
-                        <span class="inline-flex items-center justify-center rounded gap-1 bg-red-600 text-white px-1.5 py-0.5 text-[11px] tracking-wider shadow-sm whitespace-nowrap mr-1 align-middle select-none badge-name">Mall | Ori</span>
-                        <h3 id="detail-name" class="inline text-[20px] md:text-2xl text-gray-800 tracking-tighter break-words align-middle"></h3>
-                    </div>
-                    <div class="bg-gradient-to-r from-[#DF414F] to-[#FFD6DA] text-white flex w-[150px] md:w-[180px] text-[10px] md:text-[12px] mt-1 px-2 gap-1 py-[1px] justify-center flex rounded">
-                        <img src="https://img.icons8.com/?size=100&id=33479&format=png&color=ffffff" class="md:w-4 md:h-4 w-3 h-3">
-                        Garansi Harga Terbaik
-                    </div>
-                </div>
+<div id="product-detail-scroll-content" class="w-full h-screen md:h-auto md:w-[58%] p-5 md:px-12 md:pt-6 md:pb-12 flex flex-col gap-4 md:gap-5 overflow-y-auto md:overflow-visible pb-8">
 
-                <div class="flex flex-col">
-                    <div class="flex items-center gap-2 md:gap-4 border-b pb-3 md:pb-4 text-[11px] md:text-sm">
-                        <div class="flex items-center gap-1">
-                            <span id="detail-rating-number" class="text-xs md:text-sm font-medium">
-                                0
-                            </span>
-                            <span id="detail-rating-stars"
-                                class="text-amber-400 text-xs md:text-sm">
-                            </span>
-                        </div>
-                        <div class="border-l h-3 md:h-4"></div>
-                        <span class="text-[11px] md:text-sm">
-                            <span id="detail-review-count"></span>
-                            Penilaian
-                        </span>
-                        <div class="border-l h-3 md:h-4"></div>
-                        <span class="text-[11px] md:text-sm">
-                            10Rb+
-                        </span>
-                    </div>
+<div class="space-y-3">
 
-                    <div class="bg-gray-50 p-3 md:p-4 mt-3 md:mt-4">
-                        <div class="flex items-center gap-2 md:gap-3 flex-wrap">
-                            <span id="detail-price"
-                                class="text-xl md:text-3xl text-[#DF414F]">
-                            </span>
-                            <span id="detail-old-price"
-                                class="text-xs md:text-[15px] line-through text-gray-400">
-                            </span>
-                            <span id="detail-discount-badge"
-                                class="hidden bg-[#fff1ee] text-[#DF414F] px-1 text-[10px] md:text-xs">
-                            </span>
-                        </div>
-                        <div class="bg-red-600 text-white md:w-[180px] w-[150px] text-[10px] md:text-[12px] mt-1 px-2 gap-1 py-[1px] justify-center flex rounded">
-                            <img src="https://img.icons8.com/?size=100&id=118287&format=png&color=ffffff" class="md:w-4 md:h-4 w-3 h-3">
-                            Voucher Gratis Ongkir
-                        </div>
-                    </div>
+<div class="flex flex-col gap-y-0.5 w-full">
+<div class="block w-full leading-tight">
+<span class="inline-flex items-center justify-center rounded gap-1 bg-red-600 text-white px-1.5 py-0.5 text-[11px] tracking-wider shadow-sm whitespace-nowrap mr-1 align-middle select-none badge-name">Mall | Ori</span>
+<h3 id="detail-name" class="inline text-[20px] md:text-2xl text-gray-800 tracking-tighter break-words align-middle"></h3>
+</div>
+<div class="bg-gradient-to-r from-[#DF414F] to-[#FFD6DA] text-white flex w-[150px] md:w-[180px] text-[10px] md:text-[12px] mt-1 px-2 gap-1 py-[1px] justify-center flex rounded">
+<img src="https://img.icons8.com/?size=100&id=33479&format=png&color=ffffff" class="md:w-4 md:h-4 w-3 h-3">
+Garansi Harga Terbaik
+</div>
+</div>
 
-                </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 md:gap-4 border-b pb-3 md:pb-4 text-[11px] md:text-sm">
+<div class="flex items-center gap-1">
+<span id="detail-rating-stars"
+class="text-amber-400 text-xs md:text-sm">
+</span>
+<span id="detail-rating-number" class="text-xs md:text-sm font-medium">
+0
+</span>
+</div>
+<span class="text-[11px] md:text-sm">Penilaian</span>
+<div class="border-l h-3 md:h-4"></div>
+<span class="text-[11px] md:text-sm">10Rb+</span>
+<div class="border-l h-3 md:h-4"></div>
+<span id="detail-stock" class="text-[11px] md:text-sm"></span>
+</div>
 
-                <hr class="border-gray-100 my-1.5">
+<div class="bg-gray-50 p-3 md:p-4 mt-3 md:mt-4">
+<div class="flex items-center gap-2 md:gap-3 flex-wrap">
+<span id="detail-price"
+class="text-xl md:text-3xl text-[#DF414F]">
+</span>
+<span id="detail-old-price"
+class="text-xs md:text-[15px] line-through text-gray-400">
+</span>
+<span id="detail-discount-badge"
+class="hidden bg-[#fff1ee] text-[#DF414F] px-1 text-[10px] md:text-xs">
+</span>
+</div>
+<div class="bg-red-600 text-white md:w-[180px] w-[150px] text-[10px] md:text-[12px] mt-1 px-2 gap-1 py-[1px] justify-center flex rounded">
+<img src="https://img.icons8.com/?size=100&id=118287&format=png&color=ffffff" class="md:w-4 md:h-4 w-3 h-3">
+Voucher Gratis Ongkir
+</div>
+</div>
 
-                <div class="flex items-center gap-3 pb-4 bg-white">
+</div>
 
-                    <!-- Profile Image + Badge -->
-                    <div class="flex flex-col items-center shrink-0">
-                        <img
-                            src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
-                            class="w-[50px] h-[50px] border border-gray-200 rounded-full object-cover"
-                            alt="Northline"
-                            onclick="window.location.href='/AppNorthStore'">
-                        <span
-                            class="inline-flex items-center justify-center gap-1 bg-red-600 text-white px-1.5 py-0.5 tracking-wider shadow-sm whitespace-nowrap select-none badge-name mt-1" 
-                            style="margin: -10px;font-size: 6px;">
-                            Mall | Ori
-                        </span>
-                    </div>
+<hr class="border-gray-100 my-1.5">
 
-                    <!-- Profile Info -->
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-1.5 min-w-0 cursor-pointer">
-                            <h3
-                                class="text-[15px] font-bold text-gray-800 truncate"
-                                onclick="window.location.href='/AppNorthStore'">
-                                Northline Official
-                            </h3>
-                            <img
-                                src="https://img.icons8.com/?size=100&id=61&format=png&color=737373"
-                                class="w-3 h-3 shrink-0"
-                                alt="Arrow right"
-                                onclick="window.location.href='/AppNorthStore'">
-                        </div>
+<div class="flex items-center gap-3 pb-4 bg-white">
 
-                        <div class="flex items-center text-[11px] gap-1 text-gray-500">
-                            <div class="flex items-center gap-0.5">
-                                <img
-                                    src="https://img.icons8.com/?size=100&id=8ggStxqyboK5&format=png&color=000000"
-                                    class="w-3.5 h-3.5">
-                                <span>4.9</span>
-                            </div>
-                            <span class="mx-0.5 opacity-70">|</span>
-                            <span id="modal-followers-count">10Rb+ Pengikut</span>
-                            <img
-                                src="https://img.icons8.com/?size=100&id=7880&format=png&color=9CA3AF"
-                                class="w-3 h-3"
-                                alt="">
-                            <span>Kab. Karawang</span>
-                        </div>
+<div class="flex flex-col items-center shrink-0">
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
+class="w-[50px] h-[50px] border border-gray-200 rounded-full object-cover"
+alt="Northpers"
+onclick="window.location.href='/AppNorthStore'">
+<span
+class="inline-flex items-center justify-center gap-1 bg-red-600 text-white px-1.5 py-0.5 tracking-wider shadow-sm whitespace-nowrap select-none badge-name mt-1" 
+style="margin: -10px;font-size: 6px;">
+Mall | Ori
+</span>
+</div>
 
-                    </div>
-                </div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 min-w-0 cursor-pointer">
+<h3
+class="text-[15px] font-bold text-gray-800 truncate"
+onclick="window.location.href='/AppNorthStore'">
+Northpers Official
+</h3>
+<img
+src="https://img.icons8.com/?size=100&id=61&format=png&color=737373"
+class="w-3 h-3 shrink-0"
+alt="Arrow right"
+onclick="window.location.href='/AppNorthStore'">
+</div>
 
-                <details class="group w-full border-t border-gray-100 pt-2 mt-1">
-                    <summary class="flex items-center justify-between text-[11px] md:text-sm font-bold text-gray-800 uppercase tracking-widest select-none list-none [&::-webkit-details-marker]:hidden cursor-pointer py-1">
-                        <span class="text-[10px] font-bold uppercase text-gray-400 tracking-widest">Deskripsi</span>
-                        <svg class="w-4 h-4 text-gray-500 transition-transform duration-300 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </summary>
-                    <div id="detail-description" class="pt-2 pb-1 text-[11px] md:text-[13px] text-gray-600 leading-relaxed whitespace-pre-line"></div>
-                </details>
+<div class="flex items-center text-[11px] gap-1 text-gray-500">
+<div class="flex items-center gap-0.5">
+<img
+src="https://img.icons8.com/?size=100&id=8ggStxqyboK5&format=png&color=DF414F"
+class="w-3.5 h-3.5">
+<span>4.9</span>
+</div>
+<span class="mx-0.5 opacity-70">|</span>
+<span id="modal-followers-count">10Rb+ Pengikut</span>
+<img
+src="https://img.icons8.com/?size=100&id=7880&format=png&color=9CA3AF"
+class="w-3 h-3"
+alt="">
+<span>Kab. Karawang</span>
+</div>
 
-                <div class="space-y-2">
-                    <div class="space-y-1">
-                        <div class="text-[9px] font-bold uppercase text-gray-400 tracking-widest">
-                            Colours: <span id="selected-color-text" class="text-gray-800 normal-case ml-1 font-medium"></span>
-                        </div>
-                        <div id="color-options" class="flex flex-wrap gap-1.5"></div>
-                    </div>
+</div>
+</div>
 
-                    <div class="space-y-1">
-                        <div
-                            class="text-[9px] font-bold uppercase text-gray-400 tracking-widest">
-                            Model:
-                            <span
-                                id="selected-model-text"
-                                class="text-gray-800 ml-1 font-medium">
-                            </span>
-                        </div>
-                        <div id="model-options" class="flex flex-wrap gap-1.5"></div>
-                    </div>
+<style>@keyframes detail-description-skeleton{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}.detail-description-skeleton{opacity:0}.detail-description-skeleton.detail-description-skeleton--slow.detail-description-skeleton--play{animation:detail-description-skeleton 0.6s ease-out forwards}</style>
 
-                    <div class="space-y-1 hidden" id="model-style-section">
-                        <div class="text-[9px] font-bold uppercase text-gray-400 tracking-widest">
-                            Model Style: <span id="selected-model-style-text" class="text-gray-800 normal-case ml-1 font-medium"></span>
-                        </div>
-                        <div id="model-style-options" class="flex flex-wrap gap-1.5"></div>
-                    </div>
-                    
-                    <div class="space-y-1">
-                        <div class="text-[9px] font-bold uppercase text-gray-400 tracking-widest select-none">
-                            Size: <span id="selected-size-text" class="text-gray-800 ml-1 font-medium"></span>
-                        </div>
-                        <div id="size-options" class="flex flex-wrap gap-1.5"></div>
-                        <span class="text-[10px]">*All measurements are in centimeters. Structured boxy fit standard.</span>
-                        
-                    </div>
-                </div>
+<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1" height="1" alt="" aria-hidden="true"
+style="position:absolute;opacity:0;pointer-events:none"
+onload="(function () {
+var modal = document.getElementById('product-modal');
+var skeleton = modal ? modal.querySelector('.detail-description-skeleton') : null;
+if (!modal || !skeleton) return;
 
-                <hr class="border-gray-100 my-1.5">
+var lastHidden = null;
 
+function isSlowNetwork() {
+try {
+var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+if (connection) {
+var type = connection.effectiveType;
+if (type === 'slow-2g' || type === '2g' || type === '3g') return true;
+if (typeof connection.rtt === 'number' && connection.rtt >= 300) return true;
+if (typeof connection.downlink === 'number' && connection.downlink > 0 && 1.5 > connection.downlink) return true;
+}
+if (navigator.onLine === false) return true;
 
-                <div id="product-comments-list" class="space-y-2"></div>
+var entries = performance.getEntriesByType ? performance.getEntriesByType('resource') : [];
+for (var i = 0; i < entries.length; i++) {
+var name = entries[i].name || '';
+if (name.indexOf('/api/catalog/products') !== -1 || name.indexOf('/AppNorthModalProduct') !== -1) {
+if (entries[i].duration >= 1000) return true;
+}
+}
+} catch (err) {}
+return false;
+}
 
-                 <div class="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-8px_20px_rgba(0,0,0,0.04)] z-40 
-                              md:relative md:bottom-auto md:left-auto md:right-auto md:p-0 md:bg-transparent md:backdrop-blur-none md:border-t-0 md:shadow-none md:z-auto
-                              flex flex-col gap-2 pt-1">
-                      
-                      <!-- Voucher & Shipping Bar -->
-                      <div class="flex items-center justify-between bg-gray-50 border border-gray-200 p-1">
-                          <div class="flex ml-2 flex-col min-w-0">
-                              <span id="voucher-checkout-price" class="text-sm text-[#DF414F]"></span>
-                              <span id="voucher-checkout-note" class="text-[8px] uppercase text-gray-600 font-medium hidden">Voucher aktif</span>
-                          </div>
-                          <div class="flex items-center gap-2 shrink-0">
-                              <div class="flex flex-col items-end">
-                                  <span class="text-[8px] font-bold uppercase text-gray-400 tracking-widest select-none">Ongkos Kirim</span>
-                                  <span id="shipping-fee-value" class="text-[8px] text-[#DF414F]">—</span>
-                              </div>
-                              <button onclick="openVoucherPopup()"
-                                  class="bg-[#DF414F] text-white px-3 py-1.5 text-[8px] font-bold uppercase transition-all hover:bg-red-700 border-none outline-none cursor-pointer">
-                                  Pilih Voucher
-                              </button>
-                          </div>
-                      </div>
+function updateSkeleton() {
+var hidden = modal.classList.contains('hidden');
+if (hidden) {
+skeleton.classList.remove('detail-description-skeleton--play');
+lastHidden = true;
+return;
+}
+if (lastHidden === false) return;
+lastHidden = false;
 
-                      <!-- Checkout Bar -->
-                      <div class="flex flex-wrap items-center gap-1.5">
-                          <div class="flex items-center border border-gray-200 overflow-hidden h-8 md:h-9 bg-gray-50 shadow-sm">
-                            <button onclick="alterQty(-1)" class="px-2.5 py-1 hover:bg-gray-200 text-[10px] md:text-xs font-black cursor-pointer focus:outline-none">-</button>
-                            <input id="modal-qty-input" type="number" value="1" min="1" readonly class="w-7 text-center bg-transparent focus:outline-none text-[10px] md:text-xs font-bold">
-                            <button onclick="alterQty(1)" class="px-2.5 py-1 hover:bg-gray-200 text-[10px] md:text-xs font-black cursor-pointer focus:outline-none">+</button>
-                          </div>
-                          
-                          <button id="btn-checkout" onclick="triggerCheckout()" class="flex-1 bg-[#DF414F] text-white h-8 md:h-9 font-bold hover:bg-red-700 transition-all active:scale-95 text-[9px] md:text-[10px] uppercase tracking-widest cursor-pointer">
-                              Check Out
-                          </button>
-                          
-                          <button
-                              id="modal-love-btn"
-                              onclick="WishlistManager.saveFromModal(); createLoveBurst(this)"
-                              class="relative overflow-visible p-2 border border-[gray-200] hover:bg-gray-50 active:scale-90 transition flex items-center justify-center cursor-pointer h-8 w-8 md:h-9 md:w-9 flex-shrink-0">
-                              <img
-                                  src="https://img.icons8.com/?size=100&id=3686&format=png&color=000000"
-                                  class="w-3.5 h-3.5"
-                                  alt="wishlist">
-                          </button>
-                      </div>
-                  </div>
-            </div>
-        </div>
-    </div>
+if (isSlowNetwork()) {
+skeleton.classList.add('detail-description-skeleton--slow');
+skeleton.classList.remove('detail-description-skeleton--play');
+void skeleton.offsetWidth;
+skeleton.classList.add('detail-description-skeleton--play');
+} else {
+skeleton.classList.remove('detail-description-skeleton--slow');
+skeleton.classList.remove('detail-description-skeleton--play');
+}
+}
 
-    </div>
+new MutationObserver(updateSkeleton).observe(modal, { attributes: true, attributeFilter: ['class'] });
+updateSkeleton();
+})()">
 
-    <div id="product-information-overlay" class="hidden fixed inset-0 z-[99999] bg-black/50 items-end md:items-center justify-center p-0 md:p-4" onclick="if(event.target===this) closeProductInformation()">
-      <section class="bg-white w-full max-w-md p-5 shadow-2xl">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="closeProductInformation()" class="text-gray-400 hover:text-gray-700 p-1 flex items-center" aria-label="Kembali">
-                <img src="https://img.icons8.com/ios-filled/50/left.png" alt="Arrow Left" class="w-5 h-5 object-contain" />
-                </button>
-                <div>
-                <h2 id="product-information-name" class="mt-1 md:text-lg font-bold text-gray-900"></h2>
-                </div>
-            </div>
-        </div>
-        <div class="mt-4 border border-gray-100 bg-gray-50 p-4">
-          <p class="font-semibold text-gray-800">Produk original dari Northpers</p>
-          <p class="mt-1 md:text-sm text-xs leading-relaxed text-gray-700">Produk Northline resmi merupakan produk original dari Northpers. Produk dibuat untuk lini Northline dan informasi nama, foto, deskripsi, varian, serta harga ditampilkan melalui katalog resmi.</p>
-        </div>
-        <ul class="mt-4 space-y-2 text-xs text-gray-700">
-          <li class="flex gap-2"><span class="text-gray-600">✓</span><span>Keaslian produk mengacu pada produk Northline resmi dari Northpers.</span></li>
-          <li class="flex gap-2"><span class="text-gray-600">✓</span><span>Periksa pilihan warna, model, dan ukuran sebelum checkout; ketersediaan mengikuti stok yang ditampilkan.</span></li>
-          <li class="flex gap-2"><span class="text-gray-600">✓</span><span>Foto dapat terlihat sedikit berbeda karena pencahayaan atau pengaturan layar.</span></li>
-        </ul>
-        <p class="mt-3 text-xs leading-relaxed text-gray-500">Harga dan stok dapat berubah mengikuti pembaruan katalog. Jika menemukan informasi yang tidak sesuai, gunakan menu “Laporkan Produk” agar dapat ditinjau oleh admin.</p>
-        <button type="button" onclick="closeProductInformation()" class="mt-5 w-full bg-[#DF414F] py-2 text-sm font-bold text-white hover:bg-red-700">Mengerti</button>
-      </section>
-    </div>
+<details open class="group w-full border-t border-gray-100 pt-2 mt-1">
+<summary class="flex items-center justify-between text-[11px] md:text-sm font-bold text-gray-800 uppercase tracking-widest select-none list-none [&::-webkit-details-marker]:hidden cursor-pointer py-1">
+<span class="text-[10px] font-bold uppercase text-gray-400 tracking-widest">Deskripsi</span>
+<svg class="w-4 h-4 text-gray-500 transition-transform duration-300 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+</svg>
+</summary>
+<div class="relative">
+<div id="detail-description" class="pt-2 pb-1 text-[11px] md:text-[13px] text-gray-600 leading-relaxed whitespace-pre-line"></div>
+<div class="detail-description-skeleton pointer-events-none absolute inset-0 z-10 overflow-hidden bg-white pt-2 pb-1" aria-hidden="true">
+<div class="space-y-1.5 animate-pulse">
+<div class="h-2.5 w-full rounded bg-gray-200"></div>
+<div class="h-2.5 w-11/12 rounded bg-gray-200"></div>
+<div class="h-2.5 w-4/5 rounded bg-gray-100"></div>
+</div>
+</div>
+</div>
+</details>
 
-    <div id="product-report-overlay" class="hidden fixed inset-0 z-[99999] bg-black/50 items-end md:items-center justify-center p-0 md:p-4" onclick="if(event.target===this) closeProductReport()">
-      <section class="bg-white w-full max-w-md p-5 shadow-2xl">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="closeProductReport()" class="text-gray-400 hover:text-gray-700 p-1 flex items-center" aria-label="Kembali">
-                <img src="https://img.icons8.com/ios-filled/50/left.png" alt="Arrow Left" class="w-5 h-5 object-contain" />
-                </button>
-                <div>
-                <h2 class="mt-1 text-lg font-bold text-gray-900">Laporkan Produk</h2>
-                <p id="product-report-name" class="text-xs text-gray-500"></p>
-                </div>
-            </div>
-        </div>
-        <form id="product-report-form" class="mt-4 space-y-3" onsubmit="submitProductReport(event)">
-          <label class="block text-sm font-medium text-gray-700" for="product-report-reason">Alasan laporan</label>
-          <select id="product-report-reason" required class="w-full border border-gray-300 bg-white px-3 py-2 text-sm outline-none">
-            <option value="">Pilih alasan</option>
-            <option value="misleading">Informasi atau foto produk tidak sesuai</option>
-            <option value="counterfeit">Diduga produk palsu atau bukan original</option>
-            <option value="prohibited">Produk melanggar ketentuan</option>
-            <option value="other">Lainnya</option>
-          </select>
-          <label class="block text-sm font-medium text-gray-700" for="product-report-details">Keterangan</label>
-          <textarea id="product-report-details" required maxlength="2000" rows="4" class="w-full resize-y border border-gray-300 px-3 py-2 text-sm outline-none" placeholder="Jelaskan masalah yang ditemukan (maksimal 2000 karakter)"></textarea>
-          <p id="product-report-feedback" class="hidden text-sm" role="status"></p>
-          <div class="flex gap-2 pt-1">
-            <button type="button" onclick="closeProductReport()" class="flex-1 border border-gray-300 py-2 text-sm font-semibold text-gray-700">Batal</button>
-            <button id="product-report-submit" type="submit" class="flex-1 bg-[#DF414F] py-2 text-sm font-bold text-white hover:bg-red-700">Kirim Laporan</button>
-          </div>
-        </form>
-      </section>
-    </div>
+<div class="space-y-2">
+<div class="space-y-1">
+<div class="text-[9px] font-bold uppercase text-gray-400 tracking-widest">
+Colours: <span id="selected-color-text" class="text-gray-800 normal-case ml-1 font-medium"></span>
+</div>
+<div id="color-options" class="flex flex-wrap gap-1.5"></div>
+</div>
 
-    <!-- Voucher Bottom Sheet Popup -->
-    <div id="voucher-popup-overlay" class="fixed inset-0 z-[9999] flex items-end justify-center pointer-events-none transition-opacity duration-300 opacity-0">
-      <div id="voucher-popup-sheet" class="bg-white w-full max-w-lg shadow-2xl flex flex-col overflow-hidden transform translate-y-full transition-transform duration-300 ease-out" style="max-height: 50vh">
-        <div class="bg-[#DF414F] text-white py-3 px-4 flex items-center no-rounded justify-between shrink-0">
-          <h2 class="text-sm">Northline Voucher</h2>
-          <button onclick="closeVoucherPopup()" class="text-white hover:text-gray-200">
-            <img src="https://img.icons8.com/?size=100&id=40021&format=png&color=ffffff" class="h-4 w-4">
-          </button>
-        </div>
-        <div id="voucher-list-container" class="p-3 overflow-y-auto flex-1 min-h-0">
-          <div class="space-y-3">
-          </div>
-        </div>
-        <div class="p-4 border-t border-gray-100 bg-gray-50 shrink-0">
-          <div class="flex gap-3">
-            <button onclick="closeVoucherPopup()" class="flex-1 bg-[#DF414F] text-white py-2 px-4 text-[11px] font-bold uppercase transition-all hover:bg-red-700 border-none outline-none cursor-pointer">GUNAKAN</button>
-          </div>
-        </div>
-      </div>
-    </div>
+<div class="space-y-1">
+<div
+class="text-[9px] font-bold uppercase text-gray-400 tracking-widest">
+Model:
+<span
+id="selected-model-text"
+class="text-gray-800 ml-1 font-medium">
+</span>
+</div>
+<div id="model-options" class="flex flex-wrap gap-1.5"></div>
+</div>
 
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Bruno+Ace&family=Fondamento:ital@0;1&family=Molengo&family=Unbounded:wght@200..900&display=swap');
-    .badge-name {
-        font-family: 'Bruno Ace', sans-serif !important;
-        font-weight: 400 !important;
-    }
-    .custom-modal-scroll, ::-webkit-scrollbar {
-    width: 5px !important;
-    height: 5px !important;
-    }
-    ::-webkit-scrollbar-track {
-    background: transparent !important;
-    }
-    ::-webkit-scrollbar-thumb {
-    background-color: rgba(156, 163, 175, 0.4) !important;
-    border-radius: 9999px !important;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(156, 163, 175, 0.7) !important;
-    }
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-    }
-    input[type=number] {
-    -moz-appearance: textfield;
-    }
-    #product-modal .md\:w-\[58\%\]::-webkit-scrollbar {
-    display: none;
-    }
-    #product-modal .md\:w-\[58\%\] {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-    }
-    .voucher-item:hover {
-    background-color: #fef2f2;
-    }
-    .voucher-item.selected {
-    border-color: #DF414F !important;
-    background-color: #fef2f2;
-    }
-    #preview-box {
-    cursor: zoom-in;
-    }
-    #preview-box.zoomed {
-    position: fixed;
-    inset: 0;
-    z-index: 200000;
-    width: 100vw;
-    height: 100vh;
-    max-width: none !important;
-    max-height: none !important;
-    aspect-ratio: auto;
-    border: none;
-    border-radius: 0;
-    background-color: rgba(0, 0, 0, 0.93);
-    }
-    #preview-box.zoomed #main-preview {
-    cursor: zoom-out;
-    }
-    .zoom-close-btn {
-    display: none;
-    }
-    #preview-box.zoomed .zoom-close-btn {
-    display: flex;
-    }
-    #preview-box.zoomed {
-    cursor: zoom-out;
-    }
-</style>
+<div class="space-y-1 hidden" id="model-style-section">
+<div class="text-[9px] font-bold uppercase text-gray-400 tracking-widest">
+Model Style: <span id="selected-model-style-text" class="text-gray-800 normal-case ml-1 font-medium"></span>
+</div>
+<div id="model-style-options" class="flex flex-wrap gap-1.5"></div>
+</div>
+
+<div class="space-y-1">
+<div class="text-[9px] font-bold uppercase text-gray-400 tracking-widest select-none">
+Size: <span id="selected-size-text" class="text-gray-800 ml-1 font-medium"></span>
+</div>
+<div id="size-options" class="flex flex-wrap gap-1.5"></div>
+<span class="text-[10px]">*All measurements are in centimeters. Structured boxy fit standard.</span>
+
+</div>
+</div>
+
+<div id="modal-other-products-mobile-slot" class="w-full md:hidden">
+<div id="modal-other-products-mobile-spacer" class="w-full" aria-hidden="true"></div>
+</div>
+
+<hr class="border-gray-100 my-1.5">
+
+<div id="product-checkout-footer" class="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-8px_20px_rgba(223,65,79,0.04)] z-40
+md:relative md:bottom-auto md:left-auto md:right-auto md:p-0 md:bg-transparent md:backdrop-blur-none md:border-t-0 md:shadow-none md:z-auto
+flex flex-col gap-2 pt-1">
+<div id="product-recommendation-panel" class="hidden">
+<div class="flex items-center justify-between mb-1">
+<span class="text-[9px] font-bold uppercase tracking-widest text-gray-700">Perspective Recommend</span>
+<button type="button" id="toggle-product-recommendations" onclick="toggleProductRecommendations()"
+aria-label="Tutup rekomendasi" aria-expanded="true"
+class="w-7 h-7 flex items-center justify-center text-gray-700 transition cursor-pointer">
+<svg id="recommendations-collapse-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path>
+</svg>
+<svg id="recommendations-expand-icon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m18 15-6-6-6 6"></path>
+</svg>
+</button>
+</div>
+<div id="product-recommendations" class="max-h-28 overflow-y-auto space-y-1 transition-opacity duration-200" aria-live="polite"></div>
+</div>
+
+<div class="flex items-center justify-between bg-gray-50 border border-gray-200 p-1">
+<div class="flex ml-2 flex-col min-w-0">
+<span id="voucher-checkout-price" class="text-sm text-[#DF414F]"></span>
+<span id="voucher-checkout-note" class="text-[8px] uppercase text-gray-600 font-medium hidden">Voucher aktif</span>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="flex flex-col items-end">
+<span class="text-[8px] font-bold uppercase text-gray-400 tracking-widest select-none">Ongkos Kirim</span>
+<span id="shipping-fee-value" class="text-[8px] text-[#DF414F]">—</span>
+</div>
+<button onclick="openVoucherPopup()"
+class="bg-[#DF414F] text-white px-3 py-1.5 text-[8px] font-bold uppercase transition-all hover:bg-red-700 border-none outline-none cursor-pointer">
+Pilih Voucher
+</button>
+</div>
+</div>
+
+<div class="flex flex-wrap items-center gap-1.5">
+<div class="flex items-center border border-gray-200 overflow-hidden h-8 md:h-9 bg-gray-50 shadow-sm">
+<button onclick="alterQty(-1)" class="px-2.5 py-1 hover:bg-gray-200 text-[10px] md:text-xs font-black cursor-pointer focus:outline-none">-</button>
+<input id="modal-qty-input" type="number" value="1" min="1" readonly class="w-7 text-center bg-transparent focus:outline-none text-[10px] md:text-xs font-bold">
+<button onclick="alterQty(1)" class="px-2.5 py-1 hover:bg-gray-200 text-[10px] md:text-xs font-black cursor-pointer focus:outline-none">+</button>
+</div>
+
+<button id="btn-checkout" onclick="triggerCheckout()" class="flex-1 bg-[#DF414F] text-white h-8 md:h-9 font-bold hover:bg-red-700 transition-all active:scale-95 text-[9px] md:text-[10px] uppercase tracking-widest cursor-pointer">
+Check Out
+</button>
+
+<button
+id="modal-love-btn"
+onclick="WishlistManager.saveFromModal(); createLoveBurst(this)"
+class="relative overflow-visible p-2 border border-[gray-200] hover:bg-gray-50 active:scale-90 transition flex items-center justify-center cursor-pointer h-8 w-8 md:h-9 md:w-9 flex-shrink-0">
+<img
+src="https://img.icons8.com/?size=100&id=3686&format=png&color=DF414F"
+class="w-3.5 h-3.5"
+alt="wishlist">
+</button>
+</div>
+</div>
+</div>
+<div id="product-detail-scroll-spacer" class="w-full shrink-0 md:hidden" aria-hidden="true"></div>
+</div>
+</div>
+
+<section id="modal-other-products-section" class="hidden w-full mt-5 border-t border-gray-200 py-2 space-y-2 md:overflow-x-auto" aria-labelledby="modal-other-products-title">
+<h4 id="modal-other-products-title" class="text-xs md:text-sm font-bold text-gray-800">Produk lainnya yang Anda suka</h4>
+<div id="modal-other-products" class="grid grid-cols-2 md:grid-cols-6 gap-1"></div>
+</section>
+<div id="modal-other-products-desktop-slot" class="hidden w-full md:block md:px-2 md:pb-4"></div>
+</div>
+</div>
+
+</div>
+
+<div id="product-information-overlay" class="hidden fixed inset-0 z-[99999] bg-black/50 items-end md:items-center justify-center p-0 md:p-4" onclick="if(event.target===this) closeProductInformation()">
+<section class="bg-white w-full max-w-md p-5 shadow-2xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button type="button" onclick="closeProductInformation()" class="text-gray-400 hover:text-gray-700 p-1 flex items-center" aria-label="Kembali">
+<img src="https://img.icons8.com/ios-filled/50/left.png" alt="Arrow Left" class="w-5 h-5 object-contain" />
+</button>
+<div>
+<h2 id="product-information-name" class="mt-1 md:text-lg font-bold text-gray-900"></h2>
+</div>
+</div>
+</div>
+<div class="mt-4 border border-gray-100 bg-gray-50 p-4">
+<p class="font-semibold text-gray-800">Produk original dari Northpers</p>
+<p class="mt-1 md:text-sm text-xs leading-relaxed text-gray-700">Produk Northpers resmi merupakan produk original dari Northpers. Produk dibuat untuk lini Northpers dan informasi nama, foto, deskripsi, varian, serta harga ditampilkan melalui katalog resmi.</p>
+</div>
+<ul class="mt-4 space-y-2 text-xs text-gray-700">
+<li class="flex gap-2"><span class="text-gray-600">✓</span><span>Keaslian produk mengacu pada produk Northpers resmi dari Northpers.</span></li>
+<li class="flex gap-2"><span class="text-gray-600">✓</span><span>Periksa pilihan warna, model, dan ukuran sebelum checkout; ketersediaan mengikuti stok yang ditampilkan.</span></li>
+<li class="flex gap-2"><span class="text-gray-600">✓</span><span>Foto dapat terlihat sedikit berbeda karena pencahayaan atau pengaturan layar.</span></li>
+</ul>
+<p class="mt-3 text-xs leading-relaxed text-gray-500">Harga dan stok dapat berubah mengikuti pembaruan katalog. Jika menemukan informasi yang tidak sesuai, gunakan menu “Laporkan Produk” agar dapat ditinjau oleh admin.</p>
+<button type="button" onclick="closeProductInformation()" class="mt-5 w-full bg-[#DF414F] py-2 text-sm font-bold text-white hover:bg-red-700">Mengerti</button>
+</section>
+</div>
+
+<div id="product-report-overlay" class="hidden fixed inset-0 z-[99999] bg-black/50 items-end md:items-center justify-center p-0 md:p-4" onclick="if(event.target===this) closeProductReport()">
+<section class="bg-white w-full max-w-md p-5 shadow-2xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button type="button" onclick="closeProductReport()" class="text-gray-400 hover:text-gray-700 p-1 flex items-center" aria-label="Kembali">
+<img src="https://img.icons8.com/ios-filled/50/left.png" alt="Arrow Left" class="w-5 h-5 object-contain" />
+</button>
+<div>
+<h2 class="mt-1 text-lg font-bold text-gray-900">Laporkan Produk</h2>
+<p id="product-report-name" class="text-xs text-gray-500"></p>
+</div>
+</div>
+</div>
+<form id="product-report-form" class="mt-4 space-y-3" onsubmit="submitProductReport(event)">
+<label class="block text-sm font-medium text-gray-700" for="product-report-reason">Alasan laporan</label>
+<select id="product-report-reason" required class="w-full border border-gray-300 bg-white px-3 py-2 text-sm outline-none">
+<option value="">Pilih alasan</option>
+<option value="misleading">Informasi atau foto produk tidak sesuai</option>
+<option value="counterfeit">Diduga produk palsu atau bukan original</option>
+<option value="prohibited">Produk melanggar ketentuan</option>
+<option value="other">Lainnya</option>
+</select>
+<label class="block text-sm font-medium text-gray-700" for="product-report-details">Keterangan</label>
+<textarea id="product-report-details" required maxlength="2000" rows="4" class="w-full resize-y border border-gray-300 px-3 py-2 text-sm outline-none" placeholder="Jelaskan masalah yang ditemukan (maksimal 2000 karakter)"></textarea>
+<p id="product-report-feedback" class="hidden text-sm" role="status"></p>
+<div class="flex gap-2 pt-1">
+<button type="button" onclick="closeProductReport()" class="flex-1 border border-gray-300 py-2 text-sm font-semibold text-gray-700">Batal</button>
+<button id="product-report-submit" type="submit" class="flex-1 bg-[#DF414F] py-2 text-sm font-bold text-white hover:bg-red-700">Kirim Laporan</button>
+</div>
+</form>
+</section>
+</div>
+
+<div id="voucher-popup-overlay" class="fixed inset-0 z-[9999] flex items-end justify-center pointer-events-none transition-opacity duration-300 opacity-0">
+<div id="voucher-popup-sheet" class="bg-white w-full max-w-lg shadow-2xl flex flex-col overflow-hidden transform translate-y-full transition-transform duration-300 ease-out" style="max-height: 50vh">
+<div class="bg-[#DF414F] text-white py-3 px-4 flex items-center no-rounded justify-between shrink-0">
+<h2 class="text-sm">Northpers Voucher</h2>
+<button onclick="closeVoucherPopup()" class="text-white hover:text-gray-200">
+<img src="https://img.icons8.com/?size=100&id=40021&format=png&color=ffffff" class="h-4 w-4">
+</button>
+</div>
+<div id="voucher-list-container" class="p-3 overflow-y-auto flex-1 min-h-0">
+<div class="space-y-3">
+</div>
+</div>
+<div class="p-4 border-t border-gray-100 bg-gray-50 shrink-0">
+<div class="flex gap-3">
+<button onclick="applyVoucherAndClose()" class="flex-1 bg-[#DF414F] text-white py-2 px-4 text-[11px] font-bold uppercase transition-all hover:bg-red-700 border-none outline-none cursor-pointer">GUNAKAN</button>
+</div>
+</div>
+</div>
+</div>
+
+<style>@import url('https://fonts.googleapis.com/css2?family=Bruno+Ace&family=Fondamento:ital@0;1&family=Molengo&family=Unbounded:wght@200..900&display=swap');.badge-name{font-family:'Bruno Ace',sans-serif!important;font-weight:400!important}.custom-modal-scroll,::-webkit-scrollbar{width:5px!important;height:5px!important}::-webkit-scrollbar-track{background:transparent!important}::-webkit-scrollbar-thumb{background-color:rgba(156,163,175,0.4)!important;border-radius:9999px!important}::-webkit-scrollbar-thumb:hover{background-color:rgba(156,163,175,0.7)!important}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}#product-modal .md\:w-\[58\%\]::-webkit-scrollbar{display:none}#product-modal .md\:w-\[58\%\]{-ms-overflow-style:none;scrollbar-width:none}.voucher-item:hover{background-color:#fef2f2}.voucher-item.selected{border-color:#DF414F!important;background-color:#fef2f2}#preview-box{cursor:grab;touch-action:pan-y}#preview-box.dragging{cursor:grabbing}#preview-box.zoomed{touch-action:none}#preview-box .preview-slide-control{display:none!important}#preview-box.zoomed{position:fixed;inset:0;z-index:200000;width:100vw;height:100vh;max-width:none!important;max-height:none!important;aspect-ratio:auto;border:none;border-radius:0;background-color:rgba(0,0,0,0.93)}#preview-box.zoomed #main-preview{cursor:zoom-out;transform:translate(var(--preview-pan-x,0px),var(--preview-pan-y,0px)) scale(var(--preview-zoom,1));transform-origin:center;transition:transform .15s ease}#preview-box.zoom-panning #main-preview{transition:none}.zoom-close-btn{display:none}#preview-box.zoomed .zoom-close-btn{display:flex}.zoom-in-btn,.zoom-out-btn{display:none}#preview-box.zoomed .zoom-in-btn,#preview-box.zoomed .zoom-out-btn{display:none!important}#preview-box.zoomed{cursor:zoom-out}#preview-box.zoomed .preview-slide-control:not([hidden]){display:flex!important}@media (max-width:767px){#product-modal-content.mobile-scroll-layout{overflow-y:auto;overscroll-behavior-y:contain}#product-modal-content.mobile-scroll-layout>nav{position:sticky;top:0;left:auto;right:auto;flex:0 0 auto;padding-top:1rem;background:#fff}#product-modal-content.mobile-scroll-layout #product-modal-preview{padding-top:1rem;flex:0 0 auto}#product-modal-content.mobile-scroll-layout #product-detail-scroll-content{height:auto;flex:0 0 auto;overflow-y:visible}#product-modal-content.mobile-scroll-layout #product-modal-main{flex:0 0 auto;height:auto;min-height:0;overflow:visible}}#modal-other-products .hover-bottom{width:100%;min-width:0;max-width:none}#modal-other-products{grid-auto-rows:max-content;align-content:start}@media (min-width:768px){#product-modal-content{width:70%;max-width:1200px}#modal-other-products-section{overflow-x:visible}#modal-other-products{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;min-width:0}#modal-other-products .hover-bottom{width:100%;min-width:0;max-width:none}}</style>

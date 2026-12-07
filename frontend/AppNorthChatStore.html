@@ -1,611 +1,435 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
-    <title>North Perspective Clothing Official Chat Store</title>
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-    <link rel="stylesheet" href="/css/tailwind.css?v=0000v1css">
-    <link rel="stylesheet" href="/css/style.css?v=0000v1css">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'DM Sans', sans-serif; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .nav-active {color: black !important;}
-                @keyframes shine {
-            0% {
-                left: -150%;
-            }
-            100% {
-                left: 200%;
-            }
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        #chat-scroll-container {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        #chat-scroll-container::-webkit-scrollbar {
-            display: none;
-        }
-        #chat-messages {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        #chat-messages::-webkit-scrollbar {
-            display: none;
-        }
-        .yours {
-            background: #dcf8c6;
-            color: #111;
-            position: relative;
-            border-radius: 20px 20px 0px 20px;
-            box-shadow: 0 1px 1px rgba(0,0,0,.08),
-            0 2px 4px rgba(0,0,0,.06);
-        }
-        .mine {
-            background: #fff;
-            color: #111;
-            position: relative;
-            border-radius: 20px 20px 20px 0px;
-            box-shadow: 0 1px 1px rgba(0,0,0,.08),
-            0 2px 4px rgba(0,0,0,.06);
-        }
-        .chat-delete-menu {
-            margin-top: 6px;
-            animation: slideDown 0.15s ease-out;
-        }
-        @keyframes typingBounce {
-            0%, 60%, 100% {
-                transform: translateY(0);
-                opacity: .4;
-            }
-            10% {
-                transform: translateY(-4px);
-                opacity: 1;
-            }
-        }
-        @keyframes slideDown {
-            from { opacity: 0; max-height: 0; margin-top: 0; }
-            to { opacity: 1; max-height: 60px; margin-top: 6px; }
-        }
-        .typing-dot{
-            width: 4px;
-            height: 4px;
-            border-radius: 9999px;
-            background: #a3a3a3;
-            animation: typingBounce 1s infinite ease-in-out;
-        }
-        .typing-dot.delay-1{
-            animation-delay: .15s;
-        }
-        .typing-dot.delay-2{
-            animation-delay: .3s;
-        }
-        .typing-text-dots{
-            display:inline-flex;
-            margin-left:1px;
-        }
-        .typing-text-dots span{
-            width:2px;
-            height:2px;
-            margin:0 1px;
-            border-radius:9999px;
-            background:currentColor;
-            animation:textTyping 1.2s infinite ease-in-out;
-        }
-        .typing-text-dots span:nth-child(2){
-            animation-delay:.15s;
-        }
-        .typing-text-dots span:nth-child(3){
-            animation-delay:.3s;
-        }
-        @keyframes textTyping{
-            0%, 80%, 100%{
-                transform:translateY(0);
-                opacity:.4;
-            }
-            30%{
-                transform:translateY(-2px);
-                opacity:1;
-            }
-        }
-        .loader-dots {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .loader-dots span {
-            width: 8px;
-            height: 8px;
-            border-radius: 9999px;
-            background: #DF414F;
-            animation: loaderBounce 1s infinite ease-in-out;
-        }
-        .loader-dots span:nth-child(2) {
-            animation-delay: .15s;
-        }
-        .loader-dots span:nth-child(3) {
-            animation-delay: .3s;
-        }
-        @keyframes loaderBounce {
-            0%, 80%, 100% {
-                transform: translateY(0);
-                opacity: .5;
-            }
-            40% {
-                transform: translateY(-8px);
-                opacity: 1;
-            }
-        }
-        @import url('https://fonts.googleapis.com/css2?family=Bruno+Ace&family=Fondamento:ital@0;1&family=Molengo&family=Unbounded:wght@200..900&display=swap');
-        .bage-name {
-            font-family: 'Bruno Ace', sans-serif !important;
-            font-weight: 400 !important;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
+<title>North Perspective Clothing Official Chat Store</title>
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<link rel="stylesheet" href="/css/tailwind.css?v=76eb01f7">
+<link rel="stylesheet" href="/css/style.css?v=775d3abe">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{font-family:'DM Sans',sans-serif}.hide-scrollbar::-webkit-scrollbar{display:none}.nav-active{color:black!important}@keyframes shine{0%{left:-150%}100%{left:200%}}.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}.scrollbar-hide::-webkit-scrollbar{display:none}#chat-scroll-container{scrollbar-width:none;-ms-overflow-style:none}#chat-scroll-container::-webkit-scrollbar{display:none}#chat-messages{scrollbar-width:none;-ms-overflow-style:none}#chat-messages::-webkit-scrollbar{display:none}.yours{background:#dcf8c6;color:#111;position:relative;border-radius:20px 20px 0px 20px;box-shadow:0 1px 1px rgba(223,65,79,.08),0 2px 4px rgba(223,65,79,.06)}.mine{background:#fff;color:#111;position:relative;border-radius:20px 20px 20px 0px;box-shadow:0 1px 1px rgba(223,65,79,.08),0 2px 4px rgba(223,65,79,.06)}.chat-delete-menu{margin-top:6px;animation:slideDown 0.15s ease-out}@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}10%{transform:translateY(-4px);opacity:1}}@keyframes slideDown{from{opacity:0;max-height:0;margin-top:0}to{opacity:1;max-height:60px;margin-top:6px}}.typing-dot{width:4px;height:4px;border-radius:9999px;background:#a3a3a3;animation:typingBounce 1s infinite ease-in-out}.typing-dot.delay-1{animation-delay:.15s}.typing-dot.delay-2{animation-delay:.3s}.typing-text-dots{display:inline-flex;margin-left:1px}.typing-text-dots span{width:2px;height:2px;margin:0 1px;border-radius:9999px;background:currentColor;animation:textTyping 1.2s infinite ease-in-out}.typing-text-dots span:nth-child(2){animation-delay:.15s}.typing-text-dots span:nth-child(3){animation-delay:.3s}@keyframes textTyping{0%,80%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-2px);opacity:1}}.loader-dots{display:flex;align-items:center;gap:6px}.loader-dots span{width:8px;height:8px;border-radius:9999px;background:#DF414F;animation:loaderBounce 1s infinite ease-in-out}.loader-dots span:nth-child(2){animation-delay:.15s}.loader-dots span:nth-child(3){animation-delay:.3s}@keyframes loaderBounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-8px);opacity:1}}@import url('https://fonts.googleapis.com/css2?family=Bruno+Ace&family=Fondamento:ital@0;1&family=Molengo&family=Unbounded:wght@200..900&display=swap');.bage-name{font-family:'Bruno Ace',sans-serif!important;font-weight:400!important}</style>
+<style id="gl-morph-css">.gl-morph{position:relative;width:46px;height:46px;animation:glSpinRing 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph span{position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.gl-morph .d1{animation:glRing1 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph .d2{animation:glRing2 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph .d3{animation:glRing3 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph i{display:block;width:100%;height:100%;border-radius:9999px;background:#DF414F;animation:glDotBounce .8s ease-in-out infinite}.gl-morph .d2 i{animation-delay:.12s}.gl-morph .d3 i{animation-delay:.24s}@keyframes glDotBounce{0%,80%,100%{transform:translateY(0);opacity:.55}40%{transform:translateY(-7px);opacity:1}}@keyframes glSpinRing{0%,30%{transform:rotate(0deg)}72%,100%{transform:rotate(360deg)}}@keyframes glRing1{0%,30%{transform:translate(-11px,0)}45%,72%{transform:translate(0,-14px)}88%,100%{transform:translate(-11px,0)}}@keyframes glRing2{0%,30%{transform:translate(0,0)}45%,72%{transform:translate(-12.1px,7px)}88%,100%{transform:translate(0,0)}}@keyframes glRing3{0%,30%{transform:translate(11px,0)}45%,72%{transform:translate(12.1px,7px)}88%,100%{transform:translate(11px,0)}}</style>
 </head>
 <body class="bg-gray-100 text-black">
 
-    <div class="fixed inset-0 bg-white flex flex-col">
+<div class="fixed inset-0 bg-white flex flex-col">
 
-        <div class="h-[55px] bg-white border-b flex items-center px-3 gap-3">
-            <button onclick="window.history.back()">
-                <img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
-                    class="w-6 h-6">
-            </button>
-            <div class="relative flex-shrink-0">
+<div class="h-[55px] bg-white border-b flex items-center px-3 gap-3">
+<button onclick="window.history.back()">
+<img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
+class="w-6 h-6">
+</button>
+<div class="relative flex-shrink-0">
 
-                <img
-                    src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
-                    class="w-[40px] h-[40px] border-[1px] rounded-full object-cover">
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
+class="w-[40px] h-[40px] border-[1px] rounded-full object-cover">
 
-            </div>
-            <div class="flex-1 min-w-0">
-                <h2 class="text-[15px] truncate flex items-center">
-                    <span class="bg-red-600 py-[1px] px-2 rounded text-white bage-name text-[9px] mr-1">Mall | Ori</span>NorthPers Official
-                </h2>
-                <div class="flex items-center gap-1 text-[11px] text-neutral-500">
-                    <span id="online-dot" class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                    <span id="seller-status">Online</span>
-                    <span>|</span>
-                    <span class="text-[#DF414F]">
-                        10RB+ pembeli kembali
-                    </span>
-                </div>
-            </div>
-            <div class="relative group shrink-0">
-                <button onclick="toggleChatMenu(event)" class="cursor-pointer p-1 rounded-full hover:bg-neutral-100">
-                    <img
-                        src="https://img.icons8.com/?size=100&id=98963&format=png&color=737373"
-                        class="w-5 h-5">
-                </button>
-                <div id="chat-menu"
-                    class="
-                        absolute
-                        top-full
-                        right-0
-                        mt-1
-                        w-[180px]
-                        bg-white
-                        border
-                        border-gray-200
-                        shadow-xl
-                        p-2
-                        invisible
-                        opacity-0
-                        translate-y-2
-                        group-hover:visible
-                        group-hover:opacity-100
-                        group-hover:translate-y-0
-                        transition-all
-                        duration-200
-                        z-[9999]
-                    ">
-                    <div
-                        class="
-                            absolute
-                            -top-1.5
-                            right-2
-                            w-3
-                            h-3
-                            bg-white
-                            border-l
-                            border-t
-                            border-gray-200
-                            rotate-45
-                        ">
-                    </div>
-                    <button
-                        onclick="clearCurrentChat()"
-                        class="
-                            w-full
-                            flex
-                            items-center
-                            gap-3
-                            px-3
-                            py-2
-                            hover:bg-gray-50
-                            rounded-md
-                            transition
-                        ">
-                        <img
-                            src="https://img.icons8.com/?size=100&id=nerFBdXcYDve&format=png&color=000000"
-                            class="w-5 h-5 opacity-60" loading="lazy">
-                        <span class="text-xs text-gray-700">
-                            Hapus Chat
-                        </span>
-                    </button>
-                    <button
-                        onclick="reportChat()"
-                        class="
-                            w-full
-                            flex
-                            items-center
-                            gap-3
-                            px-3
-                            py-2
-                            hover:bg-gray-50
-                            rounded-md
-                            transition
-                        ">
-                        <img
-                            src="https://img.icons8.com/?size=100&id=5342&format=png&color=000000"
-                            class="w-5 h-5 opacity-60" loading="lazy">
-                        <span class="text-xs text-gray-700">
-                            Laporkan Chat
-                        </span>
-                    </button>
-                    <button
-                        onclick="showChatInfo()"
-                        class="
-                            w-full
-                            flex
-                            items-center
-                            gap-3
-                            px-3
-                            py-2
-                            hover:bg-gray-50
-                            rounded-md
-                            transition
-                        ">
-                        <img
-                            src="https://img.icons8.com/?size=100&id=14093&format=png&color=000000"
-                            class="w-5 h-5 opacity-60" loading="lazy">
-                        <span class="text-xs text-gray-700">
-                            Informasi Chat
-                        </span>
-                    </button>
-                </div>
-            </div>
-        </div>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="text-[15px] truncate flex items-center">
+<span class="bg-red-600 py-[1px] px-2 rounded text-white bage-name text-[9px] mr-1">Mall | Ori</span>NorthPers Official
+</h2>
+<div class="flex items-center gap-1 text-[11px] text-neutral-500">
+<span id="online-dot" class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+<span id="seller-status">Online</span>
+<span>|</span>
+<span class="text-[#DF414F]">
+10RB+ pembeli kembali
+</span>
+</div>
+</div>
+<div class="relative group shrink-0">
+<button onclick="toggleChatMenu(event)" class="cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+<img
+src="https://img.icons8.com/?size=100&id=98963&format=png&color=737373"
+class="w-5 h-5">
+</button>
+<div id="chat-menu"
+class="
+absolute
+top-full
+right-0
+mt-1
+w-[180px]
+bg-white
+border
+border-gray-200
+shadow-xl
+p-2
+invisible
+opacity-0
+translate-y-2
+group-hover:visible
+group-hover:opacity-100
+group-hover:translate-y-0
+transition-all
+duration-200
+z-[9999]
+">
+<div
+class="
+absolute
+-top-1.5
+right-2
+w-3
+h-3
+bg-white
+border-l
+border-t
+border-gray-200
+rotate-45
+">
+</div>
+<button
+onclick="clearCurrentChat()"
+class="
+w-full
+flex
+items-center
+gap-3
+px-3
+py-2
+hover:bg-gray-50
+rounded-md
+transition
+">
+<img
+src="https://img.icons8.com/?size=100&id=nerFBdXcYDve&format=png&color=DF414F"
+class="w-5 h-5 opacity-60" loading="lazy">
+<span class="text-xs text-gray-700">
+Hapus Chat
+</span>
+</button>
+<button
+onclick="reportChat()"
+class="
+w-full
+flex
+items-center
+gap-3
+px-3
+py-2
+hover:bg-gray-50
+rounded-md
+transition
+">
+<img
+src="https://img.icons8.com/?size=100&id=5342&format=png&color=DF414F"
+class="w-5 h-5 opacity-60" loading="lazy">
+<span class="text-xs text-gray-700">
+Laporkan Chat
+</span>
+</button>
+<button
+onclick="showChatInfo()"
+class="
+w-full
+flex
+items-center
+gap-3
+px-3
+py-2
+hover:bg-gray-50
+rounded-md
+transition
+">
+<img
+src="https://img.icons8.com/?size=100&id=14093&format=png&color=DF414F"
+class="w-5 h-5 opacity-60" loading="lazy">
+<span class="text-xs text-gray-700">
+Informasi Chat
+</span>
+</button>
+</div>
+</div>
+</div>
 
-        <div id="chat-scroll-container" class="flex-1 overflow-y-auto p-2 space-y-3" style="
-            background:
-            linear-gradient(
-                rgba(255,255,255,.7),
-                rgba(255,255,255,.7)
-            ), url('https://i.pinimg.com/originals/69/d3/21/69d321443e21f4b57f81532f540a306d.jpg');
-            background-size: cover;
-            background-position: center;
-            opacity: 50;
-        ">
-            <div class="mine p-3 max-w-[95%]">
+<div id="chat-scroll-container" class="flex-1 overflow-y-auto p-2 space-y-3" style="
+background:
+linear-gradient(
+rgba(255,255,255,.7),
+rgba(255,255,255,.7)
+), url('https://i.pinimg.com/originals/69/d3/21/69d321443e21f4b57f81532f540a306d.jpg');
+background-size: cover;
+background-position: center;
+opacity: 50;
+">
+<div class="mine p-3 max-w-[95%]">
 
-                <div id="chat-product-suggestion"></div>
-                <div id="quick-replies-bubble"></div>
+<div id="chat-product-suggestion"></div>
+<div id="quick-replies-bubble"></div>
 
-                <div class="flex items-center justify-between border-t border-neutral-200">
-                    <span class="text-[12px] text-neutral-400">
-                        Dikirim oleh Northline
-                    </span>
-                    <span id="current-time" class="text-[10px] text-neutral-400">
-                        ....
-                    </span>
-                </div>
-            </div>
+<div class="flex items-center justify-between border-t border-neutral-200">
+<span class="text-[12px] text-neutral-400">
+Dikirim oleh Northpers
+</span>
+<span id="current-time" class="text-[10px] text-neutral-400">
+....
+</span>
+</div>
+</div>
 
-            <div id="chat-messages" class="flex-1 overflow-y-hidden space-y-3"></div>
-                <div id="typing-indicator" class="hidden mb-2">
-                    <div class="inline-flex items-center gap-1">
-                        <span class="typing-dot"></span>
-                        <span class="typing-dot delay-1"></span>
-                        <span class="typing-dot delay-2"></span>
-                    </div>
-                </div>
+<div id="chat-messages" class="flex-1 overflow-y-hidden space-y-3"></div>
+<div id="typing-indicator" class="hidden mb-2">
+<div class="inline-flex items-center gap-1">
+<span class="typing-dot"></span>
+<span class="typing-dot delay-1"></span>
+<span class="typing-dot delay-2"></span>
+</div>
+</div>
 
-        </div>
+</div>
 
-        <div class="px-3 pb-1 mt-1">
-            <div id="quick-replies"
-                class="flex gap-2 overflow-x-auto scrollbar-hide py-1">
+<div class="px-3 pb-1 mt-1">
+<div id="quick-replies"
+class="flex gap-2 overflow-x-auto scrollbar-hide py-1">
 
-                <button onclick="sendQuickMessage('Apakah ini ready stock?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Apakah ini ready stock?
-                </button>
+<button onclick="sendQuickMessage('Apakah ini ready stock?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Apakah ini ready stock?
+</button>
 
-                <button onclick="sendQuickMessage('Kapan pesanan saya dikirim?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Kapan pesanan saya dikirim?
-                </button>
+<button onclick="sendQuickMessage('Kapan pesanan saya dikirim?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Kapan pesanan saya dikirim?
+</button>
 
-                <button onclick="sendQuickMessage('Berapa lama pengiriman?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Berapa lama pengiriman?
-                </button>
+<button onclick="sendQuickMessage('Berapa lama pengiriman?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Berapa lama pengiriman?
+</button>
 
-                <button onclick="sendQuickMessage('Apakah ada promo?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Ada promo?
-                </button>
+<button onclick="sendQuickMessage('Apakah ada promo?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Ada promo?
+</button>
 
-                <button onclick="sendQuickMessage('Panduan ukuran?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Panduan ukuran
-                </button>
+<button onclick="sendQuickMessage('Panduan ukuran?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Panduan ukuran
+</button>
 
-                <button onclick="sendQuickMessage('Bisa COD?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Bisa COD?
-                </button>
+<button onclick="sendQuickMessage('Bisa COD?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Bisa COD?
+</button>
 
-                <button onclick="sendQuickMessage('Bisa bayar di tempat?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Bayar di tempat
-                </button>
+<button onclick="sendQuickMessage('Bisa bayar di tempat?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Bayar di tempat
+</button>
 
-                <button onclick="sendQuickMessage('Apakah produk ini original?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Produk original?
-                </button>
+<button onclick="sendQuickMessage('Apakah produk ini original?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Produk original?
+</button>
 
-                <button onclick="sendQuickMessage('Apakah ada garansi?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Ada garansi?
-                </button>
+<button onclick="sendQuickMessage('Apakah ada garansi?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Ada garansi?
+</button>
 
-                <button onclick="sendQuickMessage('Bisa pilih warna?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Pilih warna
-                </button>
+<button onclick="sendQuickMessage('Bisa pilih warna?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Pilih warna
+</button>
 
-                <button onclick="sendQuickMessage('Bisa pilih ukuran?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Pilih ukuran
-                </button>
+<button onclick="sendQuickMessage('Bisa pilih ukuran?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Pilih ukuran
+</button>
 
-                <button onclick="sendQuickMessage('Stok ukuran saya masih ada?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Cek stok ukuran
-                </button>
+<button onclick="sendQuickMessage('Stok ukuran saya masih ada?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Cek stok ukuran
+</button>
 
-                <button onclick="sendQuickMessage('Apakah bisa grosir?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Bisa grosir?
-                </button>
+<button onclick="sendQuickMessage('Apakah bisa grosir?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Bisa grosir?
+</button>
 
-                <button onclick="sendQuickMessage('Ada diskon untuk pembelian banyak?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Diskon banyak
-                </button>
+<button onclick="sendQuickMessage('Ada diskon untuk pembelian banyak?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Diskon banyak
+</button>
 
-                <button onclick="sendQuickMessage('Bisa kirim hari ini?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Kirim hari ini?
-                </button>
+<button onclick="sendQuickMessage('Bisa kirim hari ini?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Kirim hari ini?
+</button>
 
-                <button onclick="sendQuickMessage('Nomor resinya sudah ada?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Nomor resi
-                </button>
+<button onclick="sendQuickMessage('Nomor resinya sudah ada?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Nomor resi
+</button>
 
-                <button onclick="sendQuickMessage('Pesanan saya sudah diproses?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Status pesanan
-                </button>
+<button onclick="sendQuickMessage('Pesanan saya sudah diproses?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Status pesanan
+</button>
 
-                <button onclick="sendQuickMessage('Bisa retur atau tukar barang?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Retur barang
-                </button>
+<button onclick="sendQuickMessage('Bisa retur atau tukar barang?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Retur barang
+</button>
 
-                <button onclick="sendQuickMessage('Apakah ada foto asli produk?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Foto asli
-                </button>
+<button onclick="sendQuickMessage('Apakah ada foto asli produk?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Foto asli
+</button>
 
-                <button onclick="sendQuickMessage('Bisa minta video produknya?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Video produk
-                </button>
+<button onclick="sendQuickMessage('Bisa minta video produknya?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Video produk
+</button>
 
-                <button onclick="sendQuickMessage('Produk sesuai gambar?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Sesuai gambar?
-                </button>
+<button onclick="sendQuickMessage('Produk sesuai gambar?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Sesuai gambar?
+</button>
 
-                <button onclick="sendQuickMessage('Lokasi toko di mana?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Lokasi toko
-                </button>
+<button onclick="sendQuickMessage('Lokasi toko di mana?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Lokasi toko
+</button>
 
-                <button onclick="sendQuickMessage('Apakah bisa dikemas sebagai hadiah?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Gift wrapping
-                </button>
+<button onclick="sendQuickMessage('Apakah bisa dikemas sebagai hadiah?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Gift wrapping
+</button>
 
-                <button onclick="sendQuickMessage('Apakah bisa custom?')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Bisa custom?
-                </button>
+<button onclick="sendQuickMessage('Apakah bisa custom?')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Bisa custom?
+</button>
 
-                <button onclick="sendQuickMessage('Terima kasih.')"
-                    class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
-                    Terima kasih
-                </button>
+<button onclick="sendQuickMessage('Terima kasih.')"
+class="whitespace-nowrap px-3 py-1 text-[#4f8cff] text-[13px] bg-neutral-100 rounded-[10px]">
+Terima kasih
+</button>
 
-            </div>
-        </div>
-        <div id="chat-image-preview" class="hidden bg-white border-t px-3 pt-2">
-            <div class="flex items-start gap-3 rounded-xl bg-neutral-100 p-2">
-                <img id="chat-image-preview-img" alt="Preview gambar" class="w-16 h-16 rounded-lg object-cover">
-                <div class="flex-1 min-w-0 pt-1">
-                    <p class="text-xs font-medium text-neutral-700">Foto siap dikirim</p>
-                    <p id="chat-image-preview-name" class="text-[11px] text-neutral-500 truncate"></p>
-                    <p class="text-[11px] text-neutral-400 mt-1">Tulis keterangan di kolom pesan di bawah.</p>
-                </div>
-                <button id="chat-image-remove" type="button" aria-label="Hapus gambar" class="text-neutral-500 text-xl leading-none px-1">&times;</button>
-            </div>
-        </div>
-        <div class="bg-white border-t p-3 flex items-center gap-2">
-            <input
-                type="file"
-                id="image-upload"
-                accept="image/jpeg,image/png,image/gif,image/webp"
-                class="hidden">
-            <button type="button" aria-label="Kirim gambar untuk dianalisis" title="Kirim gambar untuk dianalisis" onclick="document.getElementById('image-upload').click()">
-                <img
-                    src="https://img.icons8.com/?size=100&id=1501&format=png&color=737373"
-                    class="w-6 h-6" loading="lazy">
-            </button>
-            <button onclick="showWishlistProducts()">
-                <img src="https://img.icons8.com/?size=100&id=3686&format=png&color=737373"
-                    class="w-6 h-6" loading="lazy">
-            </button>
-            <input
-                id="chat-input"
-                type="text"
-                maxlength="1000"
-                placeholder="Tulis Pesan..."
-                class="flex-1 h-8 border rounded-full px-4 text-sm outline-none">
-            <button id="chat-send-button" onclick="sendMessage()" class="border rounded-full p-1">
-                <img
-                    src="https://img.icons8.com/?size=100&id=bmqaSU1DN4QP&format=png&color=737373"
-                    class="w-6 h-6" loading="lazy">
-            </button>
-        </div>
+</div>
+</div>
+<div id="chat-image-preview" class="hidden bg-white border-t px-3 pt-2">
+<div class="flex items-start gap-3 rounded-xl bg-neutral-100 p-2">
+<img id="chat-image-preview-img" alt="Preview gambar" class="w-16 h-16 rounded-lg object-cover">
+<div class="flex-1 min-w-0 pt-1">
+<p class="text-xs font-medium text-neutral-700">Foto siap dikirim</p>
+<p id="chat-image-preview-name" class="text-[11px] text-neutral-500 truncate"></p>
+<p class="text-[11px] text-neutral-400 mt-1">Tulis keterangan di kolom pesan di bawah.</p>
+</div>
+<button id="chat-image-remove" type="button" aria-label="Hapus gambar" class="text-neutral-500 text-xl leading-none px-1">&times;</button>
+</div>
+</div>
+<div class="bg-white border-t p-3 flex items-center gap-2">
+<input
+type="file"
+id="image-upload"
+accept="image/jpeg,image/png,image/gif,image/webp"
+class="hidden">
+<button type="button" aria-label="Kirim gambar untuk dianalisis" title="Kirim gambar untuk dianalisis" onclick="document.getElementById('image-upload').click()">
+<img
+src="https://img.icons8.com/?size=100&id=1501&format=png&color=737373"
+class="w-6 h-6" loading="lazy">
+</button>
+<button onclick="showWishlistProducts()">
+<img src="https://img.icons8.com/?size=100&id=3686&format=png&color=737373"
+class="w-6 h-6" loading="lazy">
+</button>
+<input
+id="chat-input"
+type="text"
+maxlength="1000"
+placeholder="Tulis Pesan..."
+class="flex-1 h-8 border rounded-full px-4 text-sm outline-none">
+<button id="chat-send-button" onclick="sendMessage()" class="border rounded-full p-1">
+<img
+src="https://img.icons8.com/?size=100&id=bmqaSU1DN4QP&format=png&color=737373"
+class="w-6 h-6" loading="lazy">
+</button>
+</div>
 
-    </div>
+</div>
 
-    <div
-        id="wishlist-chat-modal"
-        class="hidden fixed inset-0 bg-black/40 z-[9999] flex items-end">
-        <div class="bg-gray-100 w-full rounded-t-[10px] max-h-[100vh] overflow-y-auto">
-            <div class="p-4 bg-white border-b">
-                <h3 class="font-medium text-[15px]">
-                    Pilih Produk
-                </h3>
-            </div>
-            <div
-                id="wishlist-chat-list"
-                class="p-3 rounded-none space-y-2">
-            </div>
-        </div>
-    </div>
+<div
+id="wishlist-chat-modal"
+class="hidden fixed inset-0 bg-black/40 z-[9999] flex items-end">
+<div class="bg-gray-100 w-full rounded-t-[10px] max-h-[100vh] overflow-y-auto">
+<div class="p-4 bg-white border-b">
+<h3 class="font-medium text-[15px]">
+Pilih Produk
+</h3>
+</div>
+<div
+id="wishlist-chat-list"
+class="p-3 rounded-none space-y-2">
+</div>
+</div>
+</div>
 
+<div id="global-loader"
+class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
+<div class="gl-morph"><span class="d1"><i></i></span><span class="d2"><i></i></span><span class="d3"><i></i></span></div>
+</div>
 
-    <div id="global-loader"
-        class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
-        <div class="loader-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    </div>
+<div id="ios-warning-modal"
+class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999]
+translate-y-[-120%] opacity-0
+transition-all duration-500 ease-out">
 
-    <div id="ios-warning-modal"
-        class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999]
-        translate-y-[-120%] opacity-0
-        transition-all duration-500 ease-out">
+<div id="notif-card"
+class="w-[346px] mt-3 px-4 py-3
+bg-white backdrop-blur-md shadow-xl
+flex items-center gap-3
+cursor-grab active:cursor-grabbing">
+<img 
+src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
+class="w-8 h-8" loading="lazy">
+<div class="flex-1 min-w-0 text-white">
+<div class="flex justify-between items-center">
+<h3 id="ios-modal-title"
+class="text-[13px] text-black">
+Northpers
+</h3>
+<span id="notif-time"
+class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1">
+Just now 
+<img id="arrow"
+src="https://img.icons8.com/?size=100&id=40021&format=png&color=DF414F"
+class="w-2 h-2 transition-transform duration-200" loading="lazy">
+</span>
+</div>
+<p id="ios-modal-message"
+class="text-[11px] text-gray-500 truncate w-full">
+Message...
+</p>
+</div>
 
-        <div id="notif-card"
-            class="w-[346px] mt-3 px-4 py-3
-            bg-white backdrop-blur-md shadow-xl
-            flex items-center gap-3
-            cursor-grab active:cursor-grabbing">
-            <img 
-                src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
-                class="w-8 h-8" loading="lazy">
-            <div class="flex-1 min-w-0 text-white">
-                <div class="flex justify-between items-center">
-                    <h3 id="ios-modal-title"
-                        class="text-[13px] text-black">
-                        Northline
-                    </h3>
-                    <span id="notif-time"
-                        class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1">
-                        Just now 
-                        <img id="arrow"
-                            src="https://img.icons8.com/?size=100&id=40021&format=png&color=000000"
-                            class="w-2 h-2 transition-transform duration-200" loading="lazy">
-                    </span>
-                </div>
-                <p id="ios-modal-message"
-                    class="text-[11px] text-gray-500 truncate w-full">
-                    Message...
-                </p>
-            </div>
+</div>
+</div>
 
-        </div>
-    </div>
+<div
+id="modal-search-result"
+class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 shadow-lg z-[9999] max-h-72 overflow-y-auto">
+</div>
 
-    <div
-        id="modal-search-result"
-        class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 shadow-lg z-[9999] max-h-72 overflow-y-auto">
-    </div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="/java/AppNorthChatStore.js?v=0000obf1"></script>
+<script src="/src/services/AppNorthWishlist.js?v=0000obf1"></script>
+<script src="/java/AppNorthScript.js?v=20261110-no-button-loading"></script>
+<script src="/java/AppNorthGlobalLoader.js?v=0000obf1"></script>
+<script src="/src/services/AppNorthNotification.js?v=0000obf1"></script>
+<script src="/java/AppNorthCatalog.js?v=nladmin-20261121"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/src/services/AppNorthStorageConfig.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthChatStore.js?v=0000v13shippingcards"></script>
-    <script src="/src/services/AppNorthWishlist.js?v=0000v20wl"></script>
-    <script src="/java/AppNorthScript.js?v=0000v12sec"></script>
-    <script src="/java/AppNorthGlobalLoader.js?v=0000v11sec"></script>
-    <script src="/src/services/AppNorthNotification.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthCatalog.js?v=0000v58productreport"></script>
+<script>
+const _0x3340df=_0xc457;(function(_0x5d8f0f,_0x1909a4){const _0x50ca1c={_0x170afe:0x92,_0xdc199e:0x91,_0x1d39c8:0x85,_0x4fad2a:0x94},_0xb848c5=_0xc457,_0x48a754=_0x5d8f0f();while(!![]){try{const _0x41bc4f=parseInt(_0xb848c5(_0x50ca1c._0x170afe))/(0x2525+0x13aa*-0x1+0x2*-0x8bd)*(parseInt(_0xb848c5(0x8e))/(0xfd0+-0x4ac+-0xb22))+-parseInt(_0xb848c5(_0x50ca1c._0xdc199e))/(-0xcf8+-0xc95*-0x1+-0x6*-0x11)*(-parseInt(_0xb848c5(0x8a))/(-0xd3*0x1a+-0x73d+0x1caf))+-parseInt(_0xb848c5(_0x50ca1c._0x1d39c8))/(0x17d3+-0x2d3+-0x14fb*0x1)+parseInt(_0xb848c5(0x8c))/(0x1f*0xc9+-0x7*-0x1d+-0x191c)*(parseInt(_0xb848c5(_0x50ca1c._0x4fad2a))/(0x20a1+0x1*0x930+0x2*-0x14e5))+-parseInt(_0xb848c5(0x87))/(0x26d3+0x19e9+-0x40b4)*(parseInt(_0xb848c5(0x98))/(-0x51a*-0x6+0x14ba+-0x1*0x334d))+-parseInt(_0xb848c5(0x88))/(0x1cb5+-0x41b*-0x7+-0xe5a*0x4)*(-parseInt(_0xb848c5(0x8b))/(0x128b*0x1+0x25af+-0x382f))+parseInt(_0xb848c5(0x81))/(-0x6*-0x318+0x1*-0x1a42+0x7be*0x1);if(_0x41bc4f===_0x1909a4)break;else _0x48a754['push'](_0x48a754['shift']());}catch(_0x4b2567){_0x48a754['push'](_0x48a754['shift']());}}}(_0x1ae4,0x2*-0xdda2+0xc839+0x1e58f*0x2));function _0xc457(_0x153510,_0x509e50){_0x153510=_0x153510-(0x15df+0x1ca+-0x1729);const _0x15c9b9=_0x1ae4();let _0x11688a=_0x15c9b9[_0x153510];if(_0xc457['FDJZvK']===undefined){var _0x549b73=function(_0x289ccf){const _0x427399='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x3c55e9='',_0x2be290='';for(let _0xb16252=0x2633+-0x1b8f+0xc*-0xe3,_0xe2e883,_0x3e999a,_0x12479f=0xc90+-0x1*0x1c4b+-0x1*-0xfbb;_0x3e999a=_0x289ccf['charAt'](_0x12479f++);~_0x3e999a&&(_0xe2e883=_0xb16252%(-0x2612+0x10b+0x6d*0x57)?_0xe2e883*(-0x1a*-0x6e+-0x2220+0x1734)+_0x3e999a:_0x3e999a,_0xb16252++%(-0x5a6+0x1ccf+-0x1*0x1725))?_0x3c55e9+=String['fromCharCode'](-0x1fc3+-0x3eb*0x6+0x3844&_0xe2e883>>(-(-0x1d0d+0x132a+0x9e5)*_0xb16252&0x1164+-0x1b75+-0x11f*-0x9)):0x1143*0x1+-0x1*-0x1319+-0x245c){_0x3e999a=_0x427399['indexOf'](_0x3e999a);}for(let _0x320673=0x16ab+0x12ae+-0x2959,_0x10e096=_0x3c55e9['length'];_0x320673<_0x10e096;_0x320673++){_0x2be290+='%'+('00'+_0x3c55e9['charCodeAt'](_0x320673)['toString'](0x24ab+-0x10db*-0x1+0x3*-0x11d2))['slice'](-(0xb94+0x14ef+0x1*-0x2081));}return decodeURIComponent(_0x2be290);};_0xc457['sWjTFI']=_0x549b73,_0xc457['vBuFWj']={},_0xc457['FDJZvK']=!![];}const _0x1a701a=_0x15c9b9[-0x5f8*-0x2+-0x13d5+0x7e5];_0xc457['pAeJzE']!==_0x1a701a&&(_0xc457['vBuFWj']={},_0xc457['pAeJzE']=_0x1a701a);const _0x283ec6=_0xc457['vBuFWj'][_0x153510];return _0x283ec6===undefined?(_0x11688a=_0xc457['sWjTFI'](_0x11688a),_0xc457['vBuFWj'][_0x153510]=_0x11688a):_0x11688a=_0x283ec6,_0x11688a;}function toggleChatMenu(_0xf1d81d){const _0x4bccb0={_0x40e891:0x95,_0x397786:0x83,_0x10cc85:0x99,_0x57e7cd:0x84,_0x2a4d55:0x80},_0x34d37c=_0xc457,_0x4b5b6e={'PHdFq':_0x34d37c(_0x4bccb0._0x40e891)};_0xf1d81d['stopProp'+_0x34d37c(0x82)]();const _0x467cc3=document['getEleme'+_0x34d37c(_0x4bccb0._0x397786)](_0x34d37c(_0x4bccb0._0x10cc85)+'u');_0x467cc3[_0x34d37c(0x97)+'t'][_0x34d37c(_0x4bccb0._0x57e7cd)](_0x4b5b6e[_0x34d37c(_0x4bccb0._0x2a4d55)]);}function _0x1ae4(){const _0x279e2e=['mtmYmdrVDNDJr3G','z2v0rwXLBwu','y2XPy2S','mJm3z2HjAKjQ','ntnNBfjSALu','AuXOD3m','mZCYntyXCeLnEujb','AgLKzgvU','r2zUz00','y2XHC3nmAxm','ovrTwu5Tuq','y2HHDc1Tzw4','ueHKrNe','mtu1ndqYmfv6uNr1rq','ywDHDgLVBG','BNrcEuLK','Dg9Nz2XL','mtq1ndiZnxvHsK9lCa','tgLZDgvUzxi','mJq5mZK0nhbNyLvMCW','ody3otb5tLbTCMK','C3rVCfbYB3a','ode0ngnKuNPRBq','mtiXzLvVA1ji','nKrssMT5vW','ywrK'];_0x1ae4=function(){return _0x279e2e;};return _0x1ae4();}document['addEvent'+'Listener'](_0x3340df(0x90),()=>{const _0x43d5b2={_0x4fffc8:0x99,_0xebf7f6:0x95,_0x1ef1aa:0x96,_0x26d654:0x8d},_0x458eec=_0x3340df,_0x1294a6={'GfngM':_0x458eec(_0x43d5b2._0x4fffc8)+'u','iLhws':_0x458eec(_0x43d5b2._0xebf7f6)};document[_0x458eec(0x8f)+'ntById'](_0x1294a6[_0x458eec(_0x43d5b2._0x1ef1aa)])?.[_0x458eec(0x97)+'t'][_0x458eec(_0x43d5b2._0x26d654)](_0x1294a6[_0x458eec(0x93)]);}),document[_0x3340df(0x8f)+'ntById']('chat-men'+'u')?.['addEvent'+_0x3340df(0x86)](_0x3340df(0x90),_0x14c0d8=>{const _0x34bceb={_0x24e793:0x82},_0x271bb6=_0x3340df;_0x14c0d8[_0x271bb6(0x89)+_0x271bb6(_0x34bceb._0x24e793)]();});
+</script>
 
-    <script>
-        function toggleChatMenu(e) {
-            e.stopPropagation();
-            const menu =
-                document.getElementById(
-                    "chat-menu"
-                );
-            menu.classList.toggle(
-                "hidden"
-            );
-        }
-        document.addEventListener(
-            "click",
-            () => {
-                document
-                    .getElementById(
-                        "chat-menu"
-                    )
-                    ?.classList.add(
-                        "hidden"
-                    );
-            }
-        );
-        document
-        .getElementById(
-            "chat-menu"
-        )
-        ?.addEventListener(
-            "click",
-            (e) => {
-                e.stopPropagation();
-            }
-        );
-    </script>
-    
+<script src="/java/AppNorthAnalytics.js?v=nlanalytics-20261121"></script>
 </body>
 </html>

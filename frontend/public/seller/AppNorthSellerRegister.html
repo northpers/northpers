@@ -1,1596 +1,930 @@
-<!-- Copyright 2026 Northline Indonesia -->
-<!-- Copyright 2026 Hostinesia -->
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="shortcut icon"
-      href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
-      type="image/x-icon"/>
-    <title>Northline | Seller Registration</title>
-    <link rel="stylesheet" href="/css/tailwind.css?v=0000v1css">
-    <link rel="stylesheet" href="/css/style.css?v=0000v1css" />
-    <link
-      href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
-      rel="stylesheet"/>
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
-      rel="stylesheet"/>
-    <style>
-      body {
-        font-family: "DM Sans", sans-serif;
-      }
-      .hide-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      #mobile-menu {
-        transition:
-          opacity 0.4s ease,
-          visibility 0.4s;
-        visibility: hidden;
-        opacity: 0;
-      }
-      #mobile-menu.menu-open {
-        visibility: visible;
-        opacity: 1;
-      }
-      #mobile-menu > div {
-        transform: translateX(-100%);
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      #mobile-menu.menu-open > div {
-        transform: translateX(0);
-      }
-      .menu-item {
-        opacity: 0;
-        transform: translateY(10px);
-        transition: all 0.4s ease;
-      }
-      .menu-open .menu-item {
-        opacity: 1;
-        transform: translateY(0);
-      }
-      @keyframes shine {
-        0% {
-          opacity: 0.5;
-        }
-        50% {
-          opacity: 1;
-        }
-        100% {
-          opacity: 0.5;
-        }
-      }
-      .text-amber-400 {
-        animation: shine 2s infinite ease-in-out;
-      }
-      #search-results-dropdown::-webkit-scrollbar {
-          width: 5px; 
-      }
-      #search-results-dropdown::-webkit-scrollbar-track {
-          background: transparent; 
-      }
-      #search-results-dropdown::-webkit-scrollbar-thumb {
-          background-color: #d1d5db; 
-          border-radius: 10px;
-      }
-      #search-results-dropdown::-webkit-scrollbar-thumb:hover {
-          background-color: #9ca3af; 
-      }
-      @keyframes shimmer {
-          0% {
-              transform: translateX(-100%) skewX(-15deg);
-          }
-          100% {
-              transform: translateX(100%) skewX(-15deg);
-          }
-      }
-      .main-class {
-        margin-top: 10px;
-      }
-    </style>
-  </head>
-  <body class="bg-gray-100 text-black">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link
+rel="shortcut icon"
+href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
+type="image/x-icon"/>
+<title>Northpers | Seller Registration</title>
+<link rel="stylesheet" href="/css/tailwind.css?v=76eb01f7">
+<link rel="stylesheet" href="/css/style.css?v=775d3abe" />
+<link
+href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
+rel="stylesheet"/>
+<link
+href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+rel="stylesheet"/>
+<style>body{font-family:"DM Sans",sans-serif}.hide-scrollbar::-webkit-scrollbar{display:none}#mobile-menu{transition:opacity 0.4s ease,visibility 0.4s;visibility:hidden;opacity:0}#mobile-menu.menu-open{visibility:visible;opacity:1}#mobile-menu>div{transform:translateX(-100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}#mobile-menu.menu-open>div{transform:translateX(0)}.menu-item{opacity:0;transform:translateY(10px);transition:all 0.4s ease}.menu-open .menu-item{opacity:1;transform:translateY(0)}@keyframes shine{0%{opacity:0.5}50%{opacity:1}100%{opacity:0.5}}.text-amber-400{animation:shine 2s infinite ease-in-out}#search-results-dropdown::-webkit-scrollbar{width:5px}#search-results-dropdown::-webkit-scrollbar-track{background:transparent}#search-results-dropdown::-webkit-scrollbar-thumb{background-color:#d1d5db;border-radius:10px}#search-results-dropdown::-webkit-scrollbar-thumb:hover{background-color:#9ca3af}@keyframes shimmer{0%{transform:translateX(-100%) skewX(-15deg)}100%{transform:translateX(100%) skewX(-15deg)}}.main-class{margin-top:10px}</style>
+<style id="gl-morph-css">.gl-morph{position:relative;width:46px;height:46px;animation:glSpinRing 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph span{position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.gl-morph .d1{animation:glRing1 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph .d2{animation:glRing2 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph .d3{animation:glRing3 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph i{display:block;width:100%;height:100%;border-radius:9999px;background:#DF414F;animation:glDotBounce .8s ease-in-out infinite}.gl-morph .d2 i{animation-delay:.12s}.gl-morph .d3 i{animation-delay:.24s}@keyframes glDotBounce{0%,80%,100%{transform:translateY(0);opacity:.55}40%{transform:translateY(-7px);opacity:1}}@keyframes glSpinRing{0%,30%{transform:rotate(0deg)}72%,100%{transform:rotate(360deg)}}@keyframes glRing1{0%,30%{transform:translate(-11px,0)}45%,72%{transform:translate(0,-14px)}88%,100%{transform:translate(-11px,0)}}@keyframes glRing2{0%,30%{transform:translate(0,0)}45%,72%{transform:translate(-12.1px,7px)}88%,100%{transform:translate(0,0)}}@keyframes glRing3{0%,30%{transform:translate(11px,0)}45%,72%{transform:translate(12.1px,7px)}88%,100%{transform:translate(11px,0)}}</style>
+<link rel="stylesheet" href="/css/chat.css?v=a171c8e6">
+</head>
+<body class="bg-gray-100 text-black">
 
-        <header class="sticky top-0 z-50 bg-[#DF414F] text-white text-[11px] hidden md:block">
-            <div class="max-w-6xl mx-auto px-4 py-1.5 flex justify-between items-center cursor-pointer">
-                <div class="flex gap-4 font-medium">
-                    <div class="relative group cursor-pointer">
-                        <a href="/seller/AppNorthSellerRegister">Seller Centre</a>
-                        <div class="absolute top-full left-0 mt-2 w-48 bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
-                            <div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
-                            <p class="font-bold mb-1">Pusat Penjual</p>
-                            <p class="text-[10px] text-gray-500 leading-tight">
-                                Kelola toko, pantau pesanan, dan lihat statistik penjualan Anda di sini.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="relative group cursor-pointer">
-                        <span>Download</span>
-                        <div class="fixed mt-2 w-40 bg-white border border-gray-300 text-black text-xs shadow-xl p-4 rounded-sm invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
-                            <div class="absolute -top-1.5 left-6 w-3 h-3 bg-white border-l border-t border-gray-300 rotate-45"></div>
-                            <div class="w-full h-24 mx-auto flex items-center justify-center mb-3">
-                                <img src="https://nl.hostinesia.my.id/public/image/Northline App.png" style="height: 100px; object-fit: contain;">
-                            </div>
-                            <p class="text-[9px] text-gray-500 text-center leading-tight">
-                                Scan QR Code untuk download aplikasi Northline di App Store & Play Store.
-                            </p>
-                        </div>
-                    </div>
-                    <a href="https://www.instagram.com/northline.karawang/">
-                        <span class="flex items-center gap-1 hover:opacity-90">Ikuti kami di 
-                            <img src="https://img.icons8.com/ios-filled/20/ffffff/instagram-new.png" class="w-3 h-3">
-                        </span>
-                    </a>
-                </div>
-                <div class="flex gap-4 font-medium items-center">
-                    <!-- Notification header function -->
-                    <div class="relative group cursor-pointer">
-                        <span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/?size=100&id=11642&format=png&color=ffffff" class="w-3 h-3"> Notifikasi</span>
-                        <div class="absolute top-full left-0 mt-2 w-48 bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
-                            <div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
-                            <p class="font-bold mb-1">Notifikasi</p>
-                            <div id="notif-popup-list-header">
-                                <p class="text-xs text-gray-400 text-center py-4">Memuat notifikasi...</p>
-                            </div>
-                        </div>
-                    </div>
+<header class="sticky top-0 z-50 bg-[#DF414F] text-white text-[11px] hidden md:block">
+<div class="max-w-6xl mx-auto px-4 py-1.5 flex justify-between items-center cursor-pointer">
+<div class="flex gap-4 font-medium">
+<div class="relative group cursor-pointer">
+<a href="/seller/AppNorthSellerRegister">Seller Centre</a>
+<div class="absolute top-full left-0 mt-2 w-48 bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
+<div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
+<p class="font-bold mb-1">Pusat Penjual</p>
+<p class="text-[10px] text-gray-500 leading-tight">
+Kelola toko, pantau pesanan, dan lihat statistik penjualan Anda di sini.
+</p>
+</div>
+</div>
+<div class="relative group cursor-pointer">
+<span>Download</span>
+<div class="fixed mt-2 w-40 bg-white border border-gray-300 text-black text-xs shadow-xl p-4 rounded-sm invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
+<div class="absolute -top-1.5 left-6 w-3 h-3 bg-white border-l border-t border-gray-300 rotate-45"></div>
+<div class="w-full h-24 mx-auto flex items-center justify-center mb-3">
+<img src="https://nl.hostinesia.my.id/public/image/Northpers App.png" style="height: 100px; object-fit: contain;">
+</div>
+<p class="text-[9px] text-gray-500 text-center leading-tight">
+Scan QR Code untuk download aplikasi Northpers di App Store & Play Store.
+</p>
+</div>
+</div>
+<a href="https://www.instagram.com/northline.karawang/">
+<span class="flex items-center gap-1 hover:opacity-90">Ikuti kami di 
+<img src="https://img.icons8.com/ios-filled/20/ffffff/instagram-new.png" class="w-3 h-3">
+</span>
+</a>
+</div>
+<div class="flex gap-4 font-medium items-center">
 
-                    <span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/ios/20/ffffff/help.png" class="w-3 h-3"> Bantuan</span>
-                    <div class="relative cursor-pointer" id="lang-wrapper">
-                        <span id="current-lang" class="flex items-center gap-1 hover:opacity-90">
-                            <img src="https://img.icons8.com/ios/20/ffffff/globe.png" class="w-3 h-3">
-                            Bahasa Indonesia
-                        </span>
-                        <div id="lang-dropdown"
-                            class="fixed mt-2 w-44 bg-white border border-gray-300 text-black text-xs shadow-xl rounded-sm hidden z-[9999]">
-                            <div class="absolute -top-1.5 left-6 w-3 h-3 bg-white border-l border-t border-gray-300 rotate-45"></div>
-                            <div class="py-2">
-                                <button data-lang="id" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
-                                    <img src="https://img.icons8.com/color/24/indonesia.png" class="w-4 h-4 rounded-full object-cover">
-                                    Bahasa Indonesia
-                                </button>
-                                <button data-lang="ms" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
-                                    <img src="https://img.icons8.com/color/24/malaysia.png" class="w-4 h-4 rounded-full object-cover">
-                                    Bahasa Malaysia
-                                </button>
-                                <button data-lang="en" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
-                                    <img src="https://img.icons8.com/color/24/singapore.png" class="w-4 h-4 rounded-full object-cover">
-                                    English (Singapore)
-                                </button>
-                                <button data-lang="th" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
-                                    <img src="https://img.icons8.com/color/24/thailand.png" class="w-4 h-4 rounded-full object-cover">
-                                    ไทย
-                                </button>
-                                <button data-lang="vn" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
-                                    <img src="https://img.icons8.com/color/24/vietnam.png" class="w-4 h-4 rounded-full object-cover">
-                                    Tiếng Việt
-                                </button>
-                                <button data-lang="en-global" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
-                                    <img src="https://img.icons8.com/color/24/usa.png" class="w-4 h-4 rounded-full object-cover">
-                                    English
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="relative group cursor-pointer">
-                        <a href="/AppNorthAuth" id="auth-menu-btn" class="font-bold hover:opacity-90">
-                            Sign Up
-                        </a>
+<div class="relative group cursor-pointer">
+<span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/?size=100&id=11642&format=png&color=ffffff" class="w-3 h-3"> Notifikasi</span>
+<div class="absolute top-full left-0 mt-2 w-48 bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
+<div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
+<p class="font-bold mb-1">Notifikasi</p>
+<div id="notif-popup-list-header">
+<p class="text-xs text-gray-400 text-center py-4">Memuat notifikasi...</p>
+</div>
+</div>
+</div>
 
-                        <a href="/AppNorthAccount" id="account-tooltip" 
-                        class="absolute top-full right-0 mt-2 w-32 bg-white border border-gray-200 text-black text-xs shadow-xl p-2 rounded-sm opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[9999] text-center no-underline hover:bg-gray-50">
-                            <div class="absolute -top-1.5 right-4 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
-                            <p class="font-bold">My Account</p>
-                        </a>
-                    </div>
-                </div>
-            </div>
+<span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/ios/20/ffffff/help.png" class="w-3 h-3"> Bantuan</span>
+<div class="relative cursor-pointer" id="lang-wrapper">
+<span id="current-lang" class="flex items-center gap-1 hover:opacity-90">
+<img src="https://img.icons8.com/ios/20/ffffff/globe.png" class="w-3 h-3">
+Bahasa Indonesia
+</span>
+<div id="lang-dropdown"
+class="fixed mt-2 w-44 bg-white border border-gray-300 text-black text-xs shadow-xl rounded-sm hidden z-[9999]">
+<div class="absolute -top-1.5 left-6 w-3 h-3 bg-white border-l border-t border-gray-300 rotate-45"></div>
+<div class="py-2">
+<button data-lang="id" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
+<img src="https://img.icons8.com/color/24/indonesia.png" class="w-4 h-4 rounded-full object-cover">
+Bahasa Indonesia
+</button>
+<button data-lang="ms" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
+<img src="https://img.icons8.com/color/24/malaysia.png" class="w-4 h-4 rounded-full object-cover">
+Bahasa Malaysia
+</button>
+<button data-lang="en" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
+<img src="https://img.icons8.com/color/24/singapore.png" class="w-4 h-4 rounded-full object-cover">
+English (Singapore)
+</button>
+<button data-lang="th" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
+<img src="https://img.icons8.com/color/24/thailand.png" class="w-4 h-4 rounded-full object-cover">
+ไทย
+</button>
+<button data-lang="vn" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
+<img src="https://img.icons8.com/color/24/vietnam.png" class="w-4 h-4 rounded-full object-cover">
+Tiếng Việt
+</button>
+<button data-lang="en-global" class="lang-btn w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-2">
+<img src="https://img.icons8.com/color/24/usa.png" class="w-4 h-4 rounded-full object-cover">
+English
+</button>
+</div>
+</div>
+</div>
+<div class="relative group cursor-pointer">
+<a href="/AppNorthAuth" id="auth-menu-btn" class="font-bold hover:opacity-90">
+Sign Up
+</a>
 
-            <div class="max-w-6xl mx-auto px-4 pb-4 pt-2 flex items-center gap-8">
-                <a href="/">
-                    <div class="w-32 h-12 flex items-center">
-                        <img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png" style="height: 110px;">
-                    </div>
-                </a>
+<a href="/AppNorthAccount" id="account-tooltip" 
+class="absolute top-full right-0 mt-2 w-32 bg-white border border-gray-200 text-black text-xs shadow-xl p-2 rounded-sm opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[9999] text-center no-underline hover:bg-gray-50">
+<div class="absolute -top-1.5 right-4 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
+<p class="font-bold">My Account</p>
+</a>
+</div>
+</div>
+</div>
 
-                <div class="flex-1 flex bg-white p-0.5 items-center relative">
-                    <input id="main-search"
-                        type="text"
-                        class="flex-1 px-3 text-black outline-none text-sm bg-transparent relative z-10">
-                    <div class="absolute left-3 top-0 h-full flex items-center pointer-events-none text-gray-300 text-sm whitespace-nowrap"
-                        id="desktop-placeholder-wrapper">
-                        <span id="desktop-placeholder-text" class="text-[#DF414F]">
-                            Northline Official
-                        </span>
-                    </div>
-                    <img src="https://img.icons8.com/?size=100&id=56577&format=png&color=000000"
-                        class="w-8 h-8 cursor-pointer mr-2 opacity-50 desktop-search-camera">
-                    <input type="file" accept="image/*" class="hidden" id="desktop-search-camera-input">
-                    <button class="bg-[#DF414F] px-8 py-2 relative z-10">
-                        <img src="https://img.icons8.com/ios-filled/50/ffffff/search.png" class="w-5 h-5">
-                    </button>
-                    <div id="search-results-dropdown"
-                        class="absolute left-0 top-full mt-1 w-full bg-white border shadow-xl hidden z-50 max-h-64 overflow-y-auto overscroll-contain transition-all">
-                        <div id="search-results-list" class="p-1 divide-y divide-gray-100"></div>
-                    </div>
-                </div>
+<div class="max-w-6xl mx-auto px-4 pb-4 pt-2 flex items-center gap-8">
+<a href="/">
+<div class="w-32 h-12 flex items-center">
+<img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png" style="height: 110px;">
+</div>
+</a>
 
-                <div class="flex items-center hidden md:flex gap-2 text-xl">
-                    <button onclick="window.WishlistManager.togglePopup()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
-                        <img src="https://img.icons8.com/?size=100&id=3686&format=png&color=ffffff" style="height: 25px;" alt="Wishlist" loading="lazy">
-                        <span id="wishlist-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[10px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>
-                    </button>
-                    <button onclick="window.OrderManager.openSpaOrders()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
-                        <img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=ffffff" style="height: 26px;" loading="lazy">
-                        <span id="desktop-orders-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[9px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>                    
-                    </button>
-                </div>
-            </div>
-        </header>
+<div class="flex-1 flex bg-white p-0.5 items-center relative">
+<input id="main-search"
+type="text"
+class="flex-1 px-3 text-black outline-none text-sm bg-transparent relative z-10">
+<div class="absolute left-3 top-0 h-full flex items-center pointer-events-none text-gray-300 text-sm whitespace-nowrap"
+id="desktop-placeholder-wrapper">
+<span id="desktop-placeholder-text" class="text-[#DF414F]">Cari produk di katalog</span>
+</div>
+<img src="https://img.icons8.com/?size=100&id=56577&format=png&color=DF414F"
+class="w-8 h-8 cursor-pointer mr-2 opacity-50 desktop-search-camera">
+<input type="file" accept="image/*" class="hidden" id="desktop-search-camera-input">
+<button class="bg-[#DF414F] px-8 py-2 relative z-10">
+<img src="https://img.icons8.com/ios-filled/50/ffffff/search.png" class="w-5 h-5">
+</button>
+<div id="search-results-dropdown"
+class="absolute left-0 top-full mt-1 w-full bg-white border shadow-xl hidden z-50 max-h-64 overflow-y-auto overscroll-contain transition-all">
+<div id="search-results-list" class="p-1 divide-y divide-gray-100"></div>
+</div>
+</div>
 
-    <nav class="sticky top-0 bg-[#DF414F] text-white z-50">
-        <div class="md:hidden relative bg-[#DF414F] px-2 pt-5 pb-2">
-            <div
-                class="absolute inset-0 opacity-[0.20]"
-                style="
-                    background-image:url('https://nl.hostinesia.my.id/public/image/batik.png');
-                    background-repeat:repeat;
-                    background-size:300px;
-                ">
-            </div>
+<div class="flex items-center hidden md:flex gap-2 text-xl">
+<button onclick="window.WishlistManager.togglePopup()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
+<img src="https://img.icons8.com/?size=100&id=3686&format=png&color=ffffff" style="height: 25px;" alt="Wishlist" loading="lazy">
+<span id="wishlist-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[10px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>
+</button>
+<button onclick="window.OrderManager.openSpaOrders()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
+<img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=ffffff" style="height: 26px;" loading="lazy">
+<span id="desktop-orders-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[9px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>                    
+</button>
+</div>
+</div>
+</header>
 
-            <div
-                class="absolute inset-y-0 left-0 w-16 z-[1]"
-                style="
-                    background: linear-gradient(
-                        to right,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
+<nav class="sticky top-0 bg-[#DF414F] text-white z-50">
+<div class="md:hidden relative bg-[#DF414F] px-2 pt-5 pb-2">
+<div
+class="absolute inset-0 opacity-[0.20]"
+style="
+background-image:url('https://nl.hostinesia.my.id/public/image/batik.png');
+background-repeat:repeat;
+background-size:300px;
+">
+</div>
 
-            <div
-                class="absolute inset-y-0 right-0 w-16 z-[1]"
-                style="
-                    background: linear-gradient(
-                        to left,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
+<div
+class="absolute inset-y-0 left-0 w-16 z-[1]"
+style="
+background: linear-gradient(
+to right,
+#DF414F 0%,
+rgba(223,65,79,0.95) 30%,
+rgba(223,65,79,0) 100%
+);
+">
+</div>
 
-            <div class="relative z-10">
-                <div class="flex items-center gap-3">
-                    <div class="flex-1 relative overflow-visible">
-                        <div class="h-8 bg-white flex items-center px-3 relative z-10">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=59878&format=png&color=DF414F"
-                                class="w-4 h-4" loading="lazy">
-                            <div class="relative flex-1 h-full overflow-hidden">
-                                <input
-                                    id="mobile-search"
-                                    type="text"
-                                    class="w-full h-full bg-transparent pl-2 text-black text-[13px] outline-none">
-                                <div
-                                    id="search-placeholder-wrapper"
-                                    class="absolute left-2 top-0 h-full flex items-center pointer-events-none text-[#DF414F] text-[13px] whitespace-nowrap">
-                                    <span id="search-placeholder-text">
-                                        Northline Longsleeve Boxy
-                                    </span>
-                                </div>
-                            </div>
-                            <input type="file" accept="image/*" capture="environment" class="hidden" id="mobile-search-camera-input">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=56577&format=png&color=000000"
-                                class="w-5 h-5 opacity-50 mobile-search-camera" loading="lazy">
-                        </div>
-                        <div id="mobile-search-dropdown" class="hidden absolute left-0 right-0 top-full bg-white shadow-xl border border-gray-200 z-50 max-h-[60vh] overflow-y-auto">
-                            <div id="mobile-search-list" class="divide-y divide-gray-100"></div>
-                        </div>
-                    </div>
-                    <div class="relative shrink-0">
-                        <a href="/AppNorthStore" class="relative">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=5B2IjBNporYk&format=png&color=ffffff"
-                                class="w-6 h-6" loading="lazy">
-                        </a>
-                    </div>
-                    <div class="relative shrink-0">
-                        <button id="chat-toggle-mobile" onclick="openChat()" class="relative mt-2">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=38977&format=png&color=ffffff"
-                                class="w-6 h-6" loading="lazy">
-                        </button>
-                    </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div
+class="absolute inset-y-0 right-0 w-16 z-[1]"
+style="
+background: linear-gradient(
+to left,
+#DF414F 0%,
+rgba(223,65,79,0.95) 30%,
+rgba(223,65,79,0) 100%
+);
+">
+</div>
 
-        <div class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-md border-t border-gray-200/80 z-[60] md:hidden pb-safe" style="background-image: url('https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5d - Diedit.jpg'); background-size: contain; background-position: center;">
-            <div class="flex items-center justify-around py-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                <a href="/" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black nav-active transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=YF1V1hzbOOHk&format=png&color=737373" class="w-5 h-5 object-contain" alt="Shop" loading="lazy">
-                    <span>Shop</span>
-                </a>
+<div class="relative z-10">
+<div class="flex items-center gap-3">
+<div class="flex-1 relative overflow-visible">
+<div class="h-8 bg-white flex items-center px-3 relative z-10">
+<img
+src="https://img.icons8.com/?size=100&id=59878&format=png&color=DF414F"
+class="w-4 h-4" loading="lazy">
+<div class="relative flex-1 h-full overflow-hidden">
+<input
+id="mobile-search"
+type="text"
+class="w-full h-full bg-transparent pl-2 text-black text-[13px] outline-none">
+<div
+id="search-placeholder-wrapper"
+class="absolute left-2 top-0 h-full flex items-center pointer-events-none text-[#DF414F] text-[13px] whitespace-nowrap">
+<span id="search-placeholder-text">Cari produk di katalog</span>
+</div>
+</div>
+<input type="file" accept="image/*" capture="environment" class="hidden" id="mobile-search-camera-input">
+<img
+src="https://img.icons8.com/?size=100&id=56577&format=png&color=DF414F"
+class="w-5 h-5 opacity-50 mobile-search-camera" loading="lazy">
+</div>
+<div id="mobile-search-dropdown" class="hidden absolute left-0 right-0 top-full bg-white shadow-xl border border-gray-200 z-50 max-h-[60vh] overflow-y-auto">
+<div id="mobile-search-list" class="divide-y divide-gray-100"></div>
+</div>
+</div>
+<div class="relative shrink-0">
+<a href="/AppNorthStore" class="relative">
+<img
+src="https://img.icons8.com/?size=100&id=5B2IjBNporYk&format=png&color=ffffff"
+class="w-6 h-6" loading="lazy">
+</a>
+</div>
+<div class="relative shrink-0">
+<button id="chat-toggle-mobile" onclick="openChat()" class="relative mt-2">
+<img
+src="https://img.icons8.com/?size=100&id=38977&format=png&color=ffffff"
+class="w-6 h-6" loading="lazy">
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
-                <button onclick="window.WishlistManager.togglePopup()" class="flex uppercase flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors focus:outline-none cursor-pointer">
-                    <div class="relative w-5 h-5">
-                        <img src="https://img.icons8.com/?size=100&id=3686&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wishlist" loading="lazy">
-                        <span id="wishlist-badge-mobile" class="absolute top-0 -right-1.5 bg-[#DF414F] text-white text-[8px] w-4 h-4 flex items-center border border-white justify-center rounded-full scale-90 hidden transition-all duration-300">0</span>
-                    </div>
-                    <span>Wishlist</span>
-                </button>
+<div class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-md border-t border-gray-200/80 z-[60] md:hidden pb-safe" style="background-image: url('https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5d - Diedit.jpg'); background-size: contain; background-position: center;">
+<div class="flex items-center justify-around py-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+<a href="/" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black nav-active transition-colors">
+<img src="https://img.icons8.com/?size=100&id=YF1V1hzbOOHk&format=png&color=737373" class="w-5 h-5 object-contain" alt="Shop" loading="lazy">
+<span>Shop</span>
+</a>
 
-                <a href="/AppNorthMall" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=8386&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wallet" loading="lazy">
-                    <span>MALL</span>
-                </a>
+<button onclick="window.WishlistManager.togglePopup()" class="flex uppercase flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors focus:outline-none cursor-pointer">
+<div class="relative w-5 h-5">
+<img src="https://img.icons8.com/?size=100&id=3686&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wishlist" loading="lazy">
+<span id="wishlist-badge-mobile" class="absolute top-0 -right-1.5 bg-[#DF414F] text-white text-[8px] w-4 h-4 flex items-center border border-white justify-center rounded-full scale-90 hidden transition-all duration-300">0</span>
+</div>
+<span>Wishlist</span>
+</button>
 
-                <a id="nav-orders-btn" onclick="window.OrderManager.openSpaOrders()" return false;" class="relative flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=737373" class="w-5 h-5 object-contain" alt="Orders" loading="lazy">
-                    <span id="main-orders-badge" class="absolute top-0 right-1/4 bg-[#DF414F] text-white text-[8px] font-bold h-4 w-4 rounded-full flex items-center justify-center border border-white scale-0 transition-transform duration-300">0</span>            
-                    <span>Orders</span>
-                </a>
+<a href="/AppNorthMall" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
+<img src="https://img.icons8.com/?size=100&id=8386&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wallet" loading="lazy">
+<span>MALL</span>
+</a>
 
-                <a href="/AppNorthAuth" id="auth-nav-link-mobile" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=qBbhsiAagGNX&format=png&color=737373"
-                        class="w-5 h-5 object-contain"
-                        alt="Account" loading="lazy">
-                    <span id="auth-nav-text-mobile">Sign Up</span>
-                </a>
-            </div>
-        </div>
-    </nav>
+<a id="nav-orders-btn" onclick="window.OrderManager.openSpaOrders()" return false;" class="relative flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
+<img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=737373" class="w-5 h-5 object-contain" alt="Orders" loading="lazy">
+<span id="main-orders-badge" class="absolute top-0 right-1/4 bg-[#DF414F] text-white text-[8px] font-bold h-4 w-4 rounded-full flex items-center justify-center border border-white scale-0 transition-transform duration-300">0</span>            
+<span>Orders</span>
+</a>
 
-      <main class="max-w-full mx-auto px-2 main-class">
-        <div
-          id="seller-form-wrapper"
-          class="bg-white border border-gray-300 p-4"
-        >
-          <h2
-            class="font-bold border-b border-gray-300 pb-2 mb-6 uppercase text-[10px] tracking-widest text-gray-500"
-          >
-            Data Lengkap Pendaftaran Seller
-          </h2>
-          <div class="md:hidden flex gap-2 mb-5">
-              <button
-                  onclick="showStep(1)"
-                  class="seller-step-btn flex-1 h-10 bg-[#f76d79de] flex items-center justify-center">
-                  <img
-                      class="step-icon"
-                      src="https://img.icons8.com/?size=100&id=60946&format=png&color=ffffff"
-                      data-active="https://img.icons8.com/?size=100&id=60946&format=png&color=ffffff"
-                      data-inactive="https://img.icons8.com/?size=100&id=60946&format=png&color=9CA3AF"
-                      style="height:25px;" loading="lazy">
-              </button>
+<a href="/AppNorthAuth" id="auth-nav-link-mobile" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
+<img src="https://img.icons8.com/?size=100&id=qBbhsiAagGNX&format=png&color=737373"
+class="w-5 h-5 object-contain"
+alt="Account" loading="lazy">
+<span id="auth-nav-text-mobile">Sign Up</span>
+</a>
+</div>
+</div>
+</nav>
 
-              <button
-                  onclick="showStep(2)"
-                  class="seller-step-btn flex-1 h-10 border border-gray-300 flex items-center justify-center">
-                  <img
-                      class="step-icon"
-                      src="https://img.icons8.com/?size=100&id=59829&format=png&color=9CA3AF"
-                      data-active="https://img.icons8.com/?size=100&id=59829&format=png&color=ffffff"
-                      data-inactive="https://img.icons8.com/?size=100&id=59829&format=png&color=9CA3AF"
-                      style="height:25px;" loading="lazy">
-              </button>
+<main class="max-w-full mx-auto px-2 main-class">
+<div
+id="seller-form-wrapper"
+class="bg-white border border-gray-300 p-4"
+>
+<h2
+class="font-bold border-b border-gray-300 pb-2 mb-6 uppercase text-[10px] tracking-widest text-gray-500"
+>
+Data Lengkap Pendaftaran Seller
+</h2>
+<div class="md:hidden flex gap-2 mb-5">
+<button
+onclick="showStep(1)"
+class="seller-step-btn flex-1 h-10 bg-[#f76d79de] flex items-center justify-center">
+<img
+class="step-icon"
+src="https://img.icons8.com/?size=100&id=60946&format=png&color=ffffff"
+data-active="https://img.icons8.com/?size=100&id=60946&format=png&color=ffffff"
+data-inactive="https://img.icons8.com/?size=100&id=60946&format=png&color=9CA3AF"
+style="height:25px;" loading="lazy">
+</button>
 
-              <button
-                  onclick="showStep(3)"
-                  class="seller-step-btn flex-1 h-10 border border-gray-300 flex items-center justify-center">
-                  <img
-                      class="step-icon"
-                      src="https://img.icons8.com/?size=100&id=61096&format=png&color=9CA3AF"
-                      data-active="https://img.icons8.com/?size=100&id=61096&format=png&color=ffffff"
-                      data-inactive="https://img.icons8.com/?size=100&id=61096&format=png&color=9CA3AF"
-                      style="height:25px;" loading="lazy">
-              </button>
+<button
+onclick="showStep(2)"
+class="seller-step-btn flex-1 h-10 border border-gray-300 flex items-center justify-center">
+<img
+class="step-icon"
+src="https://img.icons8.com/?size=100&id=59829&format=png&color=9CA3AF"
+data-active="https://img.icons8.com/?size=100&id=59829&format=png&color=ffffff"
+data-inactive="https://img.icons8.com/?size=100&id=59829&format=png&color=9CA3AF"
+style="height:25px;" loading="lazy">
+</button>
 
-              <button
-                  onclick="showStep(4)"
-                  class="seller-step-btn flex-1 h-10 border border-gray-300 flex items-center justify-center">
-                  <img
-                      class="step-icon"
-                      src="https://img.icons8.com/?size=100&id=IU9d7JI9Ec9U&format=png&color=9CA3AF"
-                      data-active="https://img.icons8.com/?size=100&id=IU9d7JI9Ec9U&format=png&color=ffffff"
-                      data-inactive="https://img.icons8.com/?size=100&id=IU9d7JI9Ec9U&format=png&color=9CA3AF"
-                      style="height:25px;" loading="lazy">
-              </button>
-          </div>
+<button
+onclick="showStep(3)"
+class="seller-step-btn flex-1 h-10 border border-gray-300 flex items-center justify-center">
+<img
+class="step-icon"
+src="https://img.icons8.com/?size=100&id=61096&format=png&color=9CA3AF"
+data-active="https://img.icons8.com/?size=100&id=61096&format=png&color=ffffff"
+data-inactive="https://img.icons8.com/?size=100&id=61096&format=png&color=9CA3AF"
+style="height:25px;" loading="lazy">
+</button>
 
-          <div
-            class="space-y-5 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-6 md:space-y-0"
-          >
-            <div id="seller-step-1" class="space-y-3">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-2">
-                Profil Toko
-              </h3>
-              <input
-                id="store-name"
-                type="text"
-                placeholder="Nama Toko"
-                class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
-              />
-              <div
-                class="flex items-center border border-gray-300 h-8 focus-within:border-[#DF414F]"
-              >
-                <span
-                  class="pl-2 text-gray-500 text-sm h-full flex items-center"
-                  >@</span
-                >
-                <input
-                  id="store-slug"
-                  type="text"
-                  placeholder="username"
-                  class="flex-1 h-full outline-none px-1 text-sm lowercase"
-                  oninput="
-                    this.value = this.value
-                      .toLowerCase()
-                      .replace(/[^a-z0-9_.]/g, '')
-                  "
-                />
-              </div>
-              <input
-                id="business-email"
-                type="email"
-                placeholder="northline@gmail.com"
-                class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
-              />
-              <div
-                class="flex items-center w-full border border-gray-300 h-8 focus-within:border-[#DF414F]"
-              >
-                <span
-                  class="pl-2 text-gray-500 text-sm h-full flex items-center"
-                >
-                  +62
-                </span>
+<button
+onclick="showStep(4)"
+class="seller-step-btn flex-1 h-10 border border-gray-300 flex items-center justify-center">
+<img
+class="step-icon"
+src="https://img.icons8.com/?size=100&id=IU9d7JI9Ec9U&format=png&color=9CA3AF"
+data-active="https://img.icons8.com/?size=100&id=IU9d7JI9Ec9U&format=png&color=ffffff"
+data-inactive="https://img.icons8.com/?size=100&id=IU9d7JI9Ec9U&format=png&color=9CA3AF"
+style="height:25px;" loading="lazy">
+</button>
+</div>
 
-                <input
-                  id="whatsapp"
-                  type="number"
-                  placeholder="812xxxxxxxxx"
-                  oninput="
-                    if (this.value.length > 12)
-                      this.value = this.value.slice(0, 12);
-                  "
-                  class="w-full h-full px-1 outline-none"
-                />
-              </div>
-            </div>
+<div
+class="space-y-5 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-6 md:space-y-0"
+>
+<div id="seller-step-1" class="space-y-3">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-2">
+Profil Toko
+</h3>
+<input
+id="store-name"
+type="text"
+placeholder="Nama Toko"
+class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
+/>
+<div
+class="flex items-center border border-gray-300 h-8 focus-within:border-[#DF414F]"
+>
+<span
+class="pl-2 text-gray-500 text-sm h-full flex items-center"
+>@</span
+>
+<input
+id="store-slug"
+type="text"
+placeholder="username"
+class="flex-1 h-full outline-none px-1 text-sm lowercase"
+oninput="
+this.value = this.value
+.toLowerCase()
+.replace(/[^a-z0-9_.]/g, '')
+"
+/>
+</div>
+<input
+id="business-email"
+type="email"
+placeholder="northline@gmail.com"
+class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
+/>
+<div
+class="flex items-center w-full border border-gray-300 h-8 focus-within:border-[#DF414F]"
+>
+<span
+class="pl-2 text-gray-500 text-sm h-full flex items-center"
+>
++62
+</span>
 
-            <div id="seller-step-2" class="space-y-3 hidden md:block">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-2">
-                Lokasi & Finansial
-              </h3>
-              <select
-                id="city"
-                class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
-              >
-                <option value="">Pilih Kota/Kabupaten</option>
-              </select>
-              <input
-                id="address"
-                type="text"
-                placeholder="Alamat Lengkap"
-                class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
-              />
-              <select
-                id="bank-name"
-                class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F] text-sm text-gray-700"
-              >
-                <option value="" disabled selected>Pilih Bank</option>
-                <option value="BCA">BCA</option>
-                <option value="SEA BANK">SEA BANK</option>
-                <option value="Mandiri">Mandiri</option>
-                <option value="BRI">BRI</option>
-                <option value="BNI">BNI</option>
-                <option value="CIMB Niaga">CIMB Niaga</option>
-                <option value="Permata">Permata</option>
-                <option value="Dana">Dana</option>
-                <option value="BSI">BSI (Syariah Indonesia)</option>
-                <option value="BJB">BJB</option>
-                <option value="BTN">BTN</option>
-              </select>
-              <input
-                id="bank-account"
-                type="text"
-                placeholder="No. Rekening"
-                class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
-              />
-            </div>
+<input
+id="whatsapp"
+type="number"
+placeholder="812xxxxxxxxx"
+oninput="
+if (this.value.length > 12)
+this.value = this.value.slice(0, 12);
+"
+class="w-full h-full px-1 outline-none"
+/>
+</div>
+</div>
 
-            <div id="seller-step-3" class="space-y-3 hidden md:block">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-2">
-                Branding Toko
-              </h3>
-              <div class="flex flex-col gap-2">
+<div id="seller-step-2" class="space-y-3 hidden md:block">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-2">
+Lokasi & Finansial
+</h3>
+<select
+id="city"
+class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
+>
+<option value="">Pilih Kota/Kabupaten</option>
+</select>
+<input
+id="address"
+type="text"
+placeholder="Alamat Lengkap"
+class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
+/>
+<select
+id="bank-name"
+class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F] text-sm text-gray-700"
+>
+<option value="" disabled selected>Pilih Bank</option>
+<option value="BCA">BCA</option>
+<option value="SEA BANK">SEA BANK</option>
+<option value="Mandiri">Mandiri</option>
+<option value="BRI">BRI</option>
+<option value="BNI">BNI</option>
+<option value="CIMB Niaga">CIMB Niaga</option>
+<option value="Permata">Permata</option>
+<option value="Dana">Dana</option>
+<option value="BSI">BSI (Syariah Indonesia)</option>
+<option value="BJB">BJB</option>
+<option value="BTN">BTN</option>
+</select>
+<input
+id="bank-account"
+type="text"
+placeholder="No. Rekening"
+class="w-full border border-gray-300 h-8 px-2 outline-none focus:border-[#DF414F]"
+/>
+</div>
 
-                  <div class="flex items-center justify-between border border-gray-300 p-1">
-                      <span class="text-xs px-2">Logo</span>
-                      <input
-                          id="logo-file"
-                          type="file"
-                          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                          class="hidden"/>
-                      <label
-                          id="logo-upload-label"
-                          for="logo-file"
-                          class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer hover:bg-gray-200 text-[9px] font-bold">
-                          + UPLOAD
-                      </label>
-                  </div>
+<div id="seller-step-3" class="space-y-3 hidden md:block">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-2">
+Branding Toko
+</h3>
+<div class="flex flex-col gap-2">
 
-                  <div class="flex items-center justify-between border border-gray-300 p-1">
-                      <span class="text-xs px-2">Banner</span>
-                      <input
-                          id="banner-file"
-                          type="file"
-                          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                          class="hidden"/>
-                      <label
-                          id="banner-upload-label"
-                          for="banner-file"
-                          class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer hover:bg-gray-200 text-[9px] font-bold">
-                          + UPLOAD
-                      </label>
-                  </div>
-                  <p class="text-[10px] text-gray-500 leading-relaxed px-1">
-                      Format yang didukung: JPG, JPEG, PNG.
-                      Ukuran maksimum file: 1 MB.
-                  </p>
-              </div>
-              <div class="flex flex-col gap-1 mt-2">
-                  <textarea
+<div class="flex items-center justify-between border border-gray-300 p-1">
+<span class="text-xs px-2">Logo</span>
+<input
+id="logo-file"
+type="file"
+accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+class="hidden"/>
+<label
+id="logo-upload-label"
+for="logo-file"
+class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer hover:bg-gray-200 text-[9px] font-bold">
++ UPLOAD
+</label>
+</div>
+
+<div class="flex items-center justify-between border border-gray-300 p-1">
+<span class="text-xs px-2">Banner</span>
+<input
+id="banner-file"
+type="file"
+accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+class="hidden"/>
+<label
+id="banner-upload-label"
+for="banner-file"
+class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer hover:bg-gray-200 text-[9px] font-bold">
++ UPLOAD
+</label>
+</div>
+<p class="text-[10px] text-gray-500 leading-relaxed px-1">
+Format yang didukung: JPG, JPEG, PNG.
+Ukuran maksimum file: 1 MB.
+</p>
+</div>
+<div class="flex flex-col gap-1 mt-2">
+<textarea
                       id="store-description"
                       placeholder="Deskripsi Toko..."
                       rows="4"
                       class="w-full border border-gray-300 p-2 md:p-2 text-sm outline-none focus:border-[#DF414F]"
                   ></textarea>
-                  <span class="text-[9px] text-red-500 italic">
-                      *Tuliskan deskripsi lengkap mengenai toko, keunggulan, dan informasi operasional agar pembeli lebih percaya pada toko Anda.
-                  </span>
-              </div>
-            </div>
-
-            <div id="seller-step-4" class="col-span-3 border-t border-gray-300 pt-4 mt-2 hidden md:block">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-4">Verifikasi Identitas</h3>
-
-              <div class="flex flex-col md:grid md:grid-cols-3 gap-4">
-                  <div class="flex flex-col gap-1">
-                      <div class="border border-gray-300 pl-2 p-1 flex justify-between items-center">
-                          <span class="text-xs">Foto Utama Produk</span>
-                          <input id="product-main-file" type="file" accept="image/*" class="hidden" />
-                          <label
-                              id="product-main-upload-label"
-                              for="product-main-file"
-                              class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer text-[10px] font-bold">
-                              + UPLOAD
-                          </label>
-                      </div>
-                      <span class="text-[9px] text-red-500 italic">
-                          *Gunakan foto produk yang jelas, terang, dan menampilkan produk secara penuh.
-                      </span>
-                  </div>
-
-                  <div class="flex flex-col gap-1">
-                      <div class="border border-gray-300 pl-2 p-1 flex justify-between items-center">
-                          <span class="text-xs">Foto Detail Produk</span>
-                          <input id="product-detail-file" type="file" accept="image/*" class="hidden" />
-                          <label
-                              id="product-detail-upload-label"
-                              for="product-detail-file"
-                              class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer text-[10px] font-bold">
-                              + UPLOAD
-                          </label>
-                      </div>
-                      <span class="text-[9px] text-red-500 italic">
-                          *Tambahkan foto detail seperti bahan, logo, kemasan, ukuran, atau sudut lainnya.
-                      </span>
-                  </div>
-
-                  <div class="flex flex-col gap-1">
-                      <div class="border border-gray-300 pl-2 p-1 flex justify-between items-center">
-                          <span class="text-xs">Foto Tambahan Produk</span>
-                          <input id="product-additional-file" type="file" accept="image/*" class="hidden" />
-                          <label id="product-additional-upload-label" for="product-additional-file" class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer text-[10px] font-bold">+ UPLOAD</label>
-                      </div>
-                      <span class="text-[9px] text-red-500 italic">*Foto tambahan untuk melengkapi tampilan produk Anda.</span>
-                  </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="mt-8 pt-6 border-t border-gray-300 flex flex-col md:flex-row gap-5 md:gap-0 items-start md:items-center justify-between"
-          >
-            <label class="flex items-start gap-2">
-              <input
-                id="seller-agreement"
-                type="checkbox"
-                class="w-3.5 h-3.5 accent-[#DF414F] mt-0.5"
-              />
-              <span class="text-[11px] text-gray-600 leading-tight">
-                Saya telah membaca dan menyetujui <br />
-                <span
-                  onclick="openLegalModal('terms')"
-                  class="text-[#DF414F] underline cursor-pointer"
-                  >Syarat & Ketentuan</span
-                >
-                serta
-                <span
-                  onclick="openLegalModal('privacy')"
-                  class="text-[#DF414F] underline cursor-pointer"
-                  >Kebijakan Privasi</span
-                >
-                Northline Marketplace.
-              </span>
-            </label>
-
-            <button
-              id="submit-seller-btn"
-              disabled
-              class="w-full md:w-auto bg-[#DF414F] text-white font-bold h-8 md:h-10 px-10 text-xs hover:bg-[#c93a46] transition-all"
-            >
-              SUBMIT SEMUA DATA
-            </button>
-          </div>
-        </div>
-
-        <div
-          id="seller-status-wrapper"
-          class="hidden bg-white border border-gray-300 p-6"
-        >
-          <div class="flex items-center justify-between mb-4">
-            <h2
-              class="font-bold uppercase text-[10px] md:text-[12px] text-gray-600"
-            >
-              Status Verifikasi Seller
-            </h2>
-
-            <span
-              id="seller-status-badge"
-              class="text-[9px] md:text-[10px] px-1.5 py-0.5 md:px-2 md:py-1 bg-yellow-100 text-yellow-700 border border-yellow-300"
-            >
-              MENUNGGU VERIFIKASI
-            </span>
-          </div>
-
-          <div class="space-y-4 text-sm text-gray-600">
-            <div class="flex justify-between border-b pb-2">
-              <span>Nama Toko</span>
-              <span id="status-store-name">-</span>
-            </div>
-            <div class="flex justify-between border-b pb-2">
-              <span>Username</span>
-              <span id="status-store-slug">-</span>
-            </div>
-            <div class="flex justify-between border-b pb-2">
-              <span>Email</span>
-              <span id="status-email">-</span>
-            </div>
-            <div class="flex justify-between border-b pb-2">
-              <span>WhatsApp</span>
-              <span id="status-whatsapp">-</span>
-            </div>
-          </div>
-          <div class="mt-6 p-3 bg-gray-50 border text-xs text-gray-500">
-            Data kamu sedang diperiksa oleh tim kami. Proses biasanya 1–3 hari
-            kerja.
-          </div>
-          <button
-            onclick="openDocumentModal()"
-            class="mt-4 w-full py-1 md:py-2 bg-gray-100 border border-gray-300 text-gray-700 md:text-sm text-[12px] font-semibold hover:bg-gray-200 transition"
-          >
-            LIHAT DATA & DOKUMEN SAYA
-          </button>
-        </div>
-
-        <div id="document-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div class="bg-[#f5f5f5] p-2 w-full h-full md:max-w-4xl md:max-h-[90vh] overflow-y-auto">
-            <div id="document-content" class="text-sm space-y-2"></div>
-            <button
-              onclick="
-                document
-                  .getElementById('document-modal')
-                  .classList.add('hidden')
-              "
-              class="mt-6 w-full py-1 md:py-2 bg-[#DF414F] md:text-sm text-[12px] font-bold text-white">
-              TUTUP
-            </button>
-          </div>
-        </div>
-
-
-        <div class="mt-6 md:mt-10 bg-white border border-gray-300 p-4 md:p-6">
-          <div
-            class="flex items-center justify-between border-b border-gray-300 pb-4 mb-6"
-          >
-            <h2
-              class="font-bold uppercase text-[10px] tracking-widest text-gray-500"
-            >
-              Ketentuan & Informasi Seller
-            </h2>
-
-            <div class="w-24 h-8 flex items-center justify-center p-1 shrink-0">
-              <img
-                src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
-                class="w-20 h-20 object-contain"
-               loading="lazy" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8 mb-8">
-            <div class="space-y-2">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase">
-                Mengapa Northline?
-              </h3>
-              <p class="text-[11px] text-gray-600 leading-relaxed">
-                Northline menyediakan ekosistem berjualan transparan dengan
-                analitik real-time dan akses langsung ke jutaan pembeli aktif.
-              </p>
-            </div>
-            <div class="space-y-2">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase">
-                Biaya Layanan
-              </h3>
-              <p class="text-[11px] text-gray-600 leading-relaxed">
-                Nikmati biaya admin 0% (3 bulan pertama). Setelah promo, biaya
-                layanan 1.5% dikenakan per transaksi sukses.
-              </p>
-            </div>
-            <div class="space-y-2">
-              <h3 class="font-bold text-[#DF414F] text-[10px] uppercase">
-                Proses Verifikasi
-              </h3>
-              <p class="text-[11px] text-gray-600 leading-relaxed">
-                Tim internal meninjau dokumen dalam 1x24 jam. Pastikan KTP dan
-                wajah terlihat jelas agar pendaftaran disetujui.
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-
-    <div id="FTORNRT" class="mt-5"></div>
-    <script>
-        fetch("https://nl.hostinesia.my.id/html/FTORNRT.html")
-            .then(res => res.text())
-            .then(data => {
-                document.getElementById("FTORNRT").innerHTML = data;
-            });
-    </script>
-
-    <div
-      id="wishlist-popup"
-      class="fixed inset-0 z-50 pointer-events-none hidden transition-all duration-300"
-    >
-      <div
-        onclick="toggleWishlistPopup()"
-        class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"
-      ></div>
-
-      <div
-        class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl pointer-events-auto flex flex-col z-10 border-l border-gray-100"
-      >
-        <div
-          class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50"
-        >
-          <div class="flex items-center gap-2">
-            <button onclick="window.WishlistManager.togglePopup()">
-              <img
-                src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
-                style="height: 20px"
-               loading="lazy" />
-            </button>
-            <span
-              class="text-sm font-black uppercase tracking-wider text-gray-950"
-              >Saved Wishlist</span
-            >
-            <span
-              id="popup-wishlist-count"
-              class="bg-[#DF414F] text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full font-mono hidden"
-              >0</span
-            >
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid #f3f4f6;"><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;"><input type="checkbox" id="wl-select-all" style="accent-color:#DF414F;width:16px;height:16px;cursor:pointer;">Pilih Semua</label></div><div
-          id="popup-items-container"
-          class="flex-1 bg-[#f2f2f7] p-6 overflow-y-auto space-y-4"
-        >
-          <div id="popup-empty-state" class="text-center py-20 space-y-2">
-            <p class="text-gray-400 text-xs font-medium">
-              Your wishlist is empty.
-            </p>
-            <p class="text-gray-400 text-[10px]">
-              Items loved from catalog will appear here.
-            </p>
-          </div>
-        </div>
-
-        <div class="border-t border-gray-100 bg-gray-50/50"><div id="wishlist-checkout-bar" class="p-4"></div></div>
-      </div>
-    </div>
-
-    <div
-      id="spa-orders-popup-wrapper"
-      class="fixed inset-0 z-50 bg-[#f2f2f7] translate-y-full transition-transform duration-300 ease-out hidden flex flex-col"
-    ></div>
-
-    <div id="ios-warning-modal"
-        class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999]
-        translate-y-[-120%] opacity-0
-        transition-all duration-500 ease-out">
-
-        <div id="notif-card"
-            class="w-[346px] mt-3 px-4 py-3
-            bg-white backdrop-blur-md shadow-xl
-            flex items-center gap-3
-            cursor-grab active:cursor-grabbing">
-            <img 
-                src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
-                class="w-8 h-8" loading="lazy">
-            <div class="flex-1 min-w-0 text-white">
-                <div class="flex justify-between items-center">
-                    <h3 id="ios-modal-title"
-                        class="text-[13px] text-black">
-                        Northline
-                    </h3>
-                    <span id="notif-time"
-                        class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1">
-                        Just now 
-                        <img id="arrow"
-                            src="https://img.icons8.com/?size=100&id=40021&format=png&color=000000"
-                            class="w-2 h-2 transition-transform duration-200" loading="lazy">
-                    </span>
-                </div>
-                <p id="ios-modal-message"
-                    class="text-[11px] text-gray-500 truncate w-full">
-                    Message...
-                </p>
-            </div>
-
-        </div>
-    </div>
-
-    <div
-      id="legal-modal"
-      class="hidden fixed inset-0 z-[100] bg-white flex flex-col"
-    >
-      <div class="h-14 border-b flex items-center px-4 shrink-0">
-        <button onclick="closeLegalModal()" class="mr-4">
-          <img
-            src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
-            style="height: 20px"
-           loading="lazy" />
-        </button>
-        <img
-          src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhiteblack.png"
-          class="h-10 mr-2"
-          alt="Northline"
-         loading="lazy" />
-        <h2 id="modal-title" class="font-bold text-lg">Syarat & Ketentuan</h2>
-      </div>
-
-      <div
-        id="modal-content"
-        class="flex-1 bg-[#f2f2f7] overflow-y-auto p-4 text-sm text-gray-700 space-y-4"
-      ></div>
-    </div>
-
-    <button id="chat-toggle-dekstop"
-        class="fixed z-40 bottom-20 right-4 md:bottom-5 md:right-5 w-8 h-8 md:w-10 md:h-10 bg-[#DF414F] text-white shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200 hidden md:block
-        ">
-        <img
-            src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
-            class="w-6 h-6 md:w-10 md:h-10 object-contain" loading="lazy">
-        <span class="absolute -bottom-1 right-2 w-2 h-2 bg-[#DF414F] rotate-45"></span>
-    </button>
-
-    <div id="chat-widget"class="fixed z-[999] bg-white md:border md:border-gray-300 shadow-2xl flex flex-col origin-bottom-right scale-0 opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] w-full h-[100dvh] top-0 left-0 md:w-[380px] md:h-[600px]
-        md:bottom-20 md:right-5 md:left-auto md:top-auto">
-        <div class="h-[60px] md:h-14 bg-[#DF414F] text-white flex items-center justify-between px-4 border-b relative">
-            <div class="absolute inset-0 opacity-[0.20] overflow-hidden"
-                style="
-                    background-image:url('https://nl.hostinesia.my.id/public/image/batik.png');
-                    background-repeat:repeat;
-                    background-size:300px;
-                ">
-            </div>
-            <div class="absolute inset-y-0 left-0 w-16 z-[1] overflow-hidden"
-                style="
-                    background: linear-gradient(
-                        to right,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
-            <div class="absolute inset-y-0 right-0 w-16 z-[1] overflow-hidden"
-                style="
-                    background: linear-gradient(
-                        to left,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
-            <div class="relative z-10 flex items-center justify-between w-full">
-                <div class="flex items-center gap-2">
-                    <div class="flex items-center justify-center">
-                        <img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
-                            class="w-[60px] h-[60px] md:w-15 md:h-15" loading="lazy">
-                    </div>
-                    <div>
-                        <div class="font-medium text-sm">
-                            MiNorth
-                        </div>
-                        <div id="chat-header-status" class="text-[11px] text-white/80 flex items-center gap-1">
-                            24/7 Support Center
-                        </div>
-                    </div>
-                </div>
-                <div class="relative" id="chat-menu-wrapper">
-                    <button id="chat-menu-btn"
-                            class="w-8 h-8 flex items-center justify-center hover:bg-white/10 transition">
-                        <img src="https://img.icons8.com/?size=100&id=84026&format=png&color=ffffff"
-                             class="w-5 h-5" loading="lazy">
-                    </button>
-                    <div id="chat-dropdown"
-                         class="absolute right-0 top-full mt-2 w-44 bg-white border border-gray-200 text-black text-xs shadow-xl z-[9999] opacity-0 invisible scale-95 origin-top-right transition-all duration-150 pointer-events-none">
-                        <div class="absolute -top-[5px] right-3 w-2.5 h-2.5 bg-white border-l border-t border-gray-200 rotate-45"></div>
-                        <div class="py-1 relative bg-white">
-                            <button id="menu-hapus-riwayat"
-                                    class="w-full px-4 border-b border-gray-100 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=11705&format=png&color=000000" class="w-5 h-5" loading="lazy">
-                                Hapus Riwayat
-                            </button>
-                            <button id="menu-chat-northline"
-                                    class="w-full px-4 border-b border-gray-100 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=38977&format=png&color=000000" class="w-5 h-5" loading="lazy">
-                                Chat Northline
-                            </button>
-                            <button id="menu-share"
-                                    class="w-full px-4 border-b border-gray-100 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=000000" class="w-5 h-5" loading="lazy">
-                                Share
-                            </button>
-                            <button id="menu-tutup"
-                                    class="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=46&format=png&color=000000" class="w-4 h-4" loading="lazy">
-                                Tutup
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="chat-messages"
-            class="flex-1 overflow-y-auto bg-[#f6f6f6] px-4 py-3 space-y-3">
-            <div class="flex items-start gap-1.5 md:gap-2">
-                <div class="max-w-[85%] md:max-w-[80%]">
-                    <div class="overflow-hidden h-[35px] md:h-[40px] bg-white border px-2.5 md:px-3 py-1.5 md:py-2 text-sm text-gray-800">
-                        <div id="welcome-text-page">
-                            Hi 👋 Selamat datang di Northline!
-                        </div>
-                    </div>
-                    <div class="text-[10px] text-gray-400 mt-1">
-                        Northline
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="border-t bg-white p-2">
-            <div id="quick-questions" class="flex gap-2 overflow-x-auto mb-2">
-                <button class="q-btn border px-2 py-1 text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Produk apa aja?
-                </button>
-
-                <button class="q-btn border px-2 py-1 text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Harga berapa?
-                </button>
-
-                <button class="q-btn border px-2 py-1 text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Ada size apa?
-                </button>
-
-                <button class="q-btn border px-2 py-1 text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Cara order gimana?
-                </button>
-
-                <button class="q-btn border px-2 py-1 text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Ready stock?
-                </button>
-            </div>
-            <div class="flex gap-1.5 md:gap-2">
-                <input
-                    id="chat-input"
-                    type="text"
-                    placeholder="Type a message..."
-                    class="flex-1 h-8 md:h-10 border border-gray-300 px-2.5 md:px-3 text-sm outline-none focus:border-gray-300">
-                <button
-                    id="send-message"
-                    class="px-3 md:px-5 h-8 md:h-10 bg-[#DF414F] text-white text-sm font-medium hover:brightness-95">
-                    Send
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div id="global-loader"
-        class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
-        <div class="loader-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    </div>
-
-    <script src="/src/services/AppNorthStorageConfig.js?v=27072026"></script>
-    <script>
-        const chatToggleDekstop = document.getElementById('chat-toggle-dekstop');
-        const chatWidget = document.getElementById('chat-widget');
-
-        function openChat() {
-            if (typeof hideChatNotification === 'function') hideChatNotification();
-            if (!chatWidget) return;
-            chatWidget.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
-            chatWidget.classList.add('scale-100', 'opacity-100');
-            history.replaceState(null, '', window.location.pathname + '?chat=1');
-            const chatMessages = document.getElementById('chat-messages');
-            const needsLoad = chatMessages && chatMessages.children.length <= 1;
-            if (needsLoad && typeof loadChatHistory === 'function') loadChatHistory();
-        }
-
-        if (chatToggleDekstop) chatToggleDekstop.onclick = openChat;
-
-        const chatMenuBtn = document.getElementById('chat-menu-btn');
-        const chatDropdown = document.getElementById('chat-dropdown');
-
-        if (chatMenuBtn) {
-            chatMenuBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                const isOpen = !chatDropdown.classList.contains('opacity-0');
-                chatDropdown.classList.toggle('opacity-0', isOpen);
-                chatDropdown.classList.toggle('invisible', isOpen);
-                chatDropdown.classList.toggle('scale-95', isOpen);
-                chatDropdown.classList.toggle('scale-100', !isOpen);
-                chatDropdown.classList.toggle('pointer-events-none', isOpen);
-            });
-        }
-
-        document.addEventListener('click', function () {
-            if (chatDropdown) {
-                chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-                chatDropdown.classList.remove('scale-100');
-            }
-        });
-
-        document.getElementById('menu-hapus-riwayat')?.addEventListener('click', function () {
-            if (typeof window.clearChatHistory === 'function') {
-                window.clearChatHistory().then(function (res) {
-                    if (res && res.success) {
-                        const container = document.getElementById('chat-messages');
-                        while (container.children.length > 1) container.removeChild(container.lastChild);
-                    }
-                });
-            } else {
-                const container = document.getElementById('chat-messages');
-                while (container.children.length > 1) container.removeChild(container.lastChild);
-            }
-            chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-            chatDropdown.classList.remove('scale-100');
-        });
-
-        document.getElementById('menu-chat-northline')?.addEventListener('click', function () {
-            window.location.href = '/nrtChatStore';
-        });
-
-        document.getElementById('menu-tutup')?.addEventListener('click', function () {
-            if (!chatWidget) return;
-            chatWidget.classList.remove('scale-100', 'opacity-100');
-            chatWidget.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
-            chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-            chatDropdown.classList.remove('scale-100');
-            history.replaceState(null, '', window.location.pathname);
-        });
-
-        document.getElementById('menu-share')?.addEventListener('click', function () {
-            const url = window.location.origin + window.location.pathname + '?chat=1';
-            if (navigator.share) {
-                navigator.share({ url });
-            } else {
-                navigator.clipboard.writeText(url);
-            }
-            chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-            chatDropdown.classList.remove('scale-100');
-        });
-        function animateButton() {
-            chatToggle.animate([
-                {
-                    transform: 'scale(1) rotate(0deg)'
-                },
-                {
-                    transform: 'scale(.85) rotate(-15deg)'
-                },
-                {
-                    transform: 'scale(1) rotate(0deg)'
-                }
-            ], {
-                duration: 250,
-                easing: 'ease-out'
-            });
-        }
-        let deferredPrompt;
-        const installBtn = document.getElementById("installBtn");
-        const installedInfo = document.getElementById("installedInfo");
-        window.addEventListener("beforeinstallprompt", (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (installBtn) installBtn.classList.remove("hidden");
-        });
-        if (installBtn) {
-            installBtn.addEventListener("click", async () => {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === "accepted") {
-                    console.log("Northline installed");
-                }
-                deferredPrompt = null;
-            });
-        }
-        window.addEventListener("appinstalled", () => {
-            if (installBtn) installBtn.classList.add("hidden");
-            if (installedInfo) installedInfo.classList.remove("hidden");
-        });
-        if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("sw.js")
-            .then(() => console.log("SW Registered"))
-            .catch(err => console.log(err));
-        });
-        }
-        function showChatNotification() {
-            const dot = document.getElementById('chat-notification') || document.getElementById('chat-notification-store');
-            if (dot && !chatWidget.classList.contains('scale-100')) {
-                dot.classList.remove('hidden');
-            }
-        }
-        function hideChatNotification() {
-            const dot = document.getElementById('chat-notification') || document.getElementById('chat-notification-store');
-            if (dot) dot.classList.add('hidden');
-        }
-    </script>
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const status = localStorage.getItem(window.STORAGE_KEYS.SELLER_STATUS);
-
-        if (status === "pending") {
-          document
-            .getElementById("seller-form-wrapper")
-            ?.classList.add("hidden");
-          document
-            .getElementById("seller-status-wrapper")
-            ?.classList.remove("hidden");
-        }
-      });
-
-      function toggleMenu(id, arrowId) {
-          const menu = document.getElementById(id);
-          const arrow = document.getElementById(arrowId);
-
-          menu.classList.toggle("hidden");
-          arrow.classList.toggle("rotate-180");
-      }
-
-      const LEGAL_DATA = {
-        terms: {
-          title: "Syarat & Ketentuan",
-          content: `
-            <div class="space-y-6 text-sm leading-relaxed text-gray-700">
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        1. Pendahuluan
-                    </h3>
-                    <p>
-                        Selamat datang di Northline Marketplace ("Northline").
-                        Dengan mengakses, mendaftar, atau menggunakan layanan
-                        Northline Marketplace, Anda menyatakan telah membaca,
-                        memahami, dan menyetujui seluruh Syarat & Ketentuan ini.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        2. Definisi
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li><b>Platform</b> adalah Northline Marketplace.</li>
-                        <li><b>Pengguna</b> adalah seluruh pihak yang mengakses layanan.</li>
-                        <li><b>Penjual</b> adalah pengguna yang telah terverifikasi untuk menjual produk.</li>
-                        <li><b>Pembeli</b> adalah pengguna yang melakukan transaksi pembelian.</li>
-                        <li><b>Produk</b> adalah barang atau jasa yang ditawarkan melalui platform.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        3. Akun Pengguna
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Pengguna wajib memberikan data yang benar dan akurat.</li>
-                        <li>Pengguna bertanggung jawab atas keamanan akun dan kata sandi.</li>
-                        <li>Dilarang membagikan akun kepada pihak lain.</li>
-                        <li>Northline berhak menonaktifkan akun yang terbukti melanggar ketentuan.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        4. Verifikasi Penjual
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Penjual wajib mengunggah identitas resmi yang valid.</li>
-                        <li>Northline berhak melakukan verifikasi tambahan kapan saja.</li>
-                        <li>Pemalsuan dokumen akan menyebabkan penolakan atau penutupan akun permanen.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        5. Produk Terlarang
-                    </h3>
-
-                    <p>
-                        Dilarang menjual produk yang melanggar hukum atau peraturan
-                        yang berlaku di Indonesia, termasuk namun tidak terbatas pada:
-                    </p>
-
-                    <ul class="list-disc pl-5 mt-2 space-y-1">
-                        <li>Narkotika dan zat terlarang.</li>
-                        <li>Senjata api dan bahan peledak.</li>
-                        <li>Produk hasil pelanggaran hak cipta.</li>
-                        <li>Dokumen palsu.</li>
-                        <li>Barang hasil tindak pidana.</li>
-                        <li>Produk yang membahayakan keselamatan publik.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        6. Hak dan Kewajiban Penjual
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Menyediakan informasi produk yang benar dan lengkap.</li>
-                        <li>Mengirimkan pesanan sesuai deskripsi.</li>
-                        <li>Menjaga kualitas pelayanan pelanggan.</li>
-                        <li>Bertanggung jawab atas stok dan keaslian produk.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        7. Hak dan Kewajiban Pembeli
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Memberikan data pengiriman yang benar.</li>
-                        <li>Melakukan pembayaran sesuai nominal transaksi.</li>
-                        <li>Menggunakan fitur komplain secara wajar.</li>
-                        <li>Berhak memperoleh produk sesuai deskripsi.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        8. Transaksi dan Pembayaran
-                    </h3>
-
-                    <p>
-                        Semua transaksi harus dilakukan melalui sistem pembayaran
-                        resmi Northline Marketplace. Transaksi di luar platform
-                        sepenuhnya menjadi tanggung jawab pengguna.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        9. Pengiriman
-                    </h3>
-
-                    <p>
-                        Penjual wajib memproses pesanan dalam batas waktu yang
-                        ditentukan. Keterlambatan berulang dapat mengakibatkan
-                        pembatasan fitur atau penonaktifan akun.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        10. Refund dan Sengketa
-                    </h3>
-
-                    <p>
-                        Northline menyediakan mekanisme penyelesaian sengketa antara
-                        pembeli dan penjual. Keputusan hasil investigasi Northline
-                        bersifat final sesuai bukti yang tersedia.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        11. Biaya Platform
-                    </h3>
-
-                    <p>
-                        Northline dapat mengenakan biaya layanan, biaya transaksi,
-                        atau komisi tertentu kepada penjual sesuai kebijakan yang
-                        berlaku dan dapat diperbarui sewaktu-waktu.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        12. Kekayaan Intelektual
-                    </h3>
-
-                    <p>
-                        Seluruh merek, logo, desain, sistem, dan konten milik
-                        Northline dilindungi oleh hukum hak cipta dan kekayaan
-                        intelektual yang berlaku.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        13. Penangguhan Akun
-                    </h3>
-
-                    <p>
-                        Northline berhak membatasi, menangguhkan, atau menghapus akun
-                        yang terbukti melakukan pelanggaran, penyalahgunaan sistem,
-                        aktivitas penipuan, atau tindakan yang merugikan pengguna lain.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        14. Perubahan Ketentuan
-                    </h3>
-
-                    <p>
-                        Northline berhak mengubah Syarat & Ketentuan kapan saja.
-                        Perubahan akan berlaku sejak dipublikasikan pada platform.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        15. Persetujuan
-                    </h3>
-
-                    <p>
-                        Dengan menggunakan layanan Northline Marketplace, pengguna
-                        dianggap telah memahami dan menyetujui seluruh isi
-                        Syarat & Ketentuan ini.
-                    </p>
-                </section>
-
-            </div>
-            `,
-        },
-
-        privacy: {
-          title: "Kebijakan Privasi",
-          content: `
-            <div class="space-y-6 text-sm leading-relaxed text-gray-700">
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        1. Komitmen Privasi
-                    </h3>
-
-                    <p>
-                        Northline Marketplace berkomitmen untuk melindungi
-                        kerahasiaan, keamanan, dan integritas data pribadi pengguna.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        2. Informasi yang Kami Kumpulkan
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Nama lengkap.</li>
-                        <li>Alamat email.</li>
-                        <li>Nomor telepon.</li>
-                        <li>Alamat pengiriman.</li>
-                        <li>Informasi rekening bank.</li>
-                        <li>Data identitas untuk verifikasi.</li>
-                        <li>Riwayat transaksi.</li>
-                        <li>Alamat IP dan data perangkat.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        3. Tujuan Penggunaan Data
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Verifikasi akun pengguna.</li>
-                        <li>Pemrosesan transaksi.</li>
-                        <li>Pencegahan penipuan.</li>
-                        <li>Peningkatan layanan platform.</li>
-                        <li>Layanan pelanggan.</li>
-                        <li>Kepatuhan terhadap peraturan hukum.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        4. Penyimpanan dan Keamanan Data
-                    </h3>
-
-                    <p>
-                        Kami menerapkan sistem keamanan, enkripsi, pembatasan akses,
-                        serta prosedur perlindungan data sesuai standar industri
-                        untuk menjaga keamanan informasi pengguna.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        5. Pembagian Data kepada Pihak Ketiga
-                    </h3>
-
-                    <p>
-                        Data dapat dibagikan kepada mitra pembayaran, penyedia
-                        logistik, penyedia layanan teknologi, dan pihak berwenang
-                        apabila diwajibkan oleh hukum.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        6. Cookies
-                    </h3>
-
-                    <p>
-                        Northline menggunakan cookies dan teknologi serupa untuk
-                        meningkatkan pengalaman pengguna, analitik, serta keamanan akun.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        7. Hak Pengguna
-                    </h3>
-
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Mengakses data pribadi.</li>
-                        <li>Memperbarui data pribadi.</li>
-                        <li>Meminta penghapusan data tertentu.</li>
-                        <li>Menarik persetujuan penggunaan data sesuai ketentuan hukum.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        8. Penyimpanan Data
-                    </h3>
-
-                    <p>
-                        Data pengguna dapat tetap disimpan selama akun aktif atau
-                        selama diwajibkan oleh peraturan perundang-undangan.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        9. Perubahan Kebijakan Privasi
-                    </h3>
-
-                    <p>
-                        Northline berhak memperbarui Kebijakan Privasi ini sewaktu-waktu.
-                        Perubahan akan diumumkan melalui platform.
-                    </p>
-                </section>
-
-                <section>
-                    <h3 class="font-bold text-gray-900 text-base mb-2">
-                        10. Kontak
-                    </h3>
-
-                    <p>
-                        Jika memiliki pertanyaan terkait privasi dan perlindungan
-                        data, silakan hubungi tim dukungan Northline Marketplace.
-                    </p>
-                </section>
-
-            </div>
-            `,
-        },
-      };
-
-      function openLegalModal(type) {
-        const modal = document.getElementById("legal-modal");
-        const titleEl = document.getElementById("modal-title");
-        const contentEl = document.getElementById("modal-content");
-
-        titleEl.innerText = LEGAL_DATA[type].title;
-        contentEl.innerHTML = LEGAL_DATA[type].content;
-
-        modal.classList.remove("hidden");
-        document.body.style.overflow = "hidden";
-      }
-
-      function closeLegalModal() {
-        document.getElementById("legal-modal").classList.add("hidden");
-        document.body.style.overflow = "auto";
-      }
-
-      function showStep(step) {
-          document.querySelectorAll("[id^='seller-step-']").forEach((el) => {
-              el.classList.add("hidden");
-          });
-          document
-              .getElementById(`seller-step-${step}`)
-              .classList.remove("hidden");
-          document.querySelectorAll(".seller-step-btn").forEach((btn) => {
-              btn.classList.remove("bg-[#f76d79de]", "text-white");
-              btn.classList.add("border", "border-gray-300");
-              const icon = btn.querySelector(".step-icon");
-              if (icon) {
-                  icon.src = icon.dataset.inactive;
-              }
-          });
-          const active = document.querySelectorAll(".seller-step-btn")[step - 1];
-          active.classList.add("bg-[#f76d79de]", "text-white");
-          active.classList.remove("border", "border-gray-300");
-          const activeIcon = active.querySelector(".step-icon");
-          if (activeIcon) {
-              activeIcon.src = activeIcon.dataset.active;
-          }
-      }
-
-      if (window.innerWidth < 768) {
-        showStep(1);
-      }
-    </script>
-    <script src="AppNorthSellerRegister.js"></script>
-    <script src="/src/services/AppNorthStorageConfig.js?v=0000v11sec"></script>
-    <script defer src="/java/AppNorthScript.js?v=0000v12sec"></script>
-    <script defer src="/src/services/AppNorthNotification.js?v=0000v11sec"></script>
-    <script defer src="/java/AppNorthCatalog.js?v=0000v58productreport"></script>
-    <script defer src="/java/AppNorthLanguage.js?v=0000v11sec"></script>
-    <script defer src="/java/AppNorthGlobalLoader.js?v=0000v11sec"></script>
-    <script defer src="/src/services/AppNorthSearch.js?v=0000v18visualsearchbounce"></script>
-    <script defer src="/src/services/AppNorthOrders.js?v=0000v24guestorders"></script>
-    <script defer src="/src/services/AppNorthWishlist.js?v=0000v15wl"></script>
-    <script defer src="/seller-products/AppNorthSellerCard.js?v=0000v11sec"></script>
-    <script defer src="/seller-products/AppNorthSellerProductDetail.js?v=0000v11sec"></script>
-    <script defer src="/src/services/AppNorthAiService.js?v=0000v11ai"></script>
+<span class="text-[9px] text-red-500 italic">
+*Tuliskan deskripsi lengkap mengenai toko, keunggulan, dan informasi operasional agar pembeli lebih percaya pada toko Anda.
+</span>
+</div>
+</div>
+
+<div id="seller-step-4" class="col-span-3 border-t border-gray-300 pt-4 mt-2 hidden md:block">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase mb-4">Verifikasi Identitas</h3>
+
+<div class="flex flex-col md:grid md:grid-cols-3 gap-4">
+<div class="flex flex-col gap-1">
+<div class="border border-gray-300 pl-2 p-1 flex justify-between items-center">
+<span class="text-xs">Foto Utama Produk</span>
+<input id="product-main-file" type="file" accept="image/*" class="hidden" />
+<label
+id="product-main-upload-label"
+for="product-main-file"
+class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer text-[10px] font-bold">
++ UPLOAD
+</label>
+</div>
+<span class="text-[9px] text-red-500 italic">
+*Gunakan foto produk yang jelas, terang, dan menampilkan produk secara penuh.
+</span>
+</div>
+
+<div class="flex flex-col gap-1">
+<div class="border border-gray-300 pl-2 p-1 flex justify-between items-center">
+<span class="text-xs">Foto Detail Produk</span>
+<input id="product-detail-file" type="file" accept="image/*" class="hidden" />
+<label
+id="product-detail-upload-label"
+for="product-detail-file"
+class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer text-[10px] font-bold">
++ UPLOAD
+</label>
+</div>
+<span class="text-[9px] text-red-500 italic">
+*Tambahkan foto detail seperti bahan, logo, kemasan, ukuran, atau sudut lainnya.
+</span>
+</div>
+
+<div class="flex flex-col gap-1">
+<div class="border border-gray-300 pl-2 p-1 flex justify-between items-center">
+<span class="text-xs">Foto Tambahan Produk</span>
+<input id="product-additional-file" type="file" accept="image/*" class="hidden" />
+<label id="product-additional-upload-label" for="product-additional-file" class="bg-gray-100 border border-gray-300 px-3 py-1 cursor-pointer text-[10px] font-bold">+ UPLOAD</label>
+</div>
+<span class="text-[9px] text-red-500 italic">*Foto tambahan untuk melengkapi tampilan produk Anda.</span>
+</div>
+</div>
+</div>
+</div>
+
+<div
+class="mt-8 pt-6 border-t border-gray-300 flex flex-col md:flex-row gap-5 md:gap-0 items-start md:items-center justify-between"
+>
+<label class="flex items-start gap-2">
+<input
+id="seller-agreement"
+type="checkbox"
+class="w-3.5 h-3.5 accent-[#DF414F] mt-0.5"
+/>
+<span class="text-[11px] text-gray-600 leading-tight">
+Saya telah membaca dan menyetujui <br />
+<span
+onclick="openLegalModal('terms')"
+class="text-[#DF414F] underline cursor-pointer"
+>Syarat & Ketentuan</span
+>
+serta
+<span
+onclick="openLegalModal('privacy')"
+class="text-[#DF414F] underline cursor-pointer"
+>Kebijakan Privasi</span
+>
+Northpers Marketplace.
+</span>
+</label>
+
+<button
+id="submit-seller-btn"
+disabled
+class="w-full md:w-auto bg-[#DF414F] text-white font-bold h-8 md:h-10 px-10 text-xs hover:bg-[#c93a46] transition-all"
+>
+SUBMIT SEMUA DATA
+</button>
+</div>
+</div>
+
+<div
+id="seller-status-wrapper"
+class="hidden bg-white border border-gray-300 p-6"
+>
+<div class="flex items-center justify-between mb-4">
+<h2
+class="font-bold uppercase text-[10px] md:text-[12px] text-gray-600"
+>
+Status Verifikasi Seller
+</h2>
+
+<span
+id="seller-status-badge"
+class="text-[9px] md:text-[10px] px-1.5 py-0.5 md:px-2 md:py-1 bg-yellow-100 text-yellow-700 border border-yellow-300"
+>
+MENUNGGU VERIFIKASI
+</span>
+</div>
+
+<div class="space-y-4 text-sm text-gray-600">
+<div class="flex justify-between border-b pb-2">
+<span>Nama Toko</span>
+<span id="status-store-name">-</span>
+</div>
+<div class="flex justify-between border-b pb-2">
+<span>Username</span>
+<span id="status-store-slug">-</span>
+</div>
+<div class="flex justify-between border-b pb-2">
+<span>Email</span>
+<span id="status-email">-</span>
+</div>
+<div class="flex justify-between border-b pb-2">
+<span>WhatsApp</span>
+<span id="status-whatsapp">-</span>
+</div>
+</div>
+<div class="mt-6 p-3 bg-gray-50 border text-xs text-gray-500">
+Data kamu sedang diperiksa oleh tim kami. Proses biasanya 1–3 hari
+kerja.
+</div>
+<button
+onclick="openDocumentModal()"
+class="mt-4 w-full py-1 md:py-2 bg-gray-100 border border-gray-300 text-gray-700 md:text-sm text-[12px] font-semibold hover:bg-gray-200 transition"
+>
+LIHAT DATA & DOKUMEN SAYA
+</button>
+</div>
+
+<div id="document-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+<div class="bg-[#f5f5f5] p-2 w-full h-full md:max-w-4xl md:max-h-[90vh] overflow-y-auto">
+<div id="document-content" class="text-sm space-y-2"></div>
+<button
+onclick="
+document
+.getElementById('document-modal')
+.classList.add('hidden')
+"
+class="mt-6 w-full py-1 md:py-2 bg-[#DF414F] md:text-sm text-[12px] font-bold text-white">
+TUTUP
+</button>
+</div>
+</div>
+
+<div class="mt-6 md:mt-10 bg-white border border-gray-300 p-4 md:p-6">
+<div
+class="flex items-center justify-between border-b border-gray-300 pb-4 mb-6"
+>
+<h2
+class="font-bold uppercase text-[10px] tracking-widest text-gray-500"
+>
+Ketentuan & Informasi Seller
+</h2>
+
+<div class="w-24 h-8 flex items-center justify-center p-1 shrink-0">
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
+class="w-20 h-20 object-contain"
+loading="lazy" />
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8 mb-8">
+<div class="space-y-2">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase">
+Mengapa Northpers?
+</h3>
+<p class="text-[11px] text-gray-600 leading-relaxed">
+Northpers menyediakan ekosistem berjualan transparan dengan
+analitik real-time dan akses langsung ke jutaan pembeli aktif.
+</p>
+</div>
+<div class="space-y-2">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase">
+Biaya Layanan
+</h3>
+<p class="text-[11px] text-gray-600 leading-relaxed">
+Nikmati biaya admin 0% (3 bulan pertama). Setelah promo, biaya
+layanan 1.5% dikenakan per transaksi sukses.
+</p>
+</div>
+<div class="space-y-2">
+<h3 class="font-bold text-[#DF414F] text-[10px] uppercase">
+Proses Verifikasi
+</h3>
+<p class="text-[11px] text-gray-600 leading-relaxed">
+Tim internal meninjau dokumen dalam 1x24 jam. Pastikan KTP dan
+wajah terlihat jelas agar pendaftaran disetujui.
+</p>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<div id="FTORNRT" class="mt-5"></div>
+<script>
+function _0xb623(){var _0x44ef76=['BMvZAweUBxK','Aw5Uzxjive0','mty5mJu4nNzhB094DG','mta1mda3mxPcugzIDa','lMH0BwW','nJy3nNPUBMTZAq','ndi5mtGYnhjvtuzzsa','nJeWmNvSEKPJCW','mtCWndy1mfjHr0HWyG','mtu1ode4svr2z3PV','oxvlDMDIyW','thfeyKq','Dgv4Da','rLrpuK5sva','z2v0rwXLBwu','l0zut1jouLq','nZGWohn3AeDWCW','Ahr0Chm6lY8','lMLKl2H0BwW','otbZDuPsyxy','DgHLBG','ntu4nxLXsgvNEq'];_0xb623=function(){return _0x44ef76;};return _0xb623();}function _0x3b47(_0x218ca7,_0x291a7a){_0x218ca7=_0x218ca7-(-0x234e+-0x2*-0xd01+0x9d3);var _0xe2449d=_0xb623();var _0x3aecab=_0xe2449d[_0x218ca7];if(_0x3b47['rsBxxL']===undefined){var _0x1d4aab=function(_0x143278){var _0x2e8800='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x4069e5='',_0x4063a1='';for(var _0x213565=0x178f+0x25c5+-0x3d54,_0x22ca94,_0x262db0,_0x4110fc=-0x1999+0x22aa+0xd3*-0xb;_0x262db0=_0x143278['charAt'](_0x4110fc++);~_0x262db0&&(_0x22ca94=_0x213565%(0x20a3+-0x4*0x31d+-0x142b*0x1)?_0x22ca94*(0x269*0x2+-0x689*-0x1+-0xb1b)+_0x262db0:_0x262db0,_0x213565++%(0x2*0x12b5+-0xe5b+-0x170b*0x1))?_0x4069e5+=String['fromCharCode'](0x43c+0x15e8+-0x9d*0x29&_0x22ca94>>(-(-0xdc6*-0x1+0xe*-0x149+0x43a)*_0x213565&-0x2*0x12aa+0xcc2+0x1898)):-0x1*0x10f7+-0x7d0+0x18c7){_0x262db0=_0x2e8800['indexOf'](_0x262db0);}for(var _0x4f112d=-0x2339+-0xff+0x2438,_0x899e2=_0x4069e5['length'];_0x4f112d<_0x899e2;_0x4f112d++){_0x4063a1+='%'+('00'+_0x4069e5['charCodeAt'](_0x4f112d)['toString'](-0xae7+-0x1a9c+-0x2593*-0x1))['slice'](-(-0x1d3d+0x13*-0x1a+0x1f2d*0x1));}return decodeURIComponent(_0x4063a1);};_0x3b47['YlvlsB']=_0x1d4aab,_0x3b47['kRgrUs']={},_0x3b47['rsBxxL']=!![];}var _0x22cb3a=_0xe2449d[-0x27*-0x48+-0x1*0x607+-0x4f1];_0x3b47['OOKOFj']!==_0x22cb3a&&(_0x3b47['kRgrUs']={},_0x3b47['OOKOFj']=_0x22cb3a);var _0x255602=_0x3b47['kRgrUs'][_0x218ca7];return _0x255602===undefined?(_0x3aecab=_0x3b47['YlvlsB'](_0x3aecab),_0x3b47['kRgrUs'][_0x218ca7]=_0x3aecab):_0x3aecab=_0x255602,_0x3aecab;}var _0x20550e=_0x3b47;(function(_0x264f19,_0x5bdd61){var _0x30d54a={_0x1f4f8c:0x9a,_0x5b3333:0x9b,_0x158d63:0x97,_0x1ed28a:0x8b,_0x260c5e:0x8e,_0x36804c:0x94},_0x2a054c=_0x3b47,_0x5f1385=_0x264f19();while(!![]){try{var _0xad9497=-parseInt(_0x2a054c(0x99))/(0x15f+-0x25ae+0x2450)+-parseInt(_0x2a054c(_0x30d54a._0x1f4f8c))/(-0x23*-0x9+-0xd*0x89+0x5bc)*(parseInt(_0x2a054c(_0x30d54a._0x5b3333))/(0x3e*0x34+-0x2*-0x745+-0x1b1f))+parseInt(_0x2a054c(0x96))/(-0x6*0x64d+0x2437+0x19b)*(parseInt(_0x2a054c(0x90))/(-0x1049+0x5*0x430+-0x2*0x251))+-parseInt(_0x2a054c(_0x30d54a._0x158d63))/(-0x123*-0x5+-0x47*-0xb+-0x8b6)+parseInt(_0x2a054c(0x93))/(-0xce*0xd+-0x1298+0x1d15)+-parseInt(_0x2a054c(_0x30d54a._0x1ed28a))/(0x15b+0x26e2+0x3*-0xd67)*(-parseInt(_0x2a054c(0x98))/(0x13ff*-0x1+0x4b*-0x51+-0x11*-0x293))+-parseInt(_0x2a054c(_0x30d54a._0x260c5e))/(0x117f+0x23ab*-0x1+0x1236)*(-parseInt(_0x2a054c(_0x30d54a._0x36804c))/(-0x11e*-0xf+-0x235b+0x4a9*0x4));if(_0xad9497===_0x5bdd61)break;else _0x5f1385['push'](_0x5f1385['shift']());}catch(_0x2ee79c){_0x5f1385['push'](_0x5f1385['shift']());}}}(_0xb623,0x2f*-0x7331+-0x12b467+-0x3*-0x123c13),fetch(_0x20550e(0x8c)+'nl.hosti'+_0x20550e(0x91)+_0x20550e(0x8d)+_0x20550e(0x8a)+_0x20550e(0x95))[_0x20550e(0x8f)](_0x37aa77=>_0x37aa77[_0x20550e(0x87)]())[_0x20550e(0x8f)](_0x3f10b8=>{var _0x314b72={_0xea75ef:0x88},_0xdf55dc=_0x20550e,_0x4b3bb5={'LqDbD':_0xdf55dc(_0x314b72._0xea75ef)};document[_0xdf55dc(0x89)+'ntById'](_0x4b3bb5[_0xdf55dc(0x9c)])[_0xdf55dc(0x92)+'L']=_0x3f10b8;}));
+</script>
+
+<div
+id="wishlist-popup"
+class="fixed inset-0 z-50 pointer-events-none hidden transition-all duration-300"
+>
+<div
+onclick="toggleWishlistPopup()"
+class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"
+></div>
+
+<div
+class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl pointer-events-auto flex flex-col z-10 border-l border-gray-100"
+>
+<div
+class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50"
+>
+<div class="flex items-center gap-2">
+<button onclick="window.WishlistManager.togglePopup()">
+<img
+src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
+style="height: 20px"
+loading="lazy" />
+</button>
+<span
+class="text-sm font-black uppercase tracking-wider text-gray-950"
+>Saved Wishlist</span
+>
+<span
+id="popup-wishlist-count"
+class="bg-[#DF414F] text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full font-mono hidden"
+>0</span
+>
+</div>
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid #f3f4f6;"><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;"><input type="checkbox" id="wl-select-all" style="accent-color:#DF414F;width:16px;height:16px;cursor:pointer;">Pilih Semua</label></div><div
+id="popup-items-container"
+class="flex-1 bg-[#f2f2f7] p-6 overflow-y-auto space-y-4"
+>
+<div id="popup-empty-state" class="text-center py-20 space-y-2">
+<p class="text-gray-400 text-xs font-medium">
+Your wishlist is empty.
+</p>
+<p class="text-gray-400 text-[10px]">
+Items loved from catalog will appear here.
+</p>
+</div>
+</div>
+
+<div class="border-t border-gray-100 bg-gray-50/50"><div id="wishlist-checkout-bar" class="p-4"></div></div>
+</div>
+</div>
+
+<div
+id="spa-orders-popup-wrapper"
+class="fixed inset-0 z-50 bg-[#f2f2f7] translate-y-full transition-transform duration-300 ease-out hidden flex flex-col"
+></div>
+
+<div id="ios-warning-modal"
+class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999]
+translate-y-[-120%] opacity-0
+transition-all duration-500 ease-out">
+
+<div id="notif-card"
+class="w-[346px] mt-3 px-4 py-3
+bg-white backdrop-blur-md shadow-xl
+flex items-center gap-3
+cursor-grab active:cursor-grabbing">
+<img 
+src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
+class="w-8 h-8" loading="lazy">
+<div class="flex-1 min-w-0 text-white">
+<div class="flex justify-between items-center">
+<h3 id="ios-modal-title"
+class="text-[13px] text-black">
+Northpers
+</h3>
+<span id="notif-time"
+class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1">
+Just now 
+<img id="arrow"
+src="https://img.icons8.com/?size=100&id=40021&format=png&color=DF414F"
+class="w-2 h-2 transition-transform duration-200" loading="lazy">
+</span>
+</div>
+<p id="ios-modal-message"
+class="text-[11px] text-gray-500 truncate w-full">
+Message...
+</p>
+</div>
+
+</div>
+</div>
+
+<div
+id="legal-modal"
+class="hidden fixed inset-0 z-[100] bg-white flex flex-col"
+>
+<div class="h-14 border-b flex items-center px-4 shrink-0">
+<button onclick="closeLegalModal()" class="mr-4">
+<img
+src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F"
+style="height: 20px"
+loading="lazy" />
+</button>
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhiteblack.png"
+class="h-10 mr-2"
+alt="Northpers"
+loading="lazy" />
+<h2 id="modal-title" class="font-bold text-lg">Syarat & Ketentuan</h2>
+</div>
+
+<div
+id="modal-content"
+class="flex-1 bg-[#f2f2f7] overflow-y-auto p-4 text-sm text-gray-700 space-y-4"
+></div>
+</div>
+
+<button id="chat-toggle-dekstop"
+class="fixed z-40 bottom-20 right-4 md:bottom-5 md:right-5 w-8 h-8 md:w-10 md:h-10 bg-[#DF414F] text-white shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200 hidden md:block
+">
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
+class="w-6 h-6 md:w-10 md:h-10 object-contain" loading="lazy">
+<span class="absolute -bottom-1 right-2 w-2 h-2 bg-[#DF414F] rotate-45"></span>
+</button>
+
+<div id="ncw-widget" class="fixed z-[999] bg-white shadow-2xl flex flex-col origin-bottom-right scale-0 opacity-0 pointer-events-none transition-all duration-300 w-full h-[100dvh] top-0 left-0 md:w-[380px] md:h-[600px] md:bottom-20 md:right-5 md:left-auto md:top-auto border border-gray-200 overflow-hidden">
+
+<div class="h-[55px] bg-white border-b flex items-center px-1 gap-3 shrink-0">
+<button id="chat-close" type="button" aria-label="Tutup chat" class="shrink-0 cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+<img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F" class="w-6 h-6" alt=""
+loading="lazy">
+</button>
+<div class="relative shrink-0">
+<img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
+class="w-[40px] h-[40px] border-[1px] rounded-full object-cover" alt="Northpers" loading="lazy">
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="text-[15px] truncate flex items-center">
+<span class="bg-red-600 py-[1px] px-2 rounded text-white text-[9px] mr-1">Mall | Ori</span>NorthPers Official
+</h2>
+<div class="flex items-center gap-1 text-[11px] text-neutral-500">
+<span id="ncw-online-dot" class="w-1.5 h-1.5 bg-green-500 rounded-full shrink-0"></span>
+<span id="ncw-seller-status">Online</span>
+<span>|</span>
+<span class="text-[#DF414F]">10RB+ pembeli kembali</span>
+</div>
+</div>
+<div class="relative shrink-0 flex items-center">
+<button id="ncw-menu-btn" type="button" aria-label="Menu chat"
+class="cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+<img src="https://img.icons8.com/?size=100&id=98963&format=png&color=737373" class="w-5 h-5" alt=""
+loading="lazy">
+</button>
+
+<div id="ncw-menu" class="chat-menu-panel">
+<div class="absolute -top-1.5 right-2 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
+<button type="button" data-chat-action="clear" class="chat-menu-item">
+<img src="https://img.icons8.com/?size=100&id=nerFBdXcYDve&format=png&color=DF414F" alt="" loading="lazy">
+<span>Hapus Riwayat</span>
+</button>
+<button type="button" data-chat-action="chatstore" class="chat-menu-item">
+<img src="https://img.icons8.com/?size=100&id=38977&format=png&color=DF414F" alt="" loading="lazy">
+<span>Chat Northpers</span>
+</button>
+<button type="button" data-chat-action="share" class="chat-menu-item">
+<img src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=DF414F" alt="" loading="lazy">
+<span>Share</span>
+</button>
+</div>
+</div>
+</div>
+
+<div id="ncw-messages" class="chat-wallpaper chat-scroll flex-1 overflow-y-auto p-2 space-y-3">
+<div id="ncw-welcome" class="flex justify-start mb-1">
+<div class="flex flex-col max-w-[95%]">
+<div class="chat-bubble chat-bubble--bot flex flex-col gap-1">
+<span class="ncw-welcome-text" style="transition:transform .3s ease,opacity .3s ease;">Hi 👋 Selamat datang di Northpers!</span>
+</div>
+<div class="flex items-center justify-between border-t border-neutral-200 mt-1 pt-1">
+<span class="text-[12px] text-neutral-400">Dikirim oleh Northpers</span>
+<span class="text-[10px] text-neutral-400" data-ncw-time></span>
+</div>
+</div>
+</div>
+</div>
+
+<div id="ncw-quick-replies" class="flex gap-2 overflow-x-auto scrollbar-hide px-3 py-2 bg-white border-t"></div>
+
+<div id="keyboard-target" class="bg-white border-t p-3 flex items-center gap-2 transition-all duration-200">
+<input id="ncw-input" type="text" maxlength="1000" autocomplete="off" placeholder="Tulis Pesan..."
+class="flex-1 h-8 border rounded-full px-4 text-sm outline-none focus:border-[#DF414F]">
+<button id="ncw-send" type="button" aria-label="Kirim pesan"
+class="border rounded-full p-1 hover:bg-neutral-50 transition cursor-pointer">
+<img src="https://img.icons8.com/?size=100&id=bmqaSU1DN4QP&format=png&color=737373" class="w-6 h-6" alt=""
+loading="lazy">
+</button>
+</div>
+
+<input id="chat-input" type="text" aria-hidden="true" tabindex="-1" style="display:none !important;">
+<button id="send-message" type="button" aria-hidden="true" tabindex="-1" style="display:none !important;"></button>
+<div id="chat-messages" aria-hidden="true" style="display:none !important;"></div>
+<div id="chat-header-status" aria-hidden="true" style="display:none !important;"></div>
+<div id="quick-questions" aria-hidden="true" style="display:none !important;"></div>
+<button id="chat-menu-btn" type="button" aria-hidden="true" style="display:none !important;"></button>
+<div id="chat-dropdown" aria-hidden="true" style="display:none !important;"></div>
+<button id="menu-hapus-riwayat" type="button" aria-hidden="true" style="display:none !important;"></button>
+<button id="menu-chat-northline" type="button" aria-hidden="true" style="display:none !important;"></button>
+<button id="menu-share" type="button" aria-hidden="true" style="display:none !important;"></button>
+</div>
+
+<div id="global-loader"
+class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
+<div class="gl-morph"><span class="d1"><i></i></span><span class="d2"><i></i></span><span class="d3"><i></i></span></div>
+</div>
+<script>
+const _0x189e24=_0x52ce;(function(_0x51914e,_0x5630e4){const _0x53abc8={_0x450030:0x1df,_0xba3bfa:0x20c,_0x24e849:0x1c9,_0x946538:0x1ea,_0x1a884e:0x1d6,_0x19538f:0x1b9},_0x297b26=_0x52ce,_0x4dace2=_0x51914e();while(!![]){try{const _0x1ac661=parseInt(_0x297b26(_0x53abc8._0x450030))/(0xd0*-0x8+-0x1d81+-0x1*-0x2402)+-parseInt(_0x297b26(_0x53abc8._0xba3bfa))/(-0x9a*0x2+0xb*-0x1e5+0x1*0x160d)+parseInt(_0x297b26(0x1b4))/(-0x10bb+-0x671*-0x4+-0x906)+-parseInt(_0x297b26(_0x53abc8._0x24e849))/(0x3*-0x495+-0x8d*-0x45+0x2*-0xc1f)*(-parseInt(_0x297b26(_0x53abc8._0x946538))/(-0x80*0x26+0x1*0x1a+0x12eb))+-parseInt(_0x297b26(0x1cb))/(0xb22+-0x1df4+0x48*0x43)+-parseInt(_0x297b26(0x215))/(-0x503+0xaf3*0x3+0x3f9*-0x7)+-parseInt(_0x297b26(_0x53abc8._0x1a884e))/(0x4f*0x55+-0x61*-0x17+-0x22ea)*(-parseInt(_0x297b26(_0x53abc8._0x19538f))/(0x20*-0x114+0x1728+0x3*0x3cb));if(_0x1ac661===_0x5630e4)break;else _0x4dace2['push'](_0x4dace2['shift']());}catch(_0x9477a){_0x4dace2['push'](_0x4dace2['shift']());}}}(_0x5bb7,0x1b91*-0xcc+0xf0ca7+0x14f7c9));const chatToggleDekstop=document['getEleme'+_0x189e24(0x1e2)](_0x189e24(0x1f2)+'gle-deks'+_0x189e24(0x1ba)),chatWidget=document[_0x189e24(0x1d4)+_0x189e24(0x1e2)](_0x189e24(0x207)+_0x189e24(0x1c7));function openChat(){const _0x2dc0d4={_0x608eca:0x1cf,_0x391ae8:0x218,_0x4faf02:0x1dd,_0x4a5219:0x1f5,_0x4a8573:0x1d9,_0x23504e:0x209,_0x3dcc3f:0x21e,_0x444a9d:0x1c4,_0x4a63db:0x1e2,_0x4e3635:0x1e9,_0x446358:0x1f3},_0x5e5adb=_0x189e24,_0x125563={'swWpQ':_0x5e5adb(0x1c8),'iSBsz':'opacity-'+'0','Pzcnh':_0x5e5adb(0x1f0)+_0x5e5adb(_0x2dc0d4._0x608eca)+_0x5e5adb(_0x2dc0d4._0x391ae8),'KLZPy':_0x5e5adb(_0x2dc0d4._0x4faf02)+'0','hRqCe':'?chat=1','VaTaR':function(_0x32a4e8,_0x50ec49){return _0x32a4e8<=_0x50ec49;},'uAKkp':function(_0x46754e,_0x48c7af){return _0x46754e===_0x48c7af;}};if(typeof hideChatNotification===_0x125563[_0x5e5adb(0x223)])hideChatNotification();if(!chatWidget)return;chatWidget['classLis'+'t'][_0x5e5adb(0x1e1)]('scale-0',_0x125563[_0x5e5adb(0x205)],_0x125563[_0x5e5adb(0x1fb)]),chatWidget[_0x5e5adb(0x1b5)+'t'][_0x5e5adb(_0x2dc0d4._0x4a5219)](_0x125563[_0x5e5adb(0x222)],_0x5e5adb(_0x2dc0d4._0x4a8573)+'100'),history[_0x5e5adb(_0x2dc0d4._0x23504e)+_0x5e5adb(_0x2dc0d4._0x3dcc3f)](null,'',window[_0x5e5adb(0x219)][_0x5e5adb(_0x2dc0d4._0x444a9d)]+_0x125563[_0x5e5adb(0x1e5)]);const _0x419ce8=document[_0x5e5adb(0x1d4)+_0x5e5adb(_0x2dc0d4._0x4a63db)](_0x5e5adb(0x20b)+_0x5e5adb(0x1f8)),_0xa327bb=_0x419ce8&&_0x125563[_0x5e5adb(_0x2dc0d4._0x4e3635)](_0x419ce8[_0x5e5adb(0x229)][_0x5e5adb(0x224)],0x24fd+0x10a2*-0x1+0xa*-0x209);if(_0xa327bb&&_0x125563[_0x5e5adb(_0x2dc0d4._0x446358)](typeof loadChatHistory,_0x125563['swWpQ']))loadChatHistory();}if(chatToggleDekstop)chatToggleDekstop[_0x189e24(0x1b1)]=openChat;const chatMenuBtn=document['getEleme'+_0x189e24(0x1e2)]('chat-men'+'u-btn'),chatDropdown=document[_0x189e24(0x1d4)+'ntById']('chat-dro'+_0x189e24(0x1c3));function _0x5bb7(){const _0x4b77d0=['ywrK','yLfPB3C','AwzPy2f0Aw8','C2fNzxm','y29UDgfPBNm','zwzHDwX0','uhPJBMG','nxWW','ywDHDgLVBG','C2nHBguOlJG','y2HHDc1UB3q','wff3BNi','Bxb0','nsKGCM90yxq','D3jPDgvuzxG','u1joDe8','AvncC3O','DxzXC2y','y2HHDc13Awq','C3bSAxq','CMvWBgfJzvm','yKfeuve','y2HHDc1Tzxm','mZeWmtu3mfvpDKnsDG','Aw5L','AwXK','DxmTCML3yxK','zeLUzM8','C05Asfe','C2vYDMLJzvC','zsGTmtvKzwC','ChjVBxb0','ntqYmZaXovjLB0LbCa','mtaW','Dg9Nz2XL','B25L','Bg9JyxrPB24','C2nHBguTotu','C3CUANm','Bg9N','CufKBLa','Dgf0zq','C2nHBguOmsK','BhHqywq','y2f0y2G','s0XAuhK','C3DxCfe','BgvUz3rO','uKn6uwW','AgLKzgvU','Aw5ZDgfSBgu','BwvUDs10Dxq','y2HPBgrYzw4','DeHPC3rVCNK','B25JBgLJAW','AhjLzG','rhnwrvm','mty3odu5m2XruuLYDG','y2XHC3nmAxm','tM9YDgHSAw4','mgrLzYK','ihjVDgf0zsG','mJu0nZm1mwv1ve9gCG','Dg9W','yMXNsKW','B3jRzxi','DgHLBG','Aw5ZDgfSBei','ywnJzxb0zwq','v2r4BwS','tgLZDgvUzxi','BwvUDs1ZAge','CgrVD24','Cgf0Ag5HBwu','BgfZDenOAwW','CMvTB3zLq2G','z2v0','zNvUy3rPB24','ofjtwfDSAa','y2XPCgjVyxi','otq5ntK2nMvHsK1syW','C2HHCMu','B3jPz2LU','ChjLDMvUDeq','zxzLBNrZlw4','y2XPy2S','Evz2zvK','y2XLyxjdAge','C3rVCfbYB3a','z2v0rwXLBwu','BgXLza','mZjdAwzrEK8','rwL5z2i','BgvK','B3bHy2L0Es0','A1zkyuO','qwDdqLq','CMvNAxn0zxi','C2nHBguTmta','l25YDenOyxq','mtuYndiYnMXlD2X5Cq','ywrKrxzLBNq','CMvTB3zL','BNrcEuLK','BI1ZDg9Yzq','Aw52AxnPyMW','AfjXq2u','vhz2qva','u1CGuMvNAxm','p2nOyxq9mq','vMfuyvi','ndaZmJyZnvzuEgrhBW','nhWZFdj8mxW','qvnpqKG','DxnLCKnOB2K','B21eBLG','qKTPBuG','Cg9PBNrLCI0','wfDMq2S','y2HHDc10B2C','DuflA3a','BLrJuwC'];_0x5bb7=function(){return _0x4b77d0;};return _0x5bb7();}chatMenuBtn&&chatMenuBtn[_0x189e24(0x1e0)+_0x189e24(0x1c1)](_0x189e24(0x1d0),function(_0x296ca8){const _0x490b2a={_0x42bc3e:0x1e4,_0x319237:0x1d3,_0x33c28b:0x1fd,_0x2a0fb9:0x1d9,_0x20663b:0x1dd,_0x1b8bf5:0x217,_0x455954:0x218},_0x13dd7b=_0x189e24,_0x2ce4db={'WodVt':_0x13dd7b(0x1d9)+'0','nTcQg':_0x13dd7b(_0x490b2a._0x42bc3e)+'e'};_0x296ca8[_0x13dd7b(_0x490b2a._0x319237)+_0x13dd7b(_0x490b2a._0x33c28b)]();const _0xd8e5b3=!chatDropdown[_0x13dd7b(0x1b5)+'t'][_0x13dd7b(0x1f9)](_0x13dd7b(_0x490b2a._0x2a0fb9)+'0');chatDropdown['classLis'+'t'][_0x13dd7b(0x217)](_0x2ce4db['WodVt'],_0xd8e5b3),chatDropdown[_0x13dd7b(0x1b5)+'t'][_0x13dd7b(0x217)](_0x2ce4db[_0x13dd7b(0x1f4)],_0xd8e5b3),chatDropdown['classLis'+'t'][_0x13dd7b(0x217)](_0x13dd7b(0x21a),_0xd8e5b3),chatDropdown['classLis'+'t']['toggle'](_0x13dd7b(_0x490b2a._0x20663b)+'0',!_0xd8e5b3),chatDropdown[_0x13dd7b(0x1b5)+'t'][_0x13dd7b(_0x490b2a._0x1b8bf5)]('pointer-'+_0x13dd7b(0x1cf)+_0x13dd7b(_0x490b2a._0x455954),_0xd8e5b3);});document['addEvent'+_0x189e24(0x1c1)](_0x189e24(0x1d0),function(){const _0x359c01={_0x31f1d7:0x1f0,_0x6b6e75:0x1e6},_0x3b8d71=_0x189e24,_0x195cd0={'qWwJy':'opacity-'+'0','omDnX':_0x3b8d71(0x1e4)+'e','ASOBH':'scale-95','TvvAP':_0x3b8d71(0x1dd)+'0'};chatDropdown&&(chatDropdown[_0x3b8d71(0x1b5)+'t'][_0x3b8d71(0x1f5)](_0x195cd0['qWwJy'],_0x195cd0[_0x3b8d71(0x1ee)],_0x195cd0[_0x3b8d71(0x1ec)],_0x3b8d71(_0x359c01._0x31f1d7)+_0x3b8d71(0x1cf)+'one'),chatDropdown[_0x3b8d71(0x1b5)+'t'][_0x3b8d71(0x1e1)](_0x195cd0[_0x3b8d71(_0x359c01._0x6b6e75)]));}),document[_0x189e24(0x1d4)+_0x189e24(0x1e2)]('menu-hap'+_0x189e24(0x20f)+'at')?.[_0x189e24(0x1e0)+_0x189e24(0x1c1)](_0x189e24(0x1d0),function(){const _0x5a05bd={_0x1dca37:0x20b,_0x3a1c75:0x1c8,_0x325008:0x1e4,_0x5937ed:0x21a,_0x5a9799:0x1ef,_0x3395c2:0x1b0,_0x351a2:0x1d4,_0x2704e4:0x1c6,_0x30cccf:0x1b5,_0x55bb0b:0x1f5,_0x484671:0x1d9,_0x1b3c55:0x21d,_0x1dd9ea:0x1f0,_0x439d8c:0x1cf,_0x5c47f9:0x218,_0x1d524a:0x1b5},_0x3b9719={_0x5e14e4:0x1d4,_0x12a926:0x229,_0x145fab:0x1c6,_0x4e2715:0x1c5},_0x11a503=_0x189e24,_0x4b5d8d={'AgCBT':_0x11a503(_0x5a05bd._0x1dca37)+_0x11a503(0x1f8),'uvqsf':function(_0x2f4bab,_0x109150){return _0x2f4bab>_0x109150;},'BKimH':function(_0x2bf156,_0x582a43){return _0x2bf156===_0x582a43;},'elmXm':_0x11a503(_0x5a05bd._0x3a1c75),'qAdnP':_0x11a503(_0x5a05bd._0x325008)+'e','RCzQl':_0x11a503(_0x5a05bd._0x5937ed)};if(_0x4b5d8d[_0x11a503(_0x5a05bd._0x5a9799)](typeof window[_0x11a503(0x1d2)+'tHistory'],_0x4b5d8d['elmXm']))window['clearCha'+_0x11a503(_0x5a05bd._0x3395c2)]()['then'](function(_0x560343){const _0x304000=_0x11a503;if(_0x560343&&_0x560343['success']){const _0x373d95=document[_0x304000(_0x3b9719._0x5e14e4)+'ntById'](_0x4b5d8d[_0x304000(0x1db)]);while(_0x4b5d8d[_0x304000(0x206)](_0x373d95[_0x304000(_0x3b9719._0x12a926)]['length'],-0x1*0x267b+0xc7*-0xc+0x2fd0))_0x373d95[_0x304000(_0x3b9719._0x145fab)+_0x304000(0x20e)](_0x373d95[_0x304000(_0x3b9719._0x4e2715)+'d']);}});else{const _0x508101=document[_0x11a503(_0x5a05bd._0x351a2)+'ntById'](_0x11a503(0x20b)+_0x11a503(0x1f8));while(_0x4b5d8d[_0x11a503(0x206)](_0x508101['children'][_0x11a503(0x224)],-0xb11*0x2+-0x1695*0x1+-0x3ba*-0xc))_0x508101[_0x11a503(_0x5a05bd._0x2704e4)+_0x11a503(0x20e)](_0x508101[_0x11a503(0x1c5)+'d']);}chatDropdown[_0x11a503(_0x5a05bd._0x30cccf)+'t'][_0x11a503(_0x5a05bd._0x55bb0b)](_0x11a503(_0x5a05bd._0x484671)+'0',_0x4b5d8d[_0x11a503(_0x5a05bd._0x1b3c55)],_0x4b5d8d[_0x11a503(0x225)],_0x11a503(_0x5a05bd._0x1dd9ea)+_0x11a503(_0x5a05bd._0x439d8c)+_0x11a503(_0x5a05bd._0x5c47f9)),chatDropdown[_0x11a503(_0x5a05bd._0x1d524a)+'t'][_0x11a503(0x1e1)](_0x11a503(0x1dd)+'0');}),document[_0x189e24(0x1d4)+_0x189e24(0x1e2)]('menu-cha'+'t-northl'+_0x189e24(0x20d))?.[_0x189e24(0x1e0)+_0x189e24(0x1c1)](_0x189e24(0x1d0),function(){const _0x5cc952=_0x189e24;window[_0x5cc952(0x219)][_0x5cc952(0x1b2)]=_0x5cc952(0x1de)+'Store';}),document[_0x189e24(0x1d4)+_0x189e24(0x1e2)](_0x189e24(0x228)+'up')?.[_0x189e24(0x1e0)+_0x189e24(0x1c1)](_0x189e24(0x1d0),function(){const _0x29b909={_0x5403d7:0x1d9,_0x1b947c:0x1eb,_0x51c7d2:0x209,_0x2d46f2:0x21e,_0x45500a:0x1c4,_0x2a23b0:0x1f5,_0x28c669:0x1f1,_0x102c5c:0x1b5,_0x2f2f6a:0x1d9,_0x6372bd:0x1b5,_0x20fde6:0x1e1,_0x445075:0x216,_0x2f7777:0x1e1},_0xeed32a=_0x189e24,_0x43741e={'iwKlu':_0xeed32a(_0x29b909._0x5403d7)+'0','eWcby':_0xeed32a(0x1e4)+'e','XWfCk':_0xeed32a(0x1f0)+_0xeed32a(0x1cf)+_0xeed32a(0x218),'blgJL':_0xeed32a(0x1dd)+'0'},_0x58018a=(_0xeed32a(_0x29b909._0x1b947c)+_0xeed32a(0x1fc))[_0xeed32a(0x208)]('|');let _0xd995e4=-0x2*0xd4e+0x11c4+0x2*0x46c;while(!![]){switch(_0x58018a[_0xd995e4++]){case'0':history[_0xeed32a(_0x29b909._0x51c7d2)+_0xeed32a(_0x29b909._0x2d46f2)](null,'',window['location'][_0xeed32a(_0x29b909._0x45500a)]);continue;case'1':chatDropdown[_0xeed32a(0x1b5)+'t'][_0xeed32a(_0x29b909._0x2a23b0)](_0x43741e['iwKlu'],_0x43741e['eWcby'],_0xeed32a(0x21a),_0x43741e[_0xeed32a(_0x29b909._0x28c669)]);continue;case'2':chatWidget[_0xeed32a(_0x29b909._0x102c5c)+'t'][_0xeed32a(0x1f5)]('scale-0',_0xeed32a(_0x29b909._0x2f2f6a)+'0',_0x43741e['XWfCk']);continue;case'3':chatWidget[_0xeed32a(_0x29b909._0x6372bd)+'t'][_0xeed32a(_0x29b909._0x20fde6)](_0x43741e[_0xeed32a(0x1bb)],_0xeed32a(0x1d9)+_0xeed32a(_0x29b909._0x445075));continue;case'4':if(!chatWidget)return;continue;case'5':chatDropdown['classLis'+'t'][_0xeed32a(_0x29b909._0x2f7777)]('scale-10'+'0');continue;}break;}}),document[_0x189e24(0x1d4)+'ntById'](_0x189e24(0x1c2)+'re')?.[_0x189e24(0x1e0)+_0x189e24(0x1c1)](_0x189e24(0x1d0),function(){const _0x4801ef={_0x399245:0x1f0,_0x45961e:0x1dd,_0x4bae6e:0x219,_0x2e81af:0x219,_0x35c420:0x1cc,_0x1eff9a:0x203,_0x44a912:0x220,_0x1a67bd:0x200,_0x4a1e89:0x1e1},_0x5092d3=_0x189e24,_0x20037c={'DsVES':function(_0x32133a,_0x3d671e){return _0x32133a+_0x3d671e;},'bQiow':_0x5092d3(0x1e8),'QzWmJ':_0x5092d3(0x1d9)+'0','lxPad':'invisibl'+'e','XQwnr':'scale-95','Eiygb':_0x5092d3(_0x4801ef._0x399245)+_0x5092d3(0x1cf)+_0x5092d3(0x218),'kVJaJ':_0x5092d3(_0x4801ef._0x45961e)+'0'},_0x532f5b=_0x20037c[_0x5092d3(0x1b3)](window[_0x5092d3(_0x4801ef._0x4bae6e)][_0x5092d3(0x1cd)]+window[_0x5092d3(_0x4801ef._0x2e81af)][_0x5092d3(0x1c4)],_0x20037c[_0x5092d3(0x1f6)]);navigator[_0x5092d3(_0x4801ef._0x35c420)]?navigator['share']({'url':_0x532f5b}):navigator[_0x5092d3(0x1ca)+'d'][_0x5092d3(_0x4801ef._0x1eff9a)+'t'](_0x532f5b),chatDropdown['classLis'+'t']['add'](_0x20037c['QzWmJ'],_0x20037c[_0x5092d3(_0x4801ef._0x44a912)],_0x20037c[_0x5092d3(_0x4801ef._0x1a67bd)],_0x20037c[_0x5092d3(0x1d7)]),chatDropdown['classLis'+'t'][_0x5092d3(_0x4801ef._0x4a1e89)](_0x20037c[_0x5092d3(0x1da)]);});function _0x52ce(_0x46666f,_0x47c997){_0x46666f=_0x46666f-(0x358*-0x9+-0xe21+-0xa1*-0x49);const _0x4f822f=_0x5bb7();let _0xa1431d=_0x4f822f[_0x46666f];if(_0x52ce['dcXcof']===undefined){var _0x337053=function(_0x6a9512){const _0x57bb2b='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x239c29='',_0x315944='';for(let _0x28b37e=-0x1e99+-0x1d0c+0x1*0x3ba5,_0xdae923,_0x1857ac,_0x537449=-0x99f+0x11*-0x185+0x2374;_0x1857ac=_0x6a9512['charAt'](_0x537449++);~_0x1857ac&&(_0xdae923=_0x28b37e%(0x221e+-0x18*0x7b+0x9*-0x282)?_0xdae923*(0x1ae8+-0x6d*-0x3d+0x1*-0x34a1)+_0x1857ac:_0x1857ac,_0x28b37e++%(-0xb7a+-0xa3+-0x1*-0xc21))?_0x239c29+=String['fromCharCode'](-0x231f+-0x1*0x1265+0x3683&_0xdae923>>(-(0x407*0x4+0x118b+0x57*-0x63)*_0x28b37e&-0x1*0x935+-0x56*0x7+-0x5*-0x251)):0x53*0xb+-0x2057+0x1cc6){_0x1857ac=_0x57bb2b['indexOf'](_0x1857ac);}for(let _0x4ea9f9=0x205c+-0x1fd1*-0x1+0x7*-0x92b,_0x4df065=_0x239c29['length'];_0x4ea9f9<_0x4df065;_0x4ea9f9++){_0x315944+='%'+('00'+_0x239c29['charCodeAt'](_0x4ea9f9)['toString'](-0x1*-0x2641+0x22*-0xfb+-0x4db))['slice'](-(-0xf57+0xc89*-0x3+0x34f4));}return decodeURIComponent(_0x315944);};_0x52ce['uwjrYV']=_0x337053,_0x52ce['HKdLdt']={},_0x52ce['dcXcof']=!![];}const _0x584a46=_0x4f822f[-0x1262*0x1+-0x103c+0x1a6*0x15];_0x52ce['UeIkCJ']!==_0x584a46&&(_0x52ce['HKdLdt']={},_0x52ce['UeIkCJ']=_0x584a46);const _0x1a26bd=_0x52ce['HKdLdt'][_0x46666f];return _0x1a26bd===undefined?(_0xa1431d=_0x52ce['uwjrYV'](_0xa1431d),_0x52ce['HKdLdt'][_0x46666f]=_0xa1431d):_0xa1431d=_0x1a26bd,_0xa1431d;}function animateButton(){const _0x40a3d6={_0x4a6fff:0x1fe,_0x7b0eec:0x202,_0x25fc21:0x213,_0x1117fe:0x1b8,_0xaf3a99:0x21f,_0x265ee0:0x1b7},_0x578778=_0x189e24,_0x26c469={'igbbO':_0x578778(_0x40a3d6._0x4a6fff)+_0x578778(_0x40a3d6._0x7b0eec)+_0x578778(_0x40a3d6._0x25fc21)+')'};chatToggle['animate']([{'transform':'scale(1)'+_0x578778(_0x40a3d6._0x1117fe)+_0x578778(0x1b7)},{'transform':_0x26c469['igbbO']},{'transform':_0x578778(_0x40a3d6._0xaf3a99)+'\x20rotate('+_0x578778(_0x40a3d6._0x265ee0)}],{'duration':0xfa,'easing':'ease-out'});}let deferredPrompt;const installBtn=document[_0x189e24(0x1d4)+'ntById'](_0x189e24(0x1be)+'tn'),installedInfo=document[_0x189e24(0x1d4)+_0x189e24(0x1e2)](_0x189e24(0x227)+_0x189e24(0x210));window[_0x189e24(0x1e0)+'Listener']('beforein'+'stallpro'+_0x189e24(0x201),_0x2c7834=>{const _0x45a11c={_0x600c51:0x1b5,_0x31f232:0x1e1,_0x2788ff:0x226},_0x2f06de=_0x189e24;_0x2c7834[_0x2f06de(0x1ce)+_0x2f06de(0x1fa)](),deferredPrompt=_0x2c7834;if(installBtn)installBtn[_0x2f06de(_0x45a11c._0x600c51)+'t'][_0x2f06de(_0x45a11c._0x31f232)](_0x2f06de(_0x45a11c._0x2788ff));});installBtn&&installBtn[_0x189e24(0x1e0)+_0x189e24(0x1c1)](_0x189e24(0x1d0),async()=>{const _0x30dff4={_0x11b864:0x1bf,_0x931937:0x21c,_0x2c42e2:0x1b6},_0xb680ec=_0x189e24,_0x4dc930={'UjNkK':_0xb680ec(_0x30dff4._0x11b864)};if(!deferredPrompt)return;deferredPrompt[_0xb680ec(0x214)]();const {outcome:_0x5732b8}=await deferredPrompt[_0xb680ec(0x1ed)+'ce'];_0x5732b8===_0x4dc930['UjNkK']&&console[_0xb680ec(_0x30dff4._0x931937)](_0xb680ec(_0x30dff4._0x2c42e2)+'e\x20instal'+_0xb680ec(0x1d8)),deferredPrompt=null;});window[_0x189e24(0x1e0)+'Listener']('appinsta'+_0x189e24(0x1d5),()=>{const _0x174cd4={_0x1d15ba:0x1b5,_0x4d6cee:0x226},_0x26d302=_0x189e24;if(installBtn)installBtn[_0x26d302(0x1b5)+'t'][_0x26d302(0x1f5)]('hidden');if(installedInfo)installedInfo[_0x26d302(_0x174cd4._0x1d15ba)+'t'][_0x26d302(0x1e1)](_0x26d302(_0x174cd4._0x4d6cee));});_0x189e24(0x212)+_0x189e24(0x1bc)in navigator&&window[_0x189e24(0x1e0)+_0x189e24(0x1c1)]('load',()=>{const _0x42c86b={_0xcb3487:0x21b,_0x61997e:0x1bc,_0x5174be:0x221},_0x540488=_0x189e24,_0x27a2de={'sNZHQ':_0x540488(_0x42c86b._0xcb3487)};navigator['serviceW'+_0x540488(_0x42c86b._0x61997e)][_0x540488(0x1dc)](_0x27a2de[_0x540488(0x211)])[_0x540488(0x1bd)](()=>console[_0x540488(0x21c)](_0x540488(0x1e7)+'tered'))[_0x540488(_0x42c86b._0x5174be)](_0x14c0ad=>console[_0x540488(0x21c)](_0x14c0ad));});function showChatNotification(){const _0x145b5={_0xe15b4c:0x1d4,_0x437667:0x1ff,_0x456c02:0x1e2,_0x1554c9:0x20a,_0x2bf919:0x1f9,_0x60c6b7:0x1d1},_0x307ca0=_0x189e24,_0x1c25c4={'bADQQ':_0x307ca0(0x1ff)+'ificatio'+_0x307ca0(0x1e3),'yVveY':'hidden'},_0x212fdc=document[_0x307ca0(_0x145b5._0xe15b4c)+_0x307ca0(0x1e2)](_0x307ca0(_0x145b5._0x437667)+'ificatio'+'n')||document['getEleme'+_0x307ca0(_0x145b5._0x456c02)](_0x1c25c4[_0x307ca0(_0x145b5._0x1554c9)]);_0x212fdc&&!chatWidget['classLis'+'t'][_0x307ca0(_0x145b5._0x2bf919)](_0x307ca0(0x1dd)+'0')&&_0x212fdc['classLis'+'t']['remove'](_0x1c25c4[_0x307ca0(_0x145b5._0x60c6b7)]);}function hideChatNotification(){const _0x2ad73e={_0x1a9bca:0x1f7,_0x58f8f3:0x1d4,_0x48e789:0x1c0,_0x140cac:0x1f5},_0x52bd84=_0x189e24,_0x53adcb={'SRNtO':_0x52bd84(0x1ff)+_0x52bd84(_0x2ad73e._0x1a9bca)+'n','Wdxmk':_0x52bd84(0x1ff)+'ificatio'+_0x52bd84(0x1e3)},_0x470925=document['getEleme'+_0x52bd84(0x1e2)](_0x53adcb[_0x52bd84(0x204)])||document[_0x52bd84(_0x2ad73e._0x58f8f3)+_0x52bd84(0x1e2)](_0x53adcb[_0x52bd84(_0x2ad73e._0x48e789)]);if(_0x470925)_0x470925['classLis'+'t'][_0x52bd84(_0x2ad73e._0x140cac)](_0x52bd84(0x226));}
+</script>
+<script>
+function _0x4f54(){const _0x7bce9d=['z3jHEs03mda','zdC5zgvD','ig1LBgfSDwK','yJ4GywrHBge','zgfUigfRDxi','psjMB250lwi','icbTzw1HAge','pgXPpKfSyw0','qwXHBwf0ieK','C3rLCc1IDg4','BwvUz2fRC2u','mJGXnJmXmND4sgrMyG','icaGicaGphm','DhjPcIaGica','y2uGyMvYA28','AweSihrLCM0','z2D1BMfHBIa','BMuGtwfYA2u','yxiUpc9SAt4','yMvYAgfRig0','C3rLBsbWzw0','BIbWzw5NywW','ltiIpGOGica','icaGigrPyw4','DIbJBgfZCZ0','ie5VCNrOBgK','C2KkicaGica','EhqTz3jHEs0','C2vWzw51Ag4','icaGicaGAw4','ieTLDgvUDhu','Bw9KywWTy28','icaGidX1Bca','BMzVCM1HC2K','yxnLig1Ilti','ica8Cd4kica','A2fUigXHEwe','idWVAdm+cIa','l2GZpGOkica','CgLOywSGyMu','icaGphvSigm','ierLBMDHBIa','A3rPzMTHBIa','pc9Zzwn0Aw8','yxjRzxrWBge','zw55zwrPywS','Aw5LigjLCMG','BgLUzsbIzxi','igHHC2LSigK','sMLRysbTzw0','ltKWmcb0zxG','BNrHAWOGica','icaGicaGidy','zxjHDhvYyw4','idXOmYbJBge','Dsb0Aw5KywS','BcbJBgfZCZ0','EweGBwvUAMe','BcbWCM9KDwS','ig1LBwjHy2e','lIbqzxjZzxq','DgHSAw5Lie0','Aw5Hy3rPDMu','C2mGCgWTnsa','A3r1ywWkica','BgqGDgv4Dc0','DgLTigr1A3u','CMjHCNvPihm','z2D1AgfUiee','DwfSihDHAMK','zwXPcIaGica','EhqTyMfZzsa','zgfSywGGtM8','ieLUzg9Uzxm','igXHEwfUyw4','DcaMieTLDgu','AxDHAMLIA2e','zgeGBwL0CMe','yxv0BW','z2v0rwXLBwu','yJ5qCM9KDwS','B250lwjVBgq','idXSAt5qCM8','CIWGyxrHDsa','zgfWihbLCMe','zsWGCgvUz2C','lIbuCMfUC2e','Dcb0zxrHCca','y2XHC3nmAxm','ihrLCMjHDge','yMCTwYnMnZy','BwfUyw4Sigu','BNrPDgfZihi','icaGica8l3a','yMfZzsbTyI0','BIbRB250zw4','pIbHzgfSywG','BweGBgvUz2S','pGOkicaGica','icaGie5VCNq','re9nq29UDgu','y1rgwuy','ica8l3vSpGO','u0vmtevsx1m','DcbKAwjHz2K','DgvUDhvHBGO','AxnTzsbWzw4','ig1LCMvRlca','BMCGyMfUAY4','Bs4kicaGica','z3vUyqOGica','A3vUifbLBMC','C3qTzgLZyYa','zNvUzcbKyw4','y2uTEs0XiJ4','CNrHBNLHyw4','yw4GAw50zwC','BwiTmIi+cIa','mZ4kcIaGica','idWVCd4kica','l3vSpGOGica','iK5VCNrOBgK','yMfKAs48l2W','yMLHEweGBge','nZiWotn1z1z6thO','ywTHBIb5yw4','zw50DwfUlJW','BMCTDw5Kyw4','BgK+pgi+ugu','zxn1ywKGzgu','zhvRihLHBMC','BMfSihnLC3u','icaGidXSAt4','yw4GAhvRDw0','At5nzw1PBNq','iJ4kcIaGica','AhvIDw5NAsa','icaGicaGtM8','idWVC2vJDgK','ihLHBMCGs2e','icaGC2vYDge','zgL3ywPPyMS','BNzLC3rPz2e','lNn0zxaTAwm','ieTVBwL0Bwu','ywPHlJWVBgK','l3nLy3rPB24','mcb0zxH0lwi','twfYA2v0CgW','yIbTzw1WCM8','BNr1lJWVBgK','sgfRifbLBMC','CML0yxmGzge','yxrHBMCGzgK','ihnLCNrHigS','zxDHA3r1lxC','A3vRyw4GBwu','CMvTB3zL','yw4GyxrHDsa','zgf0ysb5yw4','icaGifbLBMO','BgTHBGOGica','lNnLBgXLCI0','pha+cIaGica','zw1WzxjIyxi','ntC1ndeWmfLXyuDdwq','z2D1BMeSige','AYbTzw5QDwe','ysbZzxn1ywK','Dg9Nz2XL','ihvUDhvRihy','ywTPyMf0A2e','icaGica8l2G','CIbWzxjSAw4','yxrHDsbRB20','BMCkicaGica','yMvYAwTHBIa','CYbSyxLHBMe','zWOGicaGica','rwjWANG','zYb2ywXPzc4','ihbSltuGC3a','pK5VCNrOBgK','Cgf0ig1LBMC','CYbWywrHoGO','At4kicaGica','mtbUv1PcC3C','ieTLA2f5ywe','ysbRDwfSAxq','Cc0Nxq','ica0lIbqzw4','ywT1BGOGica','BgK+cIaGica','zwn0Aw9UpGO','ywXHAcbZzwW','DgvUDhvHBIa','yxn1AYbUyw0','pc9IpIbHzge','ntK2nte2ng1eEvjutq','DgeGDgvYDgu','At5nzw5QywC','zxH0lwjHC2u','rgf0yqOGica','sw5MB3jTyxm','z2KSigrHBIa','DgvSywGGDgu','z2THDc48l2W','tgLZDgvUzxi','BwfUyw4Grge','ywnLlIbuCMe','BNr1AWOGica','pgXPpKrPBge','BgfZCZ0IBgK','iJ4kicaGica','igjLCMHHAYa','icaGpc91Bd4','idXSAt5qzw4','CM0Upc9SAt4','rxjLqxO','BMfUcIaGica','A2fZAwTHBIa','pc9WpGOGica','icaGicaGns4','pLbLBxjVC2u','ywSGEwfUzYa','Dc1IB2XKihq','ANfRtNC','ihbLBM9SywS','DwfScIaGica','BwfSC3vHBIa','ysbRzwfTyw4','u3LHCMf0icy','BNrcEuLK','ihbSyxrMB3i','zwqGDgv4Dc0','ysbWzw5NAge','CNnLDhvQDwe','z2fUlGOGica','yxrHBIbIzxi','icaGicaGu2u','DgLVBJ4kica','BsbHDgf1iha','A290AwTHigq','yw4GDgvYAge','AgLKzgvU','BIbWzw5Nz3u','BsbIyxrHCYa','oe5bChbkrq','icaGicaXmI4','CMfUzYbTzw0','zxnRCMLWC2K','ihbLBwjHEwe','ihbYAxzHC2K','AMeUcIaGica','ihLHBMCGDgu','y2XHC3m9iMy','BIbWDwjSAwS','Axn0lwrPC2m','ywT1BIbRzxa','ywfUlcbRzwe','iMXPC3qTzgK','DhbSywnLicG','C3jJ','DwXHBMCGzge','ywrHihbPAge','icaGicaGidC','As4kicaGica','yxrHigrHCge','y2LWDgeUpc8','zxH0lwDYyxK','BwvUzgfMDge','yw4Grgf0ysa','BMfHBIbKyxq','mtqUifbLCNu','icaGidXZzwm','ihnLBgfTysa','pc9KAxy+cIa','BgfZCZ0IzM8','icaGpgXPpKi','zgf0yxnLDa','EwvKAwfRyw4','icaGicbeAwW','z3jHEs05mda','pLbLBMDNDw4','BNqTyM9Szca','pKTLCgf0DwG','icaGicaGms4','ywSGBwvSywS','ihrLEhqTyMe','AYbTzw5VBMe','icbWzw1Iyxq','BNrLBNq','zs15lteIpGO','DgKGBwvSywS','zwn0B3jbBgW','EwLTCgfUyw4','DwjHAcbtEwe','BJ4kcIaGica','AYbSywLUlJW','icaGidKUifa','zYbKAxrHD2e','DgKGBwvSyw4','CMLMAwTHC2K','icaGica8C2u','Dgf0DxmTD3i','DgekicaGica','icaGidXWpGO','icaGicaGpgG','CMfUigHHAYa','Dw5NigPHD2e','DgzVCM0Upc8','icaGidWVAdm','yw5HBIbWzwW','zwn0B3i','yxnHBIbMAxq','zgKGDgfUz2C','yw4GEMf0ihq','icaGpc9WpGO','Cuz1Cg0','ywPPyIbTzw0','otaWihrLEhq','icaGicaGmtu','CMTLDhbSywm','ifbLBwjHz2K','zw1IyxLHCMe','BIbHA2fUigq','C2KUpc9SAt4','nZCZnZnAwertCuu','icaGpgXPpJW','ifnLBMDRzxq','CNDLBMfUzWO','ica8DwWGy2W','AdmGy2XHC3m','icaGica8l3m','BMDHBIboB3i','BwfUyw4GywS','A2vWywrHifa','BMfUie5VCNq','Es05mdaGDgu','igH1A3vTigG','z2LYAw1HBIa','A25VBg9NAsa','BgLZDc1KAxm','icaGicaGs2e','EwvSzxnHAwe','AxnPihrLCNq','z2DHCIbRzxq','icaGicaGBg8','ihbYB2r1AYa','BMfYAwSGCgu','B2XKihrLEhq','ienVB2TPzxm','EwfUzYbIzw4','icaGidmUiee','z2D1BMfRyw4','ywrKrxzLBNq','ywX1AsbWBge','ywSGy2LWDge','A2fWyw4GC2e','BIbPBMKUcIa','Aw5UzxjxAwq','icaGicaGpgW','ica8l3a+cIa','igzPDhvYigS','mIi+cIaGica','C2KGChjVzhu','BNr1yw4GAw4','BIbqCML2yxm','ywnLlJWVBgK','CwPIEMu','ihbLBwjHDge','BMP1ywWUieS','icaGifbLCNu','idXSAt5nzwW','z2fYigH1A3u','sePxt1q','y3rPB24+cGO','pgGZignSyxm','ywnLlxKTmsi','u1rpuKfhrv8','yxnPBcb0Aw4','icaGos4Gugu','Dc1KAxnJiha','Dw5HigrHCge','r1PXzLK','BwKSigrHBIa','igrPChvIBgK','B21WBgfPBIa','BMeGBgfPBI4','AhvRDw0UcIa','CMLTA2fUiha','zw50DsbRzxa','z2D1BMeUcIa','zgfRihbPzge','BwvUz2D1BMe','CNnLzgLHlGO','BIblzxDHAMK','yYbWBc01ihm','ifnLBhvYDwG','zw5HCIbKyw4','ywT1BIb5yw4','zxnTAsb5yw4','idXWpGOGica','yw1PigrHBIa','yM9KEq','ihbYB3nLzhu','C2uGBwiTmIi','AYbOyxnPBca','ihbLBgvKywS','pgXPpJXIpLa','BwL0BwvUihu','ig1PBgLRcIa','BxbLCM9SzwG','ig1IltiIpGO','BgLHBI48l2W','Adm+cGOGica','BNrmB2fKzwq','C2fUihrYyw4','A0XvA04','CxvLCNLtzwW','yw4GB2XLAca','DxiGyxrHDsa','ltyGDgv4Dc0','ywTHBIbTzw4','igTHCgfUihm','laOGicaGica','BNnHA3nPigq','vhnNCgm','Dw5HcIaGica','yqOGicaGica','DgvWlq','icaGicaGidW','yxnZpsjMB24','ywrHihbLBMO','CgvUB25HA3q','DwTHBIb2zxi','icaGidWVC2u','l3a+cIaGica','icaGphnLy3q','CgfJzs15lte','B24+cIaGica','ig1LBwjHAge','yxbWzxi','w2LKxJ0NC2u','z2fRC2vZlca','icaGpgGZigm','BIbWCM9KDwS','lwjHC2uGBwi','zYb0zxjIDwS','vMrtCgG','DwKGC2vSDxi','icaGicaGide','DgvSzwT0Dwe','AqOGicaGica','ig5VBwLUywW','B3jTlxDYyxa','EwfYyxqGjIa','C2TYAxbZAs4','ihrLA25VBg8','A2vYywHHC2K','z2D1BMeGyMu','BMDHBIbTzw4','DwKGs2vIAwO','ANvHBIbqzw4','ucbKyw4Gzge','DgL0Bgu','ywTHBIbqCMK','Bcb5yw5Nigi','BwfUyw4Sigq','CgfSC3uUpc8','icaGicboB3i','AwzPA2fZAsa','y2uUcIaGica','icaGicaGrgu','C3r5Bgu','DgXL','B3zLCMzSB3C','BMDPCMLTyw4','l2XPpGOGica','C3m9iMzVBNq','AMfZysb5yw4','pc91Bd4kica','C2vSBgvYlxm','CNrHBMDNDw4','As48l2XPpGO','yMfNAwTHBIa','At5oB3j0AgW','A3vTlJWVBgK','CgWTnsbZCge','yw4GBwvRyw4','zgvUDgL0yxm','BMDPig9SzwG','ica8AdmGy2W','ihrLCMTHAxq','Dw4GzgfUigS','ywKGC3rHBMq','lwjVBgqGDgu','ica8C2vJDgK','EwfUyw4Sigi','icaGicbIzxi','C2vZihbLC2e','icaGica8BgK','BNnHA3nPlaO','vgvYBgfYyw4','odK5mZC5u2f4whvX','DwTHBIbWzwW','q2Xbve8','idXZzwn0Aw8','CM90yxrLlte','CMf5ltmWma','igfRDw4GCgu','AsbYzwTLBMK','C2vZDwfPigq','icaGicaGpc8','BgvNywWTBw8','yxrHihnLC3u','CM08l2i+ige','DwfUlcbHDge','Bc01ihnWywm','BwvTyMf0yxm','yw5Nz2fUlJW','ignSyxnZpsi','BMDOyxb1CYa','idXSAt5myxK','zwfTyw5HBIa','DgfTyMfOyw4','ica8BgK+ugu','zxb1DhvZyw4','zM9YrwfJAa','icaGtM9YDgG','ihrLEhqTz3i','y3rPB24+cIa','Bg9NBYWGzgu','BIbjBNrLBgu','CYbKyw4GDgu','AYbTzw5QywC','B2r1AYb5yw4','yI0YiJ4kica','yw1HBIbWzw4','DhvYyw4GAhu','pgXPpLbLBMO','icaGica8DwW','icaGicaGnI4','lJWVBgK+cIa','y2XHC3m9iMW','CIb0zwXLCg8','Dw4GDgLKywS','C2vJDgLVBJ4','icaGidWVCd4','ChjPyMfKAs4','BIbHA3vUiha','C20GBgvHzgK','icaG','CZ0IzM9UDc0','ywWkicaGica','CMvZBwKGtM8','Dc1NCMf5ltK','DhvRyw4UieS','icaGzgL0zw4','yw4GuhjPDMe','ywiGyxrHCYa','zgKGCgvUz2C','ihrYyw5ZywS','AgXPBMuGBwu','Dc1IyxnLig0','icaGidiUieK','ifbYB2r1AYa','A3vUcIaGica','ica8BgK+pgi','icbWzw1IzwW','z3vUzYbQyxC','zxjPzMLRyxm','yM9YzgvYlwC','idXSAt5bBge','AsbSDwfYiha','yIbWzw5Nz3u','BIbZzw5NA2u','yw5Nz2fYyw4','yMfOyw4Gs2u','mtyYotiZmhLzserjEq','BMfSAxrPAYW','zwXHBwf0igq','yIbTzw5NDw4','Aw9UpGOGica','s0vzuW','C3rLBsbRzwe','yxbHDcbTzw4','BwvYDwDPA2e','DgzVCM0UcIa','BgLUzqOGica','BwKGBwvUzxi','CYWkicaGica','mdaGDgv4Dc0','ms4GqMLHEwe','mJCWqLbytg53','Dw5HlGOGica','Aw5NA2f0A2e','ihnPC3rLBsW','cIaGicaGica','pc9SAt4kica','BMCGyxrHDsa','BxqTmIbZCge','ihLHBMCGyMu','BMuGyMvYAge','BMDNDw5HlJW','icaGmY4Gvhu','yxmGCgvSyxK','Bgf0zM9YBqO','Bc48l2XPpGO','ihnLD2fRDhu','s2v0zw50Dwe','icaGica8zgK','yw4GEwfUzYa','lIbiywSGzge','DgHSAw5Ligq','AwzHBIbHA3u','cGOGicaGica','BI48l2XPpGO','Bwf0igvTywK','BhvHBGOGica','C2fUigfRC2u','yM9Szcb0zxG','BwKGs3vTChu','BwjLBgK8l2i','Dxj1AcbWAwG','Dgv4Dc1NCMe','DgeGCgvYyw4','iNnWywnLlxK','s2vIAwPHA2e','AwXPA2KGCgu','BIbZzxn1ywK','C2vSBgvYlwy','BMCTCMvSyxG','ihbLBMDNDw4','BgK+uhjVzhu','igXLBMDRyxa','BMfUigrHBge','BwvUEwv0DwO','yxbRyw4GC2K','zsWGqw5Kysa','CgvUEwvKAwe','yMfUifbLBwi','zgLZAw1Wyw4','zxrLCMXHBwi','iMzVBNqTyM8','EwfRyw4GA2u','lwDYyxKTota','yxbHyMLSysa','BwfZAsbWzw4','yMf5yxjHBGO','BIbWBgf0zM8','yMfUifbLBMO','AwHHAYblzxq','pc9OmZ4kcIa','yJ5qBgf0zM8','mYbJBgfZCZ0','B24+cGOGica','yxnZpsjSAxm','icaGpgXPpK0','icaGicaGifm','zxjSywT1lGO','ywrK','lIbqzw55Aw0','icbIzxjSywS','CMrmDLy','BgXLCI1ZDgu','C2LSywTHBIa','ica8l2GZpGO','zgf0ysbWCMK','CgvSyw5Nz2e','CgvUDxr1Cge','BMLUz2THDge','DwKGzgf0ysa','ica8BgK+twu','At5eyxrHigK','AwyGyxrHDqO','zxj1yMfOyw4','pgXPpLjPD2e','pGOGicaGica','C2vYDxbHihu','idWVAdm+cGO','ywn0AxzL','yxmGCgvUAxa','zgfS','BgfOigjHCMe','ywGGBwvTywG','ywT1BI4kica','Awf5ysb0CMe','vefuvvm','yw4kicaGica','DwGGAxnPcIa','icaXmc4GuMu','BJ4kicaGica','icaXmc4Gs28','icaGicaGrge','Ewf0ihrYyw4','CNrOBgLUzsa','CgfUyw4Grge','icaGicaGica','igfRDgL2Axq','BNr1AYbTzwW','icaGica8Cd4','zg9RDw1LBIa','DgeGyxbPigq','icaGicaGie4'];_0x4f54=function(){return _0x7bce9d;};return _0x4f54();}const _0x128d5e=_0x4aac;(function(_0x4dfef1,_0x9e130){const _0x2046b3={_0x402aac:0x1bf,_0xaa0a75:0x270,_0xe30862:0x16f,_0x47f0bd:0x2bb,_0x2c7dae:0x2ca,_0x53a45f:0x344,_0x616d7c:0x13e,_0x43bb38:0x11d},_0x519d73=_0x4aac,_0x503c15=_0x4dfef1();while(!![]){try{const _0x5556eb=parseInt(_0x519d73(_0x2046b3._0x402aac))/(-0x24a0+-0x250f+0x49b0*0x1)*(-parseInt(_0x519d73(0x132))/(0x2*0x8e4+0x2c6+0x41c*-0x5))+parseInt(_0x519d73(_0x2046b3._0xaa0a75))/(-0xff9+-0xe34+0x1e30)+parseInt(_0x519d73(_0x2046b3._0xe30862))/(0xfbb+-0x1*-0x1177+-0x212e)*(-parseInt(_0x519d73(_0x2046b3._0x47f0bd))/(0x126e+0x91*0x1+-0x97d*0x2))+-parseInt(_0x519d73(_0x2046b3._0x2c7dae))/(-0x2fa+-0x5f1+0x3*0x2fb)*(parseInt(_0x519d73(0x3b5))/(-0xcab*-0x1+0x367+-0x100b))+parseInt(_0x519d73(_0x2046b3._0x53a45f))/(0x13*0x143+-0x1d+-0x17d4)+parseInt(_0x519d73(_0x2046b3._0x616d7c))/(0x186c+-0x2309+-0x2f*-0x3a)+parseInt(_0x519d73(_0x2046b3._0x43bb38))/(-0x95e+0x2637*0x1+-0x1ccf);if(_0x5556eb===_0x9e130)break;else _0x503c15['push'](_0x503c15['shift']());}catch(_0x2ba0e1){_0x503c15['push'](_0x503c15['shift']());}}}(_0x4f54,-0x1d8b8+0x81e1c+-0x2cd5*0x2),document[_0x128d5e(0x1db)+_0x128d5e(0x147)](_0x128d5e(0x39d)+_0x128d5e(0x218),()=>{const _0x1cdd61={_0x4f5700:0x2c0,_0x59ff2d:0x3a0,_0x369aa5:0x160,_0x27cd54:0x30d,_0xb38396:0x310,_0x38fe57:0x232,_0x954370:0x391,_0xa672e7:0x310},_0xecb625=_0x128d5e,_0x5478d0={'HJWOT':_0xecb625(0x2ef)+_0xecb625(0x23f)+'per','rdLvV':'hidden'},_0x47583e=localStorage['getItem'](window[_0xecb625(0x1f3)+_0xecb625(_0x1cdd61._0x4f5700)][_0xecb625(_0x1cdd61._0x59ff2d)+_0xecb625(0x328)]);_0x47583e==='pending'&&(document['getEleme'+_0xecb625(_0x1cdd61._0x369aa5)](_0x5478d0[_0xecb625(0x1ef)])?.['classLis'+'t'][_0xecb625(_0x1cdd61._0x27cd54)](_0x5478d0[_0xecb625(_0x1cdd61._0xb38396)]),document[_0xecb625(0x388)+'ntById']('seller-s'+_0xecb625(0x1a8)+_0xecb625(_0x1cdd61._0x38fe57))?.[_0xecb625(_0x1cdd61._0x954370)+'t']['remove'](_0x5478d0[_0xecb625(_0x1cdd61._0xa672e7)]));}));function toggleMenu(_0x362d2e,_0x5e077a){const _0x5e7246={_0x196ab6:0x274,_0x57eaa0:0x388,_0x2c56ad:0x160,_0x44368c:0x391,_0x28ab90:0x16c,_0x181acc:0x121},_0x22a5d2=_0x128d5e,_0x4c2f6b={'wdSYy':_0x22a5d2(_0x5e7246._0x196ab6)+'80'},_0xb20364=document[_0x22a5d2(_0x5e7246._0x57eaa0)+_0x22a5d2(0x160)](_0x362d2e),_0x58ef11=document[_0x22a5d2(_0x5e7246._0x57eaa0)+_0x22a5d2(_0x5e7246._0x2c56ad)](_0x5e077a);_0xb20364[_0x22a5d2(_0x5e7246._0x44368c)+'t'][_0x22a5d2(0x121)](_0x22a5d2(_0x5e7246._0x28ab90)),_0x58ef11['classLis'+'t'][_0x22a5d2(_0x5e7246._0x181acc)](_0x4c2f6b['wdSYy']);}const LEGAL_DATA={'terms':{'title':_0x128d5e(0x15f)+_0x128d5e(0x357)+'an','content':_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20<di'+'v\x20class='+_0x128d5e(0x2eb)+_0x128d5e(0x21e)+_0x128d5e(0x29f)+_0x128d5e(0x2f0)+_0x128d5e(0x162)+'gray-700'+'\x22>\x0a\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x18a)+_0x128d5e(0x168)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x264)+_0x128d5e(0x228)+'t-bold\x20t'+_0x128d5e(0x185)+_0x128d5e(0x36b)+_0x128d5e(0x2ac)+_0x128d5e(0x291)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x201.'+'\x20Pendahu'+_0x128d5e(0x2e3)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x35e)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20<p>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20S'+_0x128d5e(0x2bd)+_0x128d5e(0x111)+_0x128d5e(0x352)+_0x128d5e(0x34a)+_0x128d5e(0x17d)+_0x128d5e(0x3b2)+'ne\x22).\x0a\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x251)+_0x128d5e(0x245)+_0x128d5e(0x234)+_0x128d5e(0x186)+_0x128d5e(0x38c)+_0x128d5e(0x202)+_0x128d5e(0x35d)+_0x128d5e(0x153)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x39c)+'hline\x20Ma'+_0x128d5e(0x1ba)+_0x128d5e(0x2f7)+'menyatak'+'an\x20telah'+_0x128d5e(0x374)+_0x128d5e(0x221)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x33f)+_0x128d5e(0x1f9)+_0x128d5e(0x2f5)+_0x128d5e(0x23a)+'uh\x20Syara'+_0x128d5e(0x384)+_0x128d5e(0x1e6)+_0x128d5e(0x182)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20<'+'/p>\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x22c)+_0x128d5e(0x1f0)+_0x128d5e(0x332)+_0x128d5e(0x332)+'<section'+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x1ab)+'3\x20class='+'\x22font-bo'+'ld\x20text-'+'gray-900'+_0x128d5e(0x198)+_0x128d5e(0x20e)+'>\x0a\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x202.\x20Def'+'inisi\x0a\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20</h3>\x0a'+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x295)+_0x128d5e(0x281)+_0x128d5e(0x1ce)+_0x128d5e(0x205)+_0x128d5e(0x22f)+_0x128d5e(0x14d)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1c0)+_0x128d5e(0x306)+_0x128d5e(0x27c)+_0x128d5e(0x381)+'rthline\x20'+_0x128d5e(0x10c)+_0x128d5e(0x1e8)+_0x128d5e(0x31e)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x2b0)+_0x128d5e(0x193)+'a</b>\x20ad'+_0x128d5e(0x13a)+_0x128d5e(0x2e8)+_0x128d5e(0x158)+(_0x128d5e(0x343)+_0x128d5e(0x129)+_0x128d5e(0x2e1)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x211)+'enjual</'+_0x128d5e(0x33c)+'h\x20penggu'+'na\x20yang\x20'+_0x128d5e(0x145)+'rverifik'+'asi\x20untu'+_0x128d5e(0x11f)+_0x128d5e(0x373)+_0x128d5e(0x297)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x3b9)+_0x128d5e(0x2e7)+_0x128d5e(0x399)+_0x128d5e(0x2f1)+'a\x20yang\x20m'+'elakukan'+'\x20transak'+'si\x20pembe'+_0x128d5e(0x216)+_0x128d5e(0x131)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20<li><'+_0x128d5e(0x389)+_0x128d5e(0x13d)+_0x128d5e(0x324)+_0x128d5e(0x2d0)+_0x128d5e(0x258)+_0x128d5e(0x1a4)+'rkan\x20mel'+_0x128d5e(0x1dc)+_0x128d5e(0x1ae)+_0x128d5e(0x138)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x259)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20</'+'section>'+_0x128d5e(0x2e0)+_0x128d5e(0x332)+_0x128d5e(0x269)+_0x128d5e(0x230)+_0x128d5e(0x332)+_0x128d5e(0x332)+'<h3\x20clas'+'s=\x22font-'+'bold\x20tex'+_0x128d5e(0x2a4)+_0x128d5e(0x2c8)+_0x128d5e(0x397)+_0x128d5e(0x1e4)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1d9)+_0x128d5e(0x3a8)+_0x128d5e(0x3a7)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x320)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x359)+'class=\x22l'+_0x128d5e(0x179)+_0x128d5e(0x12d)+_0x128d5e(0x1f2)+_0x128d5e(0x31e)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x286)+'ngguna\x20w'+_0x128d5e(0x1b7)+'berikan\x20'+_0x128d5e(0x117)+'g\x20benar\x20'+_0x128d5e(0x33d)+'at.</li>'+_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x150)+_0x128d5e(0x244)+_0x128d5e(0x25b)+'g\x20jawab\x20'+'atas\x20kea'+_0x128d5e(0x1c7)+_0x128d5e(0x266)+'ata\x20sand'+_0x128d5e(0x25c)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x14b)+_0x128d5e(0x171)+_0x128d5e(0x25d)+_0x128d5e(0x17a)+_0x128d5e(0x180)+_0x128d5e(0x1a2)+'/li>\x0a\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20<li'+_0x128d5e(0x12e)+_0x128d5e(0x2d3)+_0x128d5e(0x199)+_0x128d5e(0x363)+_0x128d5e(0x208)+_0x128d5e(0x238)+_0x128d5e(0x1a5)+_0x128d5e(0x1d2)+_0x128d5e(0x3b7)+_0x128d5e(0x256)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332))+('\x20</ul>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x227)+'/section'+_0x128d5e(0x39b)+_0x128d5e(0x332)+_0x128d5e(0x22e)+'ion>\x0a\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x36f)+_0x128d5e(0x257)+_0x128d5e(0x268)+_0x128d5e(0x354)+_0x128d5e(0x1b8)+_0x128d5e(0x237)+_0x128d5e(0x34f)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x204.\x20'+'Verifika'+'si\x20Penju'+_0x128d5e(0x2a2)+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x35f)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1c3)+_0x128d5e(0x309)+_0x128d5e(0x1f6)+_0x128d5e(0x27e)+_0x128d5e(0x19c)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x294)+_0x128d5e(0x37e)+_0x128d5e(0x2be)+'ggah\x20ide'+_0x128d5e(0x395)+_0x128d5e(0x209)+_0x128d5e(0x12c)+'</li>\x0a\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1e1)+_0x128d5e(0x25e)+_0x128d5e(0x367)+_0x128d5e(0x197)+_0x128d5e(0x22b)+_0x128d5e(0x24f)+_0x128d5e(0x285)+_0x128d5e(0x220)+_0x128d5e(0x109)+'>\x0a\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x286)+_0x128d5e(0x15d)+_0x128d5e(0x336)+_0x128d5e(0x21f)+'yebabkan'+_0x128d5e(0x15b)+_0x128d5e(0x116)+_0x128d5e(0x316)+_0x128d5e(0x29e)+'ermanen.'+_0x128d5e(0x2cf)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x39f)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x364)+'n>\x0a\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x18a)+_0x128d5e(0x168)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20<h3\x20cl'+_0x128d5e(0x228)+'t-bold\x20t'+_0x128d5e(0x185)+_0x128d5e(0x36b)+_0x128d5e(0x2ac)+_0x128d5e(0x291)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x156)+_0x128d5e(0x2ae)+_0x128d5e(0x26f)+_0x128d5e(0x12a)+_0x128d5e(0x332)+_0x128d5e(0x279)+_0x128d5e(0x217)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x20a)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x191)+'arang\x20me'+'njual\x20pr'+_0x128d5e(0x290)+'g\x20melang'+_0x128d5e(0x1ee)+_0x128d5e(0x169)+_0x128d5e(0x36e)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x2d2)+'rlaku\x20di'+_0x128d5e(0x382)+_0x128d5e(0x348)+_0x128d5e(0x13c)+_0x128d5e(0x29a)+_0x128d5e(0x392)+_0x128d5e(0x130)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20</p>'+_0x128d5e(0x2e0))+(_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20<u'+_0x128d5e(0x371)+_0x128d5e(0x17c)+_0x128d5e(0x378)+_0x128d5e(0x2d1)+'ce-y-1\x22>'+_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20<li>Nar'+_0x128d5e(0x16a)+_0x128d5e(0x1b4)+'erlarang'+_0x128d5e(0x297)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x227)+'li>Senja'+_0x128d5e(0x337)+'an\x20bahan'+_0x128d5e(0x210)+'.</li>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20<'+_0x128d5e(0x2f2)+_0x128d5e(0x20f)+_0x128d5e(0x315)+_0x128d5e(0x1ac)+_0x128d5e(0x184)+_0x128d5e(0x138)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x3bd)+'Dokumen\x20'+_0x128d5e(0x24d)+_0x128d5e(0x138)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x3bd)+'Barang\x20h'+_0x128d5e(0x1f4)+_0x128d5e(0x201)+'na.</li>'+'\x0a\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x38b)+_0x128d5e(0x3bb)+_0x128d5e(0x231)+_0x128d5e(0x2fd)+'selamata'+_0x128d5e(0x178)+_0x128d5e(0x297)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20</ul>'+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x3c3)+_0x128d5e(0x308)+_0x128d5e(0x332)+_0x128d5e(0x1a7)+'ction>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x235)+_0x128d5e(0x18d)+_0x128d5e(0x194)+'text-gra'+_0x128d5e(0x1ca)+'xt-base\x20'+'mb-2\x22>\x0a\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x36d)+_0x128d5e(0x2dd)+'n\x20Kewaji'+_0x128d5e(0x303)+_0x128d5e(0x15c)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x305)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x361)+_0x128d5e(0x14c)+_0x128d5e(0x3a9)+_0x128d5e(0x260)+_0x128d5e(0x3ab)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20<li>Men'+_0x128d5e(0x190)+'\x20informa'+_0x128d5e(0x1e5)+'k\x20yang\x20b'+_0x128d5e(0x207)+_0x128d5e(0x2f3)+_0x128d5e(0x297)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x227)+'li>Mengi'+_0x128d5e(0x1fe)+'esanan\x20s'+_0x128d5e(0x3ba)+_0x128d5e(0x241)+_0x128d5e(0x2cf)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1e1)+_0x128d5e(0x140)+_0x128d5e(0x134)+_0x128d5e(0x2d6)+_0x128d5e(0x1b0)+_0x128d5e(0x280)+_0x128d5e(0x256)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20<li'+'>Bertang'+_0x128d5e(0x2b2))+(_0x128d5e(0x2a8)+'stok\x20dan'+'\x20keaslia'+_0x128d5e(0x236)+_0x128d5e(0x297)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20</ul>'+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x3c3)+_0x128d5e(0x308)+_0x128d5e(0x332)+_0x128d5e(0x1a7)+_0x128d5e(0x28b)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x235)+'lass=\x22fo'+'nt-bold\x20'+'text-gra'+_0x128d5e(0x1ca)+_0x128d5e(0x380)+'mb-2\x22>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x181)+_0x128d5e(0x2dd)+_0x128d5e(0x204)+_0x128d5e(0x2f9)+_0x128d5e(0x37f)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x305)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x361)+'lass=\x22li'+_0x128d5e(0x3a9)+_0x128d5e(0x260)+_0x128d5e(0x3ab)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20<li>Mem'+_0x128d5e(0x128)+'data\x20pen'+_0x128d5e(0x1cc)+_0x128d5e(0x1d8)+_0x128d5e(0x34b)+_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1ed)+'akukan\x20p'+_0x128d5e(0x1bc)+_0x128d5e(0x2ee)+_0x128d5e(0x23e)+_0x128d5e(0x2aa)+_0x128d5e(0x1be)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20<li>Men'+_0x128d5e(0x1da)+_0x128d5e(0x1e3)+_0x128d5e(0x1fb)+'secara\x20w'+'ajar.</l'+_0x128d5e(0x131)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x18e)+'erhak\x20me'+_0x128d5e(0x214)+_0x128d5e(0x1d4)+_0x128d5e(0x278)+_0x128d5e(0x172)+_0x128d5e(0x297)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x14f)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x3c3)+'on>\x0a\x0a\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1a7)+'ction>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x235)+'lass=\x22fo'+'nt-bold\x20'+_0x128d5e(0x2e9)+_0x128d5e(0x1ca)+'xt-base\x20'+_0x128d5e(0x3ae)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x208'+_0x128d5e(0x38f)+'ksi\x20dan\x20'+'Pembayar'+_0x128d5e(0x329)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20<'+_0x128d5e(0x35f)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x35c)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x167)+'mua\x20tran'+'saksi\x20ha'+'rus\x20dila'+_0x128d5e(0x114)+'lalui\x20si'+_0x128d5e(0x34d)+_0x128d5e(0x301)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x2a3))+(_0x128d5e(0x330)+_0x128d5e(0x10c)+_0x128d5e(0x149)+_0x128d5e(0x222)+_0x128d5e(0x2b6)+_0x128d5e(0x2d7)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x355)+_0x128d5e(0x372)+_0x128d5e(0x1b3)+_0x128d5e(0x1ad)+_0x128d5e(0x2b7)+'na.\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x155)+_0x128d5e(0x332)+_0x128d5e(0x1c5)+'ection>\x0a'+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x273)+_0x128d5e(0x32c)+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x1c4)+_0x128d5e(0x33e)+_0x128d5e(0x1d6)+'-gray-90'+_0x128d5e(0x10b)+_0x128d5e(0x35b)+'\x22>\x0a\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1f5)+_0x128d5e(0x255)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x124)+_0x128d5e(0x3af)+_0x128d5e(0x332)+_0x128d5e(0x332)+'<p>\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x118)+'ual\x20waji'+_0x128d5e(0x10d)+_0x128d5e(0x26c)+_0x128d5e(0x2f4)+_0x128d5e(0x16e)+'waktu\x20ya'+_0x128d5e(0x127)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x2a6)+_0x128d5e(0x2a5)+_0x128d5e(0x2fb)+_0x128d5e(0x166)+_0x128d5e(0x17f)+_0x128d5e(0x12f)+_0x128d5e(0x123)+'n\x0a\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x19a)+_0x128d5e(0x1b2)+_0x128d5e(0x21d)+_0x128d5e(0x22a)+_0x128d5e(0x2df)+'n.\x0a\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20<'+_0x128d5e(0x22d)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x22c)+_0x128d5e(0x1f0)+_0x128d5e(0x332)+_0x128d5e(0x332)+'<section'+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x1ab)+_0x128d5e(0x307)+'\x22font-bo'+_0x128d5e(0x37a)+_0x128d5e(0x192)+_0x128d5e(0x198)+'se\x20mb-2\x22'+'>\x0a\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x32b)+_0x128d5e(0x3aa)+_0x128d5e(0x1c1)+_0x128d5e(0x225)+_0x128d5e(0x332)+_0x128d5e(0x279)+_0x128d5e(0x217)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x20a)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x24e)+'thline\x20m'+_0x128d5e(0x366)+_0x128d5e(0x261)+_0x128d5e(0x3a3)+_0x128d5e(0x1d0)+_0x128d5e(0x2b8)+'ta\x20antar'+'a\x0a\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x2b1)+'i\x20dan\x20pe'+_0x128d5e(0x1eb)+_0x128d5e(0x287)+_0x128d5e(0x369)+_0x128d5e(0x106)+'si\x20North'+_0x128d5e(0x2c5))+(_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x26b)+'sifat\x20fi'+_0x128d5e(0x3bc)+'ai\x20bukti'+_0x128d5e(0x176)+_0x128d5e(0x203)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x29c)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x3c3)+_0x128d5e(0x308)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1a7)+_0x128d5e(0x28b)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x235)+_0x128d5e(0x18d)+'nt-bold\x20'+_0x128d5e(0x2e9)+_0x128d5e(0x1ca)+'xt-base\x20'+_0x128d5e(0x3ae)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x201'+_0x128d5e(0x2c9)+'\x20Platfor'+'m\x0a\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x279)+'h3>\x0a\x0a\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20<p>\x0a\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x24e)+_0x128d5e(0x2de)+_0x128d5e(0x2c2)+'genakan\x20'+_0x128d5e(0x3b4)+_0x128d5e(0x26a)+_0x128d5e(0x327)+_0x128d5e(0x26e)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x126)+_0x128d5e(0x1d1)+_0x128d5e(0x1ff)+_0x128d5e(0x229)+'ual\x20sesu'+'ai\x20kebij'+_0x128d5e(0x3b6)+_0x128d5e(0x12a)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x30f)+'u\x20dan\x20da'+'pat\x20dipe'+_0x128d5e(0x37c)+_0x128d5e(0x113)+'aktu.\x0a\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20</p>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x10a)+_0x128d5e(0x39b)+_0x128d5e(0x332)+'\x20\x20\x20<sect'+_0x128d5e(0x2bf)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x36f)+_0x128d5e(0x257)+_0x128d5e(0x268)+_0x128d5e(0x354)+_0x128d5e(0x1b8)+'-base\x20mb'+_0x128d5e(0x34f)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x170)+_0x128d5e(0x133)+_0x128d5e(0x28d)+_0x128d5e(0x379)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x313)+_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20<p>'+_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x206)+_0x128d5e(0x3a4)+_0x128d5e(0x28c)+'sain,\x20si'+'stem,\x20da'+_0x128d5e(0x398)+_0x128d5e(0x213)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x338)+'orthline'+'\x20dilindu'+_0x128d5e(0x263)+_0x128d5e(0x1cb)+_0x128d5e(0x1dd)+'\x20dan\x20kek'+'ayaan\x0a\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x356)+_0x128d5e(0x23c)+_0x128d5e(0x24b)+_0x128d5e(0x30c))+(_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x29c)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x3c3)+'on>\x0a\x0a\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1a7)+_0x128d5e(0x28b)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x235)+_0x128d5e(0x18d)+_0x128d5e(0x194)+_0x128d5e(0x2e9)+_0x128d5e(0x1ca)+'xt-base\x20'+'mb-2\x22>\x0a\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x23b)+'3.\x20Penan'+_0x128d5e(0x37d)+_0x128d5e(0x2af)+_0x128d5e(0x332)+_0x128d5e(0x332)+'</h3>\x0a\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20<p>\x0a\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x338)+'orthline'+_0x128d5e(0x14e)+_0x128d5e(0x27f)+'i,\x20menan'+'gguhkan,'+'\x20atau\x20me'+_0x128d5e(0x282)+_0x128d5e(0x137)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20yan'+'g\x20terbuk'+_0x128d5e(0x19d)+_0x128d5e(0x271)+_0x128d5e(0x2b9)+',\x20penyal'+'ahgunaan'+_0x128d5e(0x2cd)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x333)+_0x128d5e(0x322)+_0x128d5e(0x27d)+_0x128d5e(0x370)+_0x128d5e(0x2dc)+_0x128d5e(0x2c3)+_0x128d5e(0x16d)+_0x128d5e(0x1fc)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x396)+'>\x0a\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20</sect'+'ion>\x0a\x0a\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x345)+_0x128d5e(0x139)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20<h3\x20'+_0x128d5e(0x177)+_0x128d5e(0x38a)+_0x128d5e(0x28a)+'ay-900\x20t'+_0x128d5e(0x141)+_0x128d5e(0x215)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x189)+_0x128d5e(0x2ba)+_0x128d5e(0x3a2)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1af)+'>\x0a\x0a\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20<'+'p>\x0a\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x289)+_0x128d5e(0x368)+'hak\x20meng'+_0x128d5e(0x1a0)+'rat\x20&\x20Ke'+_0x128d5e(0x13b)+_0x128d5e(0x1de)+_0x128d5e(0x175)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1ec)+'bahan\x20ak'+'an\x20berla'+'ku\x20sejak'+_0x128d5e(0x1fa)+_0x128d5e(0x154)+'pada\x20pla'+_0x128d5e(0x2c4)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20</p>\x0a'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x364)+_0x128d5e(0x1a1)+_0x128d5e(0x332)+_0x128d5e(0x18a)+_0x128d5e(0x168))+('\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x264)+_0x128d5e(0x228)+'t-bold\x20t'+_0x128d5e(0x185)+'-900\x20tex'+'t-base\x20m'+_0x128d5e(0x291)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1b9)+_0x128d5e(0x375)+'ujuan\x0a\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x313)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x335)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x362)+'mengguna'+'kan\x20laya'+_0x128d5e(0x1c9)+'hline\x20Ma'+'rketplac'+_0x128d5e(0x38e)+_0x128d5e(0x224)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x350)+'ggap\x20tel'+_0x128d5e(0x325)+_0x128d5e(0x20b)+_0x128d5e(0x2f5)+_0x128d5e(0x23a)+_0x128d5e(0x32a)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x30b)+_0x128d5e(0x240)+_0x128d5e(0x2da)+_0x128d5e(0x1df)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1b5)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x364)+_0x128d5e(0x1a1)+_0x128d5e(0x332)+_0x128d5e(0x18c)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x2a0))},'privacy':{'title':_0x128d5e(0x2ec)+_0x128d5e(0x1e7)+'i','content':_0x128d5e(0x2ce)+_0x128d5e(0x2db)+_0x128d5e(0x351)+_0x128d5e(0x2eb)+_0x128d5e(0x21e)+_0x128d5e(0x29f)+_0x128d5e(0x2f0)+_0x128d5e(0x162)+_0x128d5e(0x339)+_0x128d5e(0x3c0)+_0x128d5e(0x332)+'\x20\x20\x20\x20<sec'+'tion>\x0a\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20<h3\x20cl'+_0x128d5e(0x228)+_0x128d5e(0x159)+'ext-gray'+_0x128d5e(0x36b)+'t-base\x20m'+_0x128d5e(0x291)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x196)+_0x128d5e(0x108)+_0x128d5e(0x1e7)+_0x128d5e(0x23d)+_0x128d5e(0x332)+_0x128d5e(0x279)+'h3>\x0a\x0a\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x20a)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20Nor'+_0x128d5e(0x376)+_0x128d5e(0x365)+_0x128d5e(0x347)+_0x128d5e(0x212)+_0x128d5e(0x334)+'indungi\x0a'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x243)+_0x128d5e(0x17b)+_0x128d5e(0x24c)+_0x128d5e(0x3ad)+_0x128d5e(0x110)+'ta\x20priba'+_0x128d5e(0x2a9)+_0x128d5e(0x2cb)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x3b0)+_0x128d5e(0x332)+_0x128d5e(0x279)+_0x128d5e(0x29b)+_0x128d5e(0x2e0)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x269)+_0x128d5e(0x230)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1f1)+_0x128d5e(0x2a1)+_0x128d5e(0x2e5)+_0x128d5e(0x2a4)+_0x128d5e(0x2c8)+_0x128d5e(0x397)+_0x128d5e(0x1e4)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x2ad)+_0x128d5e(0x35a)+_0x128d5e(0x103)+_0x128d5e(0x2e6)+_0x128d5e(0x119)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x320)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x359)+'class=\x22l'+_0x128d5e(0x179)+_0x128d5e(0x12d)+_0x128d5e(0x1f2)+_0x128d5e(0x31e)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20<li>Na'+_0x128d5e(0x39a)+'ap.</li>'+_0x128d5e(0x2ce)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x2b5)+_0x128d5e(0x2e2)+_0x128d5e(0x2d8)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'<li>Nomo'+_0x128d5e(0x299)+'n.</li>\x0a'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x340)+'at\x20pengi'+'riman.</'+'li>\x0a\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x3bd)+_0x128d5e(0x143)+_0x128d5e(0x277)+_0x128d5e(0x3a5)+'</li>\x0a\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1e1)+(_0x128d5e(0x31a)+_0x128d5e(0x262)+_0x128d5e(0x122)+_0x128d5e(0x2b3)+_0x128d5e(0x25c)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x31d)+_0x128d5e(0x32f)+'saksi.</'+_0x128d5e(0x138)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20<li>'+_0x128d5e(0x341)+_0x128d5e(0x248)+_0x128d5e(0x2ea)+_0x128d5e(0x146)+_0x128d5e(0x131)+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x3b1)+_0x128d5e(0x332)+_0x128d5e(0x1c5)+_0x128d5e(0x139)+'\x0a\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x273)+_0x128d5e(0x32c)+_0x128d5e(0x332)+_0x128d5e(0x227)+'h3\x20class'+'=\x22font-b'+_0x128d5e(0x1d6)+_0x128d5e(0x2fe)+_0x128d5e(0x10b)+_0x128d5e(0x35b)+_0x128d5e(0x14d)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x2d5)+_0x128d5e(0x247)+_0x128d5e(0x349)+_0x128d5e(0x142)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x320)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x359)+_0x128d5e(0x298)+_0x128d5e(0x179)+_0x128d5e(0x12d)+_0x128d5e(0x1f2)+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20<li>Ve'+_0x128d5e(0x1a6)+_0x128d5e(0x276)+_0x128d5e(0x2d4)+_0x128d5e(0x256)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x26d)+_0x128d5e(0x157)+_0x128d5e(0x219)+'saksi.</'+_0x128d5e(0x138)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x3bd)+'Pencegah'+'an\x20penip'+'uan.</li'+'>\x0a\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x286)+_0x128d5e(0x317)+'n\x20layana'+_0x128d5e(0x302)+_0x128d5e(0x151)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x283)+_0x128d5e(0x1b0)+'anggan.<'+_0x128d5e(0x256)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x26d)+_0x128d5e(0x195)+_0x128d5e(0x16b)+_0x128d5e(0x38d)+_0x128d5e(0x293)+_0x128d5e(0x25f)+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x279)+'ul>\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x22c)+_0x128d5e(0x1f0)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'<section'+'>\x0a\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1ab)+_0x128d5e(0x307)+_0x128d5e(0x2fc)+'ld\x20text-'+_0x128d5e(0x192)+_0x128d5e(0x198)+_0x128d5e(0x20e)+_0x128d5e(0x31e)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x136)+_0x128d5e(0x19f)+'\x20dan\x20Kea'+_0x128d5e(0x148))+(_0x128d5e(0x1a9)+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x35f)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x35c)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1cf)+_0x128d5e(0x2c6)+_0x128d5e(0x2f6)+_0x128d5e(0x2c1)+_0x128d5e(0x394)+'nkripsi,'+_0x128d5e(0x1ea)+_0x128d5e(0x2e4)+_0x128d5e(0x2c7)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x104)+_0x128d5e(0x20d)+_0x128d5e(0x125)+'dungan\x20d'+_0x128d5e(0x27b)+_0x128d5e(0x267)+'ar\x20indus'+_0x128d5e(0x346)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20untu'+_0x128d5e(0x28f)+_0x128d5e(0x15e)+'an\x20infor'+_0x128d5e(0x300)+_0x128d5e(0x200)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20</p>\x0a'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x364)+'n>\x0a\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x18a)+_0x128d5e(0x168)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x264)+_0x128d5e(0x228)+_0x128d5e(0x159)+_0x128d5e(0x185)+_0x128d5e(0x36b)+_0x128d5e(0x2ac)+_0x128d5e(0x291)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x205.'+_0x128d5e(0x1bb)+_0x128d5e(0x187)+_0x128d5e(0x1c8)+_0x128d5e(0x304)+'iga\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x305)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20<p>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20D'+_0x128d5e(0x183)+_0x128d5e(0x3a1)+'kan\x20kepa'+_0x128d5e(0x386)+_0x128d5e(0x173)+'ran,\x20pen'+'yedia\x0a\x20\x20'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1d3)+'gistik,\x20'+_0x128d5e(0x2f8)+_0x128d5e(0x383)+_0x128d5e(0x242)+_0x128d5e(0x144)+_0x128d5e(0x360)+_0x128d5e(0x1c2)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x2ff)+_0x128d5e(0x105)+_0x128d5e(0x21c)+_0x128d5e(0x1fd)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1b5)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x364)+'n>\x0a\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x18a)+'tion>\x0a\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x264)+_0x128d5e(0x228)+_0x128d5e(0x159)+_0x128d5e(0x185)+'-900\x20tex'+'t-base\x20m'+_0x128d5e(0x291)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x296)+_0x128d5e(0x1d7)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x124)+_0x128d5e(0x3af)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332))+(_0x128d5e(0x11b)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x39c)+_0x128d5e(0x2ab)+'nggunaka'+'n\x20cookie'+_0x128d5e(0x28e)+_0x128d5e(0x1cd)+_0x128d5e(0x31f)+_0x128d5e(0x14a)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20men'+_0x128d5e(0x2cc)+_0x128d5e(0x34e)+_0x128d5e(0x292)+_0x128d5e(0x11e)+_0x128d5e(0x2bc)+_0x128d5e(0x112)+_0x128d5e(0x284)+_0x128d5e(0x326)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x1e2)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20<'+'/section'+_0x128d5e(0x39b)+_0x128d5e(0x332)+'\x20\x20\x20<sect'+_0x128d5e(0x2bf)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20<h3\x20cla'+_0x128d5e(0x257)+_0x128d5e(0x268)+_0x128d5e(0x354)+_0x128d5e(0x1b8)+_0x128d5e(0x237)+_0x128d5e(0x34f)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x207.\x20'+_0x128d5e(0x10f)+_0x128d5e(0x3a7)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x320)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20<ul\x20'+'class=\x22l'+_0x128d5e(0x179)+_0x128d5e(0x12d)+_0x128d5e(0x1f2)+_0x128d5e(0x31e)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x319)+'ngakses\x20'+_0x128d5e(0x314)+_0x128d5e(0x3b3)+_0x128d5e(0x131)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x30a)+'emperbar'+_0x128d5e(0x318)+_0x128d5e(0x29d)+_0x128d5e(0x2cf)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1e1)+_0x128d5e(0x3bf)+_0x128d5e(0x163)+'pusan\x20da'+_0x128d5e(0x13f)+_0x128d5e(0x10e)+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x319)+_0x128d5e(0x1d5)+_0x128d5e(0x164)+_0x128d5e(0x16d)+_0x128d5e(0x188)+_0x128d5e(0x120)+'\x20ketentu'+_0x128d5e(0x3be)+_0x128d5e(0x297)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x14f)+_0x128d5e(0x2ce)+_0x128d5e(0x332)+_0x128d5e(0x3c3)+_0x128d5e(0x308)+_0x128d5e(0x332)+_0x128d5e(0x1a7)+'ction>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x235)+_0x128d5e(0x18d)+_0x128d5e(0x194)+_0x128d5e(0x2e9)+'y-900\x20te'+'xt-base\x20'+'mb-2\x22>\x0a\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x208'+_0x128d5e(0x30e)+_0x128d5e(0x331)+_0x128d5e(0x1a9)+_0x128d5e(0x332)+_0x128d5e(0x227)+'/h3>\x0a\x0a\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x35c)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x32e))+('ta\x20pengg'+_0x128d5e(0x1f7)+_0x128d5e(0x390)+_0x128d5e(0x2fa)+_0x128d5e(0x18b)+'akun\x20akt'+_0x128d5e(0x31b)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x332)+'selama\x20d'+_0x128d5e(0x385)+'n\x20oleh\x20p'+_0x128d5e(0x36e)+'\x20perunda'+_0x128d5e(0x3b8)+_0x128d5e(0x165)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20</p>\x0a\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x279)+_0x128d5e(0x29b)+_0x128d5e(0x2e0)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x269)+_0x128d5e(0x230)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1f1)+'s=\x22font-'+'bold\x20tex'+_0x128d5e(0x2a4)+_0x128d5e(0x2c8)+_0x128d5e(0x397)+'2\x22>\x0a\x20\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1a3)+_0x128d5e(0x31c)+'\x20Kebijak'+_0x128d5e(0x2a7)+_0x128d5e(0x353)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20<'+_0x128d5e(0x35f)+_0x128d5e(0x332)+_0x128d5e(0x332)+'\x20\x20<p>\x0a\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x3c2)+_0x128d5e(0x330)+_0x128d5e(0x34c)+_0x128d5e(0x11c)+_0x128d5e(0x246)+_0x128d5e(0x24a)+'vasi\x20ini'+_0x128d5e(0x2d9)+'-waktu.\x0a'+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'Perubaha'+_0x128d5e(0x1bd)+'iumumkan'+_0x128d5e(0x33b)+_0x128d5e(0x161)+_0x128d5e(0x3a6)+_0x128d5e(0x332)+_0x128d5e(0x227)+_0x128d5e(0x22d)+_0x128d5e(0x332)+'\x20\x20\x20\x20</se'+_0x128d5e(0x1f0)+_0x128d5e(0x332)+'\x20\x20\x20\x20\x20\x20\x20\x20'+'<section'+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x1ab)+'3\x20class='+_0x128d5e(0x2fc)+_0x128d5e(0x37a)+'gray-900'+_0x128d5e(0x198)+_0x128d5e(0x20e)+_0x128d5e(0x31e)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x32d)+_0x128d5e(0x36c)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x320)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x1aa)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x332)+_0x128d5e(0x36a)+_0x128d5e(0x2ed)+_0x128d5e(0x3ac)+_0x128d5e(0x265)+_0x128d5e(0x174)+'\x20dan\x20per'+'lindunga'+'n\x0a\x20\x20\x20\x20\x20\x20'+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x128d5e(0x332)+'\x20\x20data,\x20'+_0x128d5e(0x312)+_0x128d5e(0x3c1)+_0x128d5e(0x37b)+_0x128d5e(0x1c6)+_0x128d5e(0x376)+_0x128d5e(0x365)+_0x128d5e(0x250)+_0x128d5e(0x332)+_0x128d5e(0x332)+'</p>\x0a\x20\x20\x20'+_0x128d5e(0x332)+_0x128d5e(0x1c5)+_0x128d5e(0x139))+(_0x128d5e(0x2ce)+'\x20\x20\x20\x20\x20</d'+'iv>\x0a\x20\x20\x20\x20'+_0x128d5e(0x332))}};function openLegalModal(_0x59789d){const _0x4056ec={_0x1a7d8d:0x253,_0x46429e:0x358,_0x2322d1:0x19b,_0x48be59:0x388,_0x3c1eb1:0x39e,_0x53fe10:0x1f8,_0x15a862:0x254},_0x479ca7=_0x128d5e,_0x390e5f={'tkOUy':'modal-ti'+_0x479ca7(_0x4056ec._0x1a7d8d),'cTFYF':_0x479ca7(_0x4056ec._0x46429e)+_0x479ca7(_0x4056ec._0x2322d1),'GZqfY':'hidden'},_0x19b550=document['getEleme'+_0x479ca7(0x160)](_0x479ca7(0x27a)+_0x479ca7(0x323)),_0x58dd3f=document[_0x479ca7(_0x4056ec._0x48be59)+_0x479ca7(0x160)](_0x390e5f['tkOUy']),_0x243b0d=document[_0x479ca7(0x388)+'ntById'](_0x390e5f[_0x479ca7(_0x4056ec._0x3c1eb1)]);_0x58dd3f['innerTex'+'t']=LEGAL_DATA[_0x59789d][_0x479ca7(0x249)],_0x243b0d['innerHTM'+'L']=LEGAL_DATA[_0x59789d]['content'],_0x19b550[_0x479ca7(0x391)+'t'][_0x479ca7(0x115)](_0x390e5f[_0x479ca7(_0x4056ec._0x53fe10)]),document['body'][_0x479ca7(0x252)][_0x479ca7(_0x4056ec._0x15a862)]='hidden';}function closeLegalModal(){const _0x428610={_0x33b6d:0x27a,_0x4e8512:0x323,_0x25d269:0x239,_0x30d94e:0x391,_0x1ae59f:0x16c,_0x41d86d:0x1e9},_0x57af9b=_0x128d5e,_0xa3321={'VdSph':_0x57af9b(_0x428610._0x33b6d)+_0x57af9b(_0x428610._0x4e8512),'qjbze':_0x57af9b(0x387)};document[_0x57af9b(0x388)+_0x57af9b(0x160)](_0xa3321[_0x57af9b(_0x428610._0x25d269)])[_0x57af9b(_0x428610._0x30d94e)+'t']['add'](_0x57af9b(_0x428610._0x1ae59f)),document[_0x57af9b(0x20c)]['style'][_0x57af9b(0x254)]=_0xa3321[_0x57af9b(_0x428610._0x41d86d)];}function _0x4aac(_0xb9fc00,_0x4bb373){_0xb9fc00=_0xb9fc00-(0x1f*0xf+-0x1a0*-0x10+0x1ace*-0x1);const _0x155a29=_0x4f54();let _0x4d98a1=_0x155a29[_0xb9fc00];if(_0x4aac['TTGkyz']===undefined){var _0x4d25c6=function(_0x1ac455){const _0x89ff67='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x2f7a2b='',_0x2357ef='';for(let _0x5789d9=0x141a+0x201f+-0x3439*0x1,_0x6c3146,_0x511a90,_0x1bf20b=0x17bd+0x501*0x4+0x1e7*-0x17;_0x511a90=_0x1ac455['charAt'](_0x1bf20b++);~_0x511a90&&(_0x6c3146=_0x5789d9%(0x12e1+0x5fa+0x1*-0x18d7)?_0x6c3146*(-0x1*-0x21de+-0x19*-0xe3+-0x37c9)+_0x511a90:_0x511a90,_0x5789d9++%(0x33*0x57+0x1*-0x6f8+-0xa59))?_0x2f7a2b+=String['fromCharCode'](0x1f3*-0x1+-0x1*-0x116b+0x27*-0x5f&_0x6c3146>>(-(0x4*-0x7b9+-0xfd*-0x10+0xf16)*_0x5789d9&-0x1009+0x55b*-0x1+0x156a)):-0x693+0x1*-0xa11+0x58c*0x3){_0x511a90=_0x89ff67['indexOf'](_0x511a90);}for(let _0xe61ac7=-0x12*0x131+-0x3*-0x5a7+0x47d,_0x595aa9=_0x2f7a2b['length'];_0xe61ac7<_0x595aa9;_0xe61ac7++){_0x2357ef+='%'+('00'+_0x2f7a2b['charCodeAt'](_0xe61ac7)['toString'](0x15e0+-0x1edf*-0x1+-0x34af))['slice'](-(0x22a7*-0x1+0xa*0x2dd+0x607));}return decodeURIComponent(_0x2357ef);};_0x4aac['QuweRa']=_0x4d25c6,_0x4aac['opBrXP']={},_0x4aac['TTGkyz']=!![];}const _0x12585a=_0x155a29[-0x4*0x4cd+0x947+0x79*0x15];_0x4aac['wFAmfK']!==_0x12585a&&(_0x4aac['opBrXP']={},_0x4aac['wFAmfK']=_0x12585a);const _0x1d4aa5=_0x4aac['opBrXP'][_0xb9fc00];return _0x1d4aa5===undefined?(_0x4d98a1=_0x4aac['QuweRa'](_0x4d98a1),_0x4aac['opBrXP'][_0xb9fc00]=_0x4d98a1):_0x4d98a1=_0x1d4aa5,_0x4d98a1;}function showStep(_0x35aef9){const _0x3342e0={_0x4363ba:0x16c,_0x5c6d66:0x233,_0x19ea90:0x311,_0x1d46f5:0x135,_0x5c3b5a:0x342,_0x51c8ea:0x393,_0x299905:0x288,_0x2cbdfd:0x160,_0x5bf977:0x25a,_0x2801b6:0x16c,_0x3b039e:0x11a,_0x8d53d8:0x272,_0x34d9ed:0x391,_0x438dcf:0x1b6,_0x1eb0fe:0x115,_0x353eb1:0x21a,_0x44823f:0x1b1,_0x25b2c0:0x17e},_0x3d5b67={_0x14e7c7:0x115,_0x290d7f:0x33a,_0x193935:0x30d,_0xc23644:0x1b1,_0x56f61b:0x223,_0x8a4703:0x18f,_0x206680:0x377},_0x3ebc0f={_0x4e3799:0x30d},_0x5e8a2f=_0x128d5e,_0x29d6df={'TROdf':_0x5e8a2f(_0x3342e0._0x4363ba),'kLUkN':'border','Tsgpc':_0x5e8a2f(0x107)+'on','jqkNw':_0x5e8a2f(_0x3342e0._0x5c6d66)+_0x5e8a2f(_0x3342e0._0x19ea90)+_0x5e8a2f(_0x3342e0._0x1d46f5),'ClATO':'.seller-'+_0x5e8a2f(_0x3342e0._0x5c3b5a),'DgrcI':function(_0x1141f6,_0x554fe5){return _0x1141f6-_0x554fe5;},'Ebpjx':_0x5e8a2f(_0x3342e0._0x51c8ea)+_0x5e8a2f(0x33a),'qFupm':'text-whi'+'te','EreAz':_0x5e8a2f(0x2b4)+_0x5e8a2f(0x275)};document[_0x5e8a2f(0x21b)+'ectorAll'](_0x29d6df[_0x5e8a2f(0x15a)])[_0x5e8a2f(_0x3342e0._0x299905)](_0x3b4c99=>{const _0x24f36c=_0x5e8a2f;_0x3b4c99['classLis'+'t'][_0x24f36c(_0x3ebc0f._0x4e3799)](_0x29d6df['TROdf']);}),document[_0x5e8a2f(0x388)+_0x5e8a2f(_0x3342e0._0x2cbdfd)](_0x5e8a2f(_0x3342e0._0x5bf977)+_0x5e8a2f(0x226)+_0x35aef9)[_0x5e8a2f(0x391)+'t']['remove'](_0x5e8a2f(_0x3342e0._0x2801b6)),document['querySel'+_0x5e8a2f(0x19e)](_0x5e8a2f(_0x3342e0._0x3b039e)+'step-btn')['forEach'](_0x598772=>{const _0x175ef7=_0x5e8a2f;_0x598772['classLis'+'t'][_0x175ef7(_0x3d5b67._0x14e7c7)](_0x175ef7(0x393)+_0x175ef7(_0x3d5b67._0x290d7f),'text-whi'+'te'),_0x598772['classLis'+'t'][_0x175ef7(_0x3d5b67._0x193935)](_0x29d6df[_0x175ef7(0x21a)],_0x175ef7(0x2b4)+'ray-300');const _0x163bfa=_0x598772[_0x175ef7(0x21b)+_0x175ef7(_0x3d5b67._0xc23644)](_0x29d6df[_0x175ef7(_0x3d5b67._0x56f61b)]);_0x163bfa&&(_0x163bfa['src']=_0x163bfa[_0x175ef7(_0x3d5b67._0x8a4703)][_0x175ef7(_0x3d5b67._0x206680)]);});const _0x257416=document[_0x5e8a2f(0x21b)+'ectorAll'](_0x29d6df[_0x5e8a2f(_0x3342e0._0x8d53d8)])[_0x29d6df['DgrcI'](_0x35aef9,-0x1*0x1f5d+0x18de+0x680)];_0x257416[_0x5e8a2f(_0x3342e0._0x34d9ed)+'t'][_0x5e8a2f(0x30d)](_0x29d6df[_0x5e8a2f(0x12b)],_0x29d6df[_0x5e8a2f(_0x3342e0._0x438dcf)]),_0x257416[_0x5e8a2f(0x391)+'t'][_0x5e8a2f(_0x3342e0._0x1eb0fe)](_0x29d6df[_0x5e8a2f(_0x3342e0._0x353eb1)],_0x29d6df[_0x5e8a2f(0x152)]);const _0x4d1e2b=_0x257416['querySel'+_0x5e8a2f(_0x3342e0._0x44823f)](_0x29d6df['Tsgpc']);_0x4d1e2b&&(_0x4d1e2b[_0x5e8a2f(_0x3342e0._0x25b2c0)]=_0x4d1e2b[_0x5e8a2f(0x18f)][_0x5e8a2f(0x321)]);}window[_0x128d5e(0x1e0)+'th']<-0xd1b+-0xac1*-0x2+-0x567&&showStep(0x34*-0x71+0x2637+-0xf42);
+</script>
+<script src="AppNorthSellerRegister.js"></script>
+<script defer src="/java/AppNorthScript.js?v=20261110-no-button-loading"></script>
+<script defer src="/src/services/AppNorthNotification.js?v=0000obf1"></script>
+<script defer src="/java/AppNorthCatalog.js?v=nladmin-20261121"></script>
+<script defer src="/java/AppNorthLanguage.js?v=0000obf1"></script>
+<script defer src="/java/AppNorthGlobalLoader.js?v=0000obf1"></script>
+<script defer src="/src/services/AppNorthSearch.js?v=0000obf3"></script>
+<script defer src="/src/services/AppNorthOrders.js?v=0000obf5"></script>
+<script defer src="/src/services/AppNorthWishlist.js?v=0000obf1"></script>
+<script defer src="/seller-products/AppNorthSellerCard.js?v=nladmin-20261121"></script>
+<script defer src="/seller-products/AppNorthSellerProductDetail.js?v=nladmin-20261121"></script>
+<script defer src="/src/services/AppNorthAiService.js?v=0000obf1"></script>
+<script src="/src/services/AppNorthChatUI.js?v=ncw99ebafd3"></script>
+<script src="/java/AppNorthChatWidget.js?v=ncw99ebafd3"></script>
+<script src="/java/AppNorthAnalytics.js?v=nlanalytics-20261121"></script>
 </body>
 </html>

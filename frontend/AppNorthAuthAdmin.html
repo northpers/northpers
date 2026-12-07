@@ -1,143 +1,93 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
-    <title>Northline - Login Admin</title>
-    <link rel="stylesheet" href="/css/tailwind.css?v=0000v1css">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        *{ font-family: 'DM Sans', sans-serif; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
+<title>Northpers NPanel - Admin Login</title>
+<link rel="stylesheet" href="/css/tailwind.css?v=76eb01f7">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>*{font-family:'DM Sans',sans-serif}</style>
 </head>
 <body class="md:min-h-screen bg-gray-100 font-sans overflow-y-auto overflow-x-hidden">
-    <div class="flex flex-col md:flex-row min-h-screen w-full items-center justify-center">
+<div class="flex flex-col md:flex-row min-h-screen w-full items-center justify-center">
 
-        <div id="carousel-container" class="hidden md:flex w-full md:w-3/5 items-center justify-center md:h-screen relative overflow-hidden transition-colors duration-500 bg-stone-50">
-            <div class="w-full h-full relative flex items-center justify-center">
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 z-10">
-                    <div class="w-full max-w-[340px]">
-                        <div class="mb-[10px] mt-[-20px] items-center justify-center hidden md:flex">
-                            <a href="/" class="inline-block hover:opacity-70 transition-opacity active:scale-95 transform duration-200">
-                                <img src="/public/icons/nrtFaviconWhite.png" alt="Northline Logo" style="height: 120px; object-fit: contain;">
-                            </a>
-                        </div>
-                    </div>
-                    <p class="text-[10px] sm:text-xs tracking-widest font-semibold text-zinc-700 uppercase mb-2 px-2.5 py-0.5 rounded-full bg-gray-50">Northline Exclusive</p>
-                    <h2 class="text-3xl lg:text-4xl font-extrabold text-black leading-tight tracking-tighter mb-4 max-w-lg drop-shadow-sm">Admin Panel</h2>
-                    <a href="/" class="group inline-flex items-center gap-2 text-black text-xs font-bold border-b-2 border-black pb-1 hover:text-zinc-600 hover:border-zinc-600 transition duration-300">
-                        Kembali ke Toko
-                    </a>
-                </div>
-            </div>
-        </div>
+<div id="carousel-container" class="hidden md:flex w-full md:w-3/5 items-center justify-center md:h-screen relative overflow-hidden transition-colors duration-500 bg-stone-50">
+<div class="w-full h-full relative flex items-center justify-center">
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 z-10">
+<div class="w-full max-w-[340px]">
+<div class="mb-[10px] mt-[-20px] items-center justify-center hidden md:flex">
+<a href="/" class="inline-block hover:opacity-70 transition-opacity active:scale-95 transform duration-200">
+<img src="/public/icons/nrtFaviconWhite.png" alt="Northpers Logo" style="height: 120px; object-fit: contain;">
+</a>
+</div>
+</div>
+<p class="text-[10px] sm:text-xs tracking-widest font-semibold text-zinc-700 uppercase mb-2 px-2.5 py-0.5 rounded-full bg-gray-50">Northpers Exclusive</p>
+<h2 class="text-3xl lg:text-4xl font-extrabold text-black leading-tight tracking-tighter mb-4 max-w-lg drop-shadow-sm">Northpers NPanel</h2>
+<a href="/" class="group inline-flex items-center gap-2 text-black text-xs font-bold border-b-2 border-black pb-1 hover:text-zinc-600 hover:border-zinc-600 transition duration-300">
+Kembali ke Toko
+</a>
+</div>
+</div>
+</div>
 
-        <div class="w-full md:w-2/5 bg-gray-100 flex items-center justify-center p-2 md:p-10 py-12 md:h-screen order-2">
-            <div id="panel-login-classic" class="bg-white p-5 md:w-[400px] shadow-md">
-                <div class="flex items-start justify-between mb-8">
-                    <div>
-                        <h1 class="text-[20px] font-medium text-black leading-none">
-                            Log In
-                        </h1>
-                        <p class="text-[13px] text-gray-500 mt-2">Login sebagai admin panel</p>
-                    </div>
-                </div>
+<div class="w-full md:w-2/5 bg-gray-100 flex items-center justify-center p-2 md:p-10 py-12 md:h-screen order-2">
+<div id="panel-login-classic" class="bg-white p-5 md:w-[400px] shadow-md">
+<div class="flex items-start justify-between mb-8">
+<div>
+<h1 class="text-[20px] font-medium text-black leading-none">
+Log In
+</h1>
+<p class="text-[13px] text-gray-500 mt-2">Login sebagai administrator Northpers NPanel</p>
+</div>
+</div>
 
-                <form id="form-login-admin" class="space-y-4">
-                    <div class="border border-gray-300 h-[42px] px-4 flex items-center focus-within:border-gray-500 transition-all">
-                        <input
-                            type="text"
-                            id="username"
-                            placeholder="Username"
-                            required
-                            autocomplete="username"
-                            class="w-full text-[14px] outline-none text-gray-700 placeholder:text-gray-400 bg-transparent"
-                        >
-                    </div>
-                    <div class="border border-gray-300 h-[42px] px-4 flex items-center justify-between focus-within:border-gray-500 transition-all">
-                        <input
-                            type="password"
-                            id="password"
-                            placeholder="Password"
-                            required
-                            autocomplete="current-password"
-                            class="w-full text-[14px] outline-none text-gray-700 placeholder:text-gray-400 bg-transparent"
-                        >
-                        <button
-                            type="button"
-                            id="toggle-password"
-                            class="ml-2 opacity-60 hover:opacity-100 transition flex items-center justify-center"
-                        >
-                            <img
-                                id="eye-icon"
-                                src="https://img.icons8.com/material-outlined/24/666666/visible--v1.png"
-                                class="w-5 h-5 object-contain"
-                                loading="lazy">
-                        </button>
-                    </div>
-                    <button
-                        type="submit"
-                        id="btn-login-admin"
-                        class="w-full h-[42px] bg-[#DF414F] hover:bg-[#df414ede] text-white md:text-[14px] text-[13px] font-semibold transition-all">
-                        LOG IN
-                    </button>
-                    <div id="login-error-admin" style="color:#DC2626;margin-top:4px;font-size:12px;display:none;"></div>
-                </form>
-            </div>
-        </div>
-    </div>
+<form id="form-login-admin" class="space-y-4">
+<div class="border border-gray-300 h-[42px] px-4 flex items-center focus-within:border-gray-500 transition-all">
+<input
+type="text"
+id="username"
+placeholder="Username"
+required
+autocomplete="username"
+class="w-full text-[14px] outline-none text-gray-700 placeholder:text-gray-400 bg-transparent"
+>
+</div>
+<div class="border border-gray-300 h-[42px] px-4 flex items-center justify-between focus-within:border-gray-500 transition-all">
+<input
+type="password"
+id="password"
+placeholder="Password"
+required
+autocomplete="current-password"
+class="w-full text-[14px] outline-none text-gray-700 placeholder:text-gray-400 bg-transparent"
+>
+<button
+type="button"
+id="toggle-password"
+class="ml-2 opacity-60 hover:opacity-100 transition flex items-center justify-center"
+>
+<img
+id="eye-icon"
+src="https://img.icons8.com/material-outlined/24/666666/visible--v1.png"
+class="w-5 h-5 object-contain"
+loading="lazy">
+</button>
+</div>
+<button
+type="submit"
+id="btn-login-admin"
+class="w-full h-[42px] bg-[#DF414F] hover:bg-[#df414ede] text-white md:text-[14px] text-[13px] font-semibold transition-all">
+LOG IN
+</button>
+<div id="login-error-admin" style="color:#DC2626;margin-top:4px;font-size:12px;display:none;"></div>
+</form>
+</div>
+</div>
+</div>
 
-    <script>
-        async function checkLoggedIn() {
-            try {
-                var res = await fetch('/api/auth/me', {
-                    credentials: 'same-origin'
-                });
-                var data = await res.json();
-                if (data.success && data.user && data.user.role === 'admin') {
-                    window.location.href = '/AppNorthAdmin';
-                }
-            } catch (e) {}
-        }
-        checkLoggedIn();
-
-        var eyeOpen = false;
-        var toggleBtn = document.getElementById('toggle-password');
-        if (toggleBtn) toggleBtn.addEventListener('click', function () {
-            var p = document.getElementById('password');
-            eyeOpen = !eyeOpen;
-            p.type = eyeOpen ? 'text' : 'password';
-            var icon = document.getElementById('eye-icon');
-            if (icon) icon.src = eyeOpen ? 'https://img.icons8.com/material-outlined/24/666666/invisible--v1.png' : 'https://img.icons8.com/material-outlined/24/666666/visible--v1.png';
-        });
-
-        var form = document.getElementById('form-login-admin');
-        form.addEventListener('submit', async function (e) {
-            e.preventDefault();
-            var username = document.getElementById('username').value;
-            var password = document.getElementById('password').value;
-            var errorDiv = document.getElementById('login-error-admin');
-            errorDiv.textContent = 'Sedang login...';
-            errorDiv.style.display = 'block';
-            try {
-                var res = await fetch('/api/admin/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'same-origin',
-                    body: JSON.stringify({ username: username, password: password })
-                });
-                var data = await res.json();
-                if (data.success) {
-                    errorDiv.textContent = 'Login berhasil, mengalihkan...';
-                    window.location.href = '/AppNorthAdmin';
-                } else {
-                    errorDiv.textContent = data.message || 'Login gagal';
-                }
-            } catch (err) {
-                errorDiv.textContent = 'Error koneksi: ' + err.message;
-            }
-        });
-    </script>
+<script>
+var _0x29e0f4=_0x547b;(function(_0xbdef95,_0x1b581a){var _0x561769={_0x751da9:0xb8,_0xebbfe2:0xb0,_0x53e5a5:0xa0,_0x5a8ffd:0x8c,_0x4c1ed0:0xba},_0x242db4=_0x547b,_0x53a8cf=_0xbdef95();while(!![]){try{var _0x365b1d=parseInt(_0x242db4(0xc8))/(-0x17*0x194+0x1*-0xfb5+-0x7*-0x76e)*(parseInt(_0x242db4(0x76))/(-0x801*-0x4+0x199*-0x15+0x18b))+parseInt(_0x242db4(0x99))/(0x1*-0x198e+-0xad3+0x2464)*(-parseInt(_0x242db4(0x74))/(0x1514+0x11*0x2b+0xd*-0x1d7))+parseInt(_0x242db4(_0x561769._0x751da9))/(-0x2*-0xec3+0x12a8+-0x1*0x3029)*(parseInt(_0x242db4(_0x561769._0xebbfe2))/(0x1*-0x10c3+0x2652+-0x1589))+-parseInt(_0x242db4(0xad))/(-0x6b*0x2c+-0x2666+0x38d1)*(parseInt(_0x242db4(0x94))/(0x65e+-0x1604+-0x2*-0x7d7))+-parseInt(_0x242db4(_0x561769._0x53e5a5))/(0x82*-0x21+-0x3*0x2d2+-0x1af*-0xf)*(-parseInt(_0x242db4(_0x561769._0x5a8ffd))/(-0x1988*-0x1+0x335*0x9+0x25d*-0x17))+-parseInt(_0x242db4(0xc3))/(-0x1*0x17ee+-0x8*-0x4dc+-0x5*0x2fb)+parseInt(_0x242db4(0xc4))/(0x2f9*0x3+-0x1*-0xc8c+-0x156b)*(parseInt(_0x242db4(_0x561769._0x4c1ed0))/(0x2296+0x1*-0x23a7+0x11e));if(_0x365b1d===_0x1b581a)break;else _0x53a8cf['push'](_0x53a8cf['shift']());}catch(_0x1bc157){_0x53a8cf['push'](_0x53a8cf['shift']());}}}(_0x2bbb,0x511b+0xa93b9+-0x3*0xde75));function _0x547b(_0x44f8e9,_0x54f772){_0x44f8e9=_0x44f8e9-(0x16ea+-0x11*-0xd1+-0x245b);var _0x460788=_0x2bbb();var _0x5093b1=_0x460788[_0x44f8e9];if(_0x547b['OnPDYq']===undefined){var _0x31451d=function(_0x3d8f7b){var _0x502df2='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x1bdcb0='',_0x4894db='';for(var _0x289271=0x401+0x1a6*-0x7+-0x789*-0x1,_0x4d05fe,_0x205a20,_0x4db2ee=0x58f*-0x2+0x2425+-0x2b*0x95;_0x205a20=_0x3d8f7b['charAt'](_0x4db2ee++);~_0x205a20&&(_0x4d05fe=_0x289271%(0x1d2a+-0x1*-0x6a7+-0x23cd)?_0x4d05fe*(0x206b+0x35*0x59+-0x3298)+_0x205a20:_0x205a20,_0x289271++%(-0x168*0xd+0xd8a+0x4c2))?_0x1bdcb0+=String['fromCharCode'](0x2*-0xc2+-0x21eb+0x246e&_0x4d05fe>>(-(0x20d0+0xc63+-0x17*0x1f7)*_0x289271&-0xa3*0x8+-0xd79+-0x1297*-0x1)):-0x1*-0x1ca0+0x83*-0x1a+0x25*-0x6a){_0x205a20=_0x502df2['indexOf'](_0x205a20);}for(var _0x140291=-0x2*-0x112c+-0x1*-0x1ebb+-0x4113,_0x4162f1=_0x1bdcb0['length'];_0x140291<_0x4162f1;_0x140291++){_0x4894db+='%'+('00'+_0x1bdcb0['charCodeAt'](_0x140291)['toString'](0x14f*-0x3+-0xdd*-0x1+0x320))['slice'](-(0x1*-0xe09+0x51*-0x52+0x1*0x27fd));}return decodeURIComponent(_0x4894db);};_0x547b['fWBkHB']=_0x31451d,_0x547b['qvfunz']={},_0x547b['OnPDYq']=!![];}var _0x25d0e0=_0x460788[-0x144c+-0x143b*-0x1+0x11];_0x547b['ZMQRrU']!==_0x25d0e0&&(_0x547b['qvfunz']={},_0x547b['ZMQRrU']=_0x25d0e0);var _0x3ff56a=_0x547b['qvfunz'][_0x44f8e9];return _0x3ff56a===undefined?(_0x5093b1=_0x547b['fWBkHB'](_0x5093b1),_0x547b['qvfunz'][_0x44f8e9]=_0x5093b1):_0x5093b1=_0x3ff56a,_0x5093b1;}async function checkLoggedIn(){var _0x59393a={_0x2ed1ef:0x8b,_0x4418e1:0xa5,_0x54564c:0xbf,_0x208ca9:0x88,_0xee3946:0x72,_0x3acbce:0xa6,_0x349f83:0x7c,_0xe72890:0x7d,_0x3538ac:0xb1,_0x2f1e44:0xbb},_0x31f652=_0x547b,_0x31b0d4={'xjVMo':_0x31f652(_0x59393a._0x2ed1ef)+_0x31f652(_0x59393a._0x4418e1),'Lfxmy':function(_0x51ba87,_0x4f86de){return _0x51ba87===_0x4f86de;},'IgfVI':'admin','MrwrS':_0x31f652(0xa7)+_0x31f652(_0x59393a._0x54564c)};try{var _0x29c0fb=await fetch(_0x31f652(0x9d)+'h/me',{'credentials':_0x31b0d4[_0x31f652(0x7b)]}),_0x338723=await _0x29c0fb[_0x31f652(0xa3)]();_0x338723['success']&&_0x338723[_0x31f652(0x72)]&&_0x31b0d4[_0x31f652(_0x59393a._0x208ca9)](_0x338723[_0x31f652(_0x59393a._0xee3946)][_0x31f652(_0x59393a._0x3acbce)],_0x31b0d4[_0x31f652(_0x59393a._0x349f83)])&&(window[_0x31f652(_0x59393a._0xe72890)][_0x31f652(_0x59393a._0x3538ac)]=_0x31b0d4[_0x31f652(_0x59393a._0x2f1e44)]);}catch(_0x251882){}}checkLoggedIn();function _0x2bbb(){var _0x48f9c6=['mZq5nJeYruXMDvrr','ywTmvu0','ndm5odiYyuHTALrA','lNbUzW','zM9YBs1SB2C','l2fWAs9Hzg0','z2fS','EgPwtw8','swDMvKK','Bg9JyxrPB24','C3vJy2vZCW','zwzHDwX0','Aw9Ul2PZB24','vvzQzKG','Dg9Nz2XLlxa','z2v0rwXLBwu','Dgv4Da','tgLZDgvUzxi','yxrLCMLHBc0','wffiweu','tgz4BxK','CM9YlwfKBwK','C3bSAxq','C2fTzs1VCMK','otq1odiZmfrTtuvJyq','CMHHC2LSlca','zw50','nJyVDMLZAwi','y2XPy2S','BvDdDNq','nhW2Fdu','C3r5Bgu','otiXntjtyKn6EwW','CgfZC3DVCMq','yxbWBgLJyxq','wfvgDMm','BMvRC2K6ia','nNjOCu1Mza','CZGUy29Tl20','sfjWtNC','C3rYAw5NAwy','l2fWAs9HDxq','nJyVAw52Axm','BNrcEuLK','owLgt1vRua','B2DPBI4UlG','AwjSzs0TDJe','ANnVBG','ChjLDMvUDeq','z2LU','CM9Szq','l0fWCe5VCNq','DxnLCM5HBwu','Aurjq00','Bg9NAw4Tzxi','tg9NAw4Gz2e','BwvUz2fSAwG','ndGZv01SsM9K','DMfSDwu','vxDwrNO','nte0nZr1rNnntKC','AhjLzG','Ahr0Chm6lY8','q25yqvu','B1vwzxe','qKXTzum','A2fUlI4U','C3vIBwL0','mty1BvbOC0He','C3jJ','mZy5mtCYn2PbqxnYva','txj3CLm','lZi0lZy2nJy','yxnZD29Yza','BguTlxyXlNa','AefKBwLU','ywrKrxzLBNq','mNW0Fdb8m3W','rxjYB3iGA28','nZi1oti1mMHQsgjnrW','mtjSuLv6vNa','mNWZFdf8mhW','BwvZC2fNzq','t2nQDLO','m3Pdz1f2qG','B3v0BgLUzwq','yMXVy2S','Aw1NlMLJB24','ufz3De0','Dgv4DenVBNq','CLzxswu','tfvMtum','DxnLCG','tg9NAw4GyMu'];_0x2bbb=function(){return _0x48f9c6;};return _0x2bbb();}var eyeOpen=![],toggleBtn=document[_0x29e0f4(0x83)+'ntById'](_0x29e0f4(0x82)+_0x29e0f4(0xbd));if(toggleBtn)toggleBtn[_0x29e0f4(0xc0)+_0x29e0f4(0x85)](_0x29e0f4(0x90),function(){var _0x56a0c3={_0x4dd8ef:0x9a,_0x14a12f:0x86,_0x5cb7b3:0x9e,_0x239fdf:0x95,_0x588d15:0x9b,_0x5f4465:0xb2,_0x19dde3:0xcb,_0x53f806:0x9a,_0x4bba56:0x86,_0x3f7ebb:0xc9,_0x38fb10:0xbc,_0x4f3b4b:0x8f,_0x29ad6f:0xbe,_0x47d16b:0x9f,_0xdd95c0:0xaf},_0x472d26=_0x29e0f4,_0x533f95={'iDICM':_0x472d26(0xc1)+'1','akLUM':_0x472d26(0x84),'HRpNw':'https://'+_0x472d26(0xcb)+_0x472d26(_0x56a0c3._0x4dd8ef)+_0x472d26(_0x56a0c3._0x14a12f)+_0x472d26(0xc9)+_0x472d26(0xbc)+_0x472d26(_0x56a0c3._0x5cb7b3)+_0x472d26(0xa2)+_0x472d26(0x77),'UwVFz':_0x472d26(_0x56a0c3._0x239fdf)},_0x183a4d=_0x533f95[_0x472d26(0xa9)][_0x472d26(0x8a)]('|'),_0x233b29=-0x540+-0x7c3*-0x2+-0x2*0x523;while(!![]){switch(_0x183a4d[_0x233b29++]){case'0':_0x5cd6e0['type']=eyeOpen?_0x533f95[_0x472d26(0x75)]:_0x472d26(_0x56a0c3._0x239fdf);continue;case'1':if(_0x2a0ab4)_0x2a0ab4[_0x472d26(0xb9)]=eyeOpen?_0x533f95[_0x472d26(_0x56a0c3._0x588d15)]:_0x472d26(_0x56a0c3._0x5f4465)+_0x472d26(_0x56a0c3._0x19dde3)+_0x472d26(_0x56a0c3._0x53f806)+_0x472d26(_0x56a0c3._0x4bba56)+_0x472d26(_0x56a0c3._0x3f7ebb)+_0x472d26(_0x56a0c3._0x38fb10)+_0x472d26(_0x56a0c3._0x4f3b4b)+_0x472d26(_0x56a0c3._0x29ad6f)+'ng';continue;case'2':var _0x5cd6e0=document[_0x472d26(0x83)+_0x472d26(_0x56a0c3._0x47d16b)](_0x533f95[_0x472d26(_0x56a0c3._0xdd95c0)]);continue;case'3':var _0x2a0ab4=document['getEleme'+'ntById']('eye-icon');continue;case'4':eyeOpen=!eyeOpen;continue;}break;}});var form=document[_0x29e0f4(0x83)+_0x29e0f4(0x9f)](_0x29e0f4(0x78)+'in-admin');form[_0x29e0f4(0xc0)+'Listener'](_0x29e0f4(0xb7),async function(_0x317ddd){var _0x4a746d={_0x54a32e:0xa8,_0x4f9771:0xa5,_0x594e28:0x73,_0x339f1e:0x8d,_0x4c9374:0xb6,_0xa9e20f:0xa7,_0x5a787c:0xbf,_0x3b0aee:0xab,_0x4ab730:0xc5,_0x217d5a:0x9f,_0x1a88d1:0xaa,_0x316b79:0x89,_0x98c1c:0xae,_0x10b142:0xa4,_0x22068e:0x7f,_0x598b13:0x83,_0x3eb4bb:0x71,_0x117998:0xb4,_0x5eae46:0xcc,_0xb3dbbe:0x9c,_0x110abf:0xa3,_0x122a09:0xcd,_0x52ce2c:0xb1,_0x417db7:0x87,_0x2bbba9:0x81},_0x35ee4e=_0x29e0f4,_0x49065a={'OcjvZ':'password','BLmeC':_0x35ee4e(_0x4a746d._0x54a32e),'LUfMC':'Sedang\x20l'+_0x35ee4e(0xa1),'oUVeq':_0x35ee4e(0x79)+'in/login','XUFvc':_0x35ee4e(0x96)+_0x35ee4e(0x80),'PVwtM':'same-ori'+_0x35ee4e(_0x4a746d._0x4f9771),'rVWIe':_0x35ee4e(_0x4a746d._0x594e28)+_0x35ee4e(_0x4a746d._0x339f1e)+_0x35ee4e(0xac)+_0x35ee4e(_0x4a746d._0x4c9374),'XQHXE':_0x35ee4e(_0x4a746d._0xa9e20f)+_0x35ee4e(_0x4a746d._0x5a787c),'CnXAU':_0x35ee4e(_0x4a746d._0x3b0aee)+_0x35ee4e(0x7a),'UVjfH':_0x35ee4e(0xc2)+_0x35ee4e(0x98),'mWCvt':_0x35ee4e(0xca)},_0x5b11e6=(_0x35ee4e(_0x4a746d._0x4ab730)+_0x35ee4e(0x92))[_0x35ee4e(0x8a)]('|'),_0x4d6ade=-0x1d5*-0x5+-0x1300+0x9d7*0x1;while(!![]){switch(_0x5b11e6[_0x4d6ade++]){case'0':var _0x34b07e=document['getEleme'+_0x35ee4e(_0x4a746d._0x217d5a)](_0x35ee4e(_0x4a746d._0x1a88d1)+_0x35ee4e(_0x4a746d._0x316b79)+'n');continue;case'1':var _0x56f734=document[_0x35ee4e(0x83)+_0x35ee4e(0x9f)](_0x49065a[_0x35ee4e(0xc7)])[_0x35ee4e(_0x4a746d._0x98c1c)];continue;case'2':_0x317ddd[_0x35ee4e(_0x4a746d._0x10b142)+_0x35ee4e(_0x4a746d._0x22068e)]();continue;case'3':var _0x78f426=document[_0x35ee4e(_0x4a746d._0x598b13)+_0x35ee4e(0x9f)](_0x49065a[_0x35ee4e(0xb5)])[_0x35ee4e(_0x4a746d._0x98c1c)];continue;case'4':_0x34b07e[_0x35ee4e(0xcd)+_0x35ee4e(0x8e)]=_0x49065a[_0x35ee4e(_0x4a746d._0x3eb4bb)];continue;case'5':try{var _0x4320b3=await fetch(_0x49065a[_0x35ee4e(_0x4a746d._0x117998)],{'method':'POST','headers':{'Content-Type':_0x49065a[_0x35ee4e(0x97)]},'credentials':_0x49065a[_0x35ee4e(_0x4a746d._0x5eae46)],'body':JSON[_0x35ee4e(_0x4a746d._0xb3dbbe)+'y']({'username':_0x78f426,'password':_0x56f734})}),_0x1577ed=await _0x4320b3[_0x35ee4e(_0x4a746d._0x110abf)]();_0x1577ed[_0x35ee4e(0x7e)]?(_0x34b07e[_0x35ee4e(_0x4a746d._0x122a09)+'ent']=_0x49065a[_0x35ee4e(0x70)],window['location'][_0x35ee4e(_0x4a746d._0x52ce2c)]=_0x49065a[_0x35ee4e(_0x4a746d._0x417db7)]):_0x34b07e['textCont'+_0x35ee4e(0x8e)]=_0x1577ed[_0x35ee4e(0xc6)]||_0x49065a[_0x35ee4e(0xb3)];}catch(_0x442aba){_0x34b07e[_0x35ee4e(0xcd)+_0x35ee4e(0x8e)]=_0x49065a[_0x35ee4e(_0x4a746d._0x2bbba9)]+_0x442aba['message'];}continue;case'6':_0x34b07e[_0x35ee4e(0x93)]['display']=_0x49065a[_0x35ee4e(0x91)];continue;}break;}});
+</script>
 </body>
 </html>

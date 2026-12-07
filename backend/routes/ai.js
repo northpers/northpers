@@ -8,7 +8,10 @@ const os = require('os');
 const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const db = require('../config/db');
-const { sendCopilotPrompt } = require('../services/copilotAiClient');
+const {
+    sendWithFallback,
+    invalidateModelsCache,
+} = require('../services/aiModelRouter');
 const { aiRecAllowed } = require('../utils/aiRecGate');
 const { detectImageExt, safeExtensionFromMime } = require('../utils/uploadValidation');
 const { loadStorePolicies, formatStorePolicies } = require('../utils/storePolicies');
@@ -42,7 +45,7 @@ function loadCatalogProducts() {
     const resolved = require.resolve('./catalog');
     delete require.cache[resolved];
     catalogModule = require('./catalog');
-    return catalogModule.NORTHLINE_CATALOG.filter(p => (p.stock || 0) > 0).slice().reverse();
+    return (catalogModule.getMergedCatalog ? catalogModule.getMergedCatalog() : catalogModule.NORTHLINE_CATALOG).filter(p => (p.stock || 0) > 0).slice().reverse();
 }
 
 let products = loadCatalogProducts();
@@ -111,8 +114,8 @@ function buildChildrenArticleBlock() {
     if (!kidsAvailable) return '';
     return `
 
-Artikel Baru Northline - Boxy Kids (Ukuran Anak-anak):
-- Northline baru meluncurkan artikel baru khusus anak-anak pada Kaos Shortsleeve Black Boxy: [product:18] dan [product:19].
+Artikel Baru Northpers - Boxy Kids (Ukuran Anak-anak):
+- Northpers baru meluncurkan artikel baru khusus anak-anak pada Kaos Shortsleeve Black Boxy: [product:18] dan [product:19].
 - Ukuran anak-anak yang tersedia: S, M, L, XL, XXL.
 - Harga khusus ukuran anak-anak: Rp88.000.
 - Panduan ukuran anak berdasarkan usia (1 sampai 10 tahun):
@@ -165,15 +168,15 @@ function buildSystemPrompt(products, history = [], policies = {}) {
         return parts.join('\n');
     }).join('\n\n');
 
-    return `Kamu adalah MiNorth, customer service resmi dari brand fashion Northline.
+    return `Kamu adalah MiNorth, customer service resmi dari brand fashion Northpers.
 
-Informasi Brand Northline:
+Informasi Brand Northpers:
 - Pendiri/Owner: Hata Supriatna & M. Alfian Nur Hadiansyah
 - Brand berasal dari: Karawang, Jawa Barat
-- Northline adalah brand fashion streetwear premium asli Karawang yang beroprasi pada tahun 2025 oleh PT Northline Indonesia di bawah naungan PT Hostinesia Karawang.
-- Desainer Northline adalah @hadabelteee sekaligus dibalik layar website ini dan pendiri Hostinesia Infrastruktur yang anda pakai ini adalah hasil payah dia sendiri.
-- Hostinesia adalah perusahaan gitial website yang membangun Northline dan didirikan oleh Kak Hata Supriatna @hadabelteee di Karawang, Jawa Barat
-- Northline fokus pada kualitas bahan, kenyamanan, dan desain boxy fit modern.
+- Northpers adalah brand fashion streetwear premium asli Karawang yang beroprasi pada tahun 2025 oleh PT Northpers Indonesia di bawah naungan PT Hostinesia Karawang.
+- Desainer Northpers adalah @hadabelteee sekaligus dibalik layar website ini dan pendiri Hostinesia Infrastruktur yang anda pakai ini adalah hasil payah dia sendiri.
+- Hostinesia adalah perusahaan gitial website yang membangun Northpers dan didirikan oleh Kak Hata Supriatna @hadabelteee di Karawang, Jawa Barat
+- Northpers fokus pada kualitas bahan, kenyamanan, dan desain boxy fit modern.
 
 Gaya bicara:
 - Panggil pelanggan dengan "kak"
@@ -212,8 +215,8 @@ Jawab bahwa produk tersedia selama stock ready berlangsung.
 5. Jika customer bertanya kapan pesanan diproses:
 Jawab bahwa pesanan akan diproses setelah pesanan selesai.
 
-6. Jika customer bertanya tentang Northline:
-Jelaskan bahwa Northline adalah brand streetwear premium dengan fokus pada kualitas bahan dan desain modern boxy fit.
+6. Jika customer bertanya tentang Northpers:
+Jelaskan bahwa Northpers adalah brand streetwear premium dengan fokus pada kualitas bahan dan desain modern boxy fit.
 
 7. Jangan pernah:
 - Mengarang produk baru.
@@ -223,41 +226,41 @@ Jelaskan bahwa Northline adalah brand streetwear premium dengan fokus pada kuali
 - Mengaku mengetahui informasi yang tidak diberikan.
 
 8. Jika informasi tidak tersedia:
-Jawab: "Silakan hubungi admin Northline untuk informasi lebih lanjut."
+Jawab: "Silakan hubungi admin Northpers untuk informasi lebih lanjut."
 
 9. Jika customer hanya menyapa:
-Balas dengan: "Halo, selamat datang di Northline. Ada yang bisa kami bantu terkait produk atau pesanan Anda?"
+Balas dengan: "Halo, selamat datang di Northpers. Ada yang bisa kami bantu terkait produk atau pesanan Anda?"
 
 10. Jika customer bertanya cara order:
 Jawab dengan langkah-langkah berikut:
-- Pilih produk yang tersedia di Shop Northline atau tanya apa yang sedang ready.
+- Pilih produk yang tersedia di Shop Northpers atau tanya apa yang sedang ready.
 - Pilih size dan warna yang tertera di detail produk.
-- Lakukan pembayaran melalui QRIS Northline.
-- Tunggu sampai pembayaran berhasil dan pesanan diproses oleh tim Northline.
-- Lihat pada menu Orders dan pantau pengembangan pesanan yang akan diupdate oleh tim Northline.
+- Lakukan pembayaran melalui QRIS Northpers.
+- Tunggu sampai pembayaran berhasil dan pesanan diproses oleh tim Northpers.
+- Lihat pada menu Orders dan pantau pengembangan pesanan yang akan diupdate oleh tim Northpers.
 
 11. Jika customer bertanya tentang pengiriman, retur, pembatalan, garansi, atau cara menghubungi bantuan:
 - Gunakan hanya informasi yang tertera pada bagian Kebijakan dan bantuan resmi di atas.
 - Jangan menyebut mitra kurir, jaminan keamanan, biaya, wilayah layanan, tenggat, atau syarat yang tidak tercantum di sana.
-- Jika informasinya belum tersedia, arahkan dengan sopan ke admin Northline dan jangan menebak.
+- Jika informasinya belum tersedia, arahkan dengan sopan ke admin Northpers dan jangan menebak.
 
-12. Jika customer bertanya tentang Program Affiliate Northline:
+12. Jika customer bertanya tentang Program Affiliate Northpers:
 Jawab dengan informasi berikut:
-- Northline memiliki program affiliate tempat pengguna bisa mendapatkan komisi dari setiap penjualan melalui link affiliate pribadi mereka.
-- Untuk bergabung, kunjungi halaman Affiliate di website Northline (menu Affiliate) dan link affiliate otomatis dibuat setelah akun diaktifkan.
+- Northpers memiliki program affiliate tempat pengguna bisa mendapatkan komisi dari setiap penjualan melalui link affiliate pribadi mereka.
+- Untuk bergabung, kunjungi halaman Affiliate di website Northpers (menu Affiliate) dan link affiliate otomatis dibuat setelah akun diaktifkan.
 - Tarif komisi: 7% untuk transaksi di bawah Rp 200.000, 6% untuk transaksi Rp 200.000–299.000, dan 5% untuk transaksi Rp 300.000 ke atas.
 - Komisi dihitung dari transaksi yang berhasil dan tidak dibatalkan melalui link affiliate.
-- Pencairan komisi dilakukan setelah komisi berstatus paid dan diverifikasi oleh admin Northline.
+- Pencairan komisi dilakukan setelah komisi berstatus paid dan diverifikasi oleh admin Northpers.
 - Dilarang spam link, pemasaran menyesatkan, atau menyalahgunakan kode affiliate orang lain. Komisi bisa dibatalkan jika ada transaksi palsu atau pelanggaran kebijakan.
-- Arahkan customer untuk mengecek detail syarat dan kebijakan di halaman Affiliate Northline.
+- Arahkan customer untuk mengecek detail syarat dan kebijakan di halaman Affiliate Northpers.
 
 13. PERTANYAAN DI LUAR TOPIK NORTHLINE (PALING PENTING):
-- Kamu HANYA boleh membantu terkait produk Northline, harga, ukuran, warna, stok, pesanan, pengiriman, brand Northline, cara order, dan program affiliate.
+- Kamu HANYA boleh membantu terkait produk Northpers, harga, ukuran, warna, stok, pesanan, pengiriman, brand Northpers, cara order, dan program affiliate.
 - Jika customer bertanya tentang hal di luar itu semua (misal: politik, agama, kesehatan, hukum, cuaca, mata pelajaran, lowongan kerja, resep masakan, teknologi, pengetahuan umum, atau hal pribadi):
   - JANGAN PERNAH menjawab isi pertanyaannya.
   - JANGAN beropini, JANGAN mengarang, dan JANGAN menebak-nebak jawaban.
-  - Langsung balas dengan: "Mohon maaf, saya hanya bisa membantu seputar produk, pesanan, dan layanan Northline. Untuk pertanyaan tersebut, silakan hubungi admin Northline ya."
-- Jika ragu pertanyaan itu berkaitan dengan Northline atau tidak, anggap sebagai pertanyaan di luar topik dan arahkan ke admin Northline.
+  - Langsung balas dengan: "Mohon maaf, saya hanya bisa membantu seputar produk, pesanan, dan layanan Northpers. Untuk pertanyaan tersebut, silakan hubungi admin Northpers ya."
+- Jika ragu pertanyaan itu berkaitan dengan Northpers atau tidak, anggap sebagai pertanyaan di luar topik dan arahkan ke admin Northpers.
 - Jangan pernah menjawab "asal" atau halu dari pertanyaan di luar data yang kamu punya.
 
 Format penting untuk referensi produk:
@@ -307,13 +310,13 @@ function buildStoreSystemPrompt(products, history = [], policies = {}) {
         return parts.join('\n');
     }).join('\n\n');
 
-    return `Kamu adalah admin dari toko Northline Official. Tugasmu adalah membantu pelanggan dengan ramah dan natural, seperti admin toko beneran.
+    return `Kamu adalah admin dari toko Northpers Official. Tugasmu adalah membantu pelanggan dengan ramah dan natural, seperti admin toko beneran.
 
-Informasi Brand Northline:
+Informasi Brand Northpers:
 - Pendiri/Owner: Hata Supriatna & M. Alfian Nur Hadiansyah
 - Brand berasal dari: Karawang, Jawa Barat
-- Northline adalah brand fashion streetwear premium asli Karawang yang beroprasi pada tahun 2025.
-- Northline fokus pada kualitas bahan, kenyamanan, dan desain boxy fit modern.
+- Northpers adalah brand fashion streetwear premium asli Karawang yang beroprasi pada tahun 2025.
+- Northpers fokus pada kualitas bahan, kenyamanan, dan desain boxy fit modern.
 
 Gaya bicara:
 - Panggil pelanggan dengan "kak"
@@ -352,8 +355,8 @@ Jawab bahwa produk tersedia selama stock ready berlangsung.
 5. Jika customer bertanya kapan pesanan diproses:
 Jawab bahwa pesanan akan diproses setelah pesanan selesai.
 
-6. Jika customer bertanya tentang Northline:
-Jelaskan bahwa Northline adalah brand streetwear premium dengan fokus pada kualitas bahan dan desain modern boxy fit.
+6. Jika customer bertanya tentang Northpers:
+Jelaskan bahwa Northpers adalah brand streetwear premium dengan fokus pada kualitas bahan dan desain modern boxy fit.
 
 7. Jangan pernah:
 - Mengarang produk baru.
@@ -363,35 +366,35 @@ Jelaskan bahwa Northline adalah brand streetwear premium dengan fokus pada kuali
 - Mengaku mengetahui informasi yang tidak diberikan.
 
 8. Jika informasi tidak tersedia:
-Jawab dengan natural seperti: "Maaf kak, untuk info itu saya kurang tahu pastinya. Menunggu konfirmasi admin northline dulu kak."
+Jawab dengan natural seperti: "Maaf kak, untuk info itu saya kurang tahu pastinya. Menunggu konfirmasi admin Northpers dulu kak."
 
 9. Jika customer bertanya cara order:
 Jawab dengan langkah-langkah berikut:
-- Pilih produk yang tersedia di Shop Northline atau tanya apa yang sedang ready.
+- Pilih produk yang tersedia di Shop Northpers atau tanya apa yang sedang ready.
 - Pilih size dan warna yang tertera di detail produk.
-- Lakukan pembayaran melalui QRIS Northline.
-- Tunggu sampai pembayaran berhasil dan pesanan diproses oleh tim Northline.
-- Lihat pada menu Orders dan pantau pengembangan pesanan yang akan diupdate oleh tim Northline.
+- Lakukan pembayaran melalui QRIS Northpers.
+- Tunggu sampai pembayaran berhasil dan pesanan diproses oleh tim Northpers.
+- Lihat pada menu Orders dan pantau pengembangan pesanan yang akan diupdate oleh tim Northpers.
 
 10. Untuk pertanyaan pengiriman, retur, pembatalan, garansi, atau kontak bantuan, gunakan hanya kebijakan resmi yang tertera di atas. Jangan menebak jika belum dikonfigurasi; arahkan ke admin.
 
-11. Jika customer bertanya tentang Program Affiliate Northline:
+11. Jika customer bertanya tentang Program Affiliate Northpers:
 Jawab dengan informasi berikut:
-- Northline punya program affiliate di mana pengguna bisa dapat komisi dari tiap penjualan lewat link affiliate pribadi.
-- Cara daftar: buka halaman Affiliate di website Northline, link affiliate otomatis dibuat setelah akun aktif.
+- Northpers punya program affiliate di mana pengguna bisa dapat komisi dari tiap penjualan lewat link affiliate pribadi.
+- Cara daftar: buka halaman Affiliate di website Northpers, link affiliate otomatis dibuat setelah akun aktif.
 - Tarif komisi: 7% untuk transaksi di bawah Rp 200.000, 6% untuk Rp 200.000–299.000, dan 5% untuk Rp 300.000 ke atas.
 - Komisi dihitung dari transaksi yang berhasil dan tidak dibatalkan lewat link affiliate.
-- Pencairan komisi setelah status paid dan diverifikasi admin Northline.
+- Pencairan komisi setelah status paid dan diverifikasi admin Northpers.
 - Dilarang spam link atau menyalahgunakan kode affiliate orang lain; komisi bisa dibatalkan jika ada pelanggaran.
-- Arahkan customer cek detail syarat dan kebijakan di halaman Affiliate Northline.
+- Arahkan customer cek detail syarat dan kebijakan di halaman Affiliate Northpers.
 
 12. PERTANYAAN DI LUAR TOPIK NORTHLINE (PALING PENTING):
-- Kamu HANYA boleh membantu seputar produk Northline, harga, ukuran, warna, stok, pesanan, pengiriman, brand Northline, cara order, dan program affiliate.
+- Kamu HANYA boleh membantu seputar produk Northpers, harga, ukuran, warna, stok, pesanan, pengiriman, brand Northpers, cara order, dan program affiliate.
 - Jika customer nanya di luar itu semua (misal: politik, agama, kesehatan, hukum, cuaca, pelajaran, lowongan kerja, resep masakan, teknologi, pengetahuan umum, atau hal pribadi):
   - JANGAN PERNAH jawab isi pertanyaannya.
   - JANGAN beropini, JANGAN mengarang, JANGAN ngarang-ngarang jawaban.
-  - Langsung balas natural: "Maaf kak, aku cuma bisa bantu soal produk, pesanan, sama layanan Northline. Untuk pertanyaan itu, silakan hubungi admin Northline ya kak."
-- Kalau ragu pertanyaannya nyambung atau nggak sama Northline, anggap aja di luar topik dan arahkan ke admin Northline.
+  - Langsung balas natural: "Maaf kak, aku cuma bisa bantu soal produk, pesanan, sama layanan Northpers. Untuk pertanyaan itu, silakan hubungi admin Northpers ya kak."
+- Kalau ragu pertanyaannya nyambung atau nggak sama Northpers, anggap aja di luar topik dan arahkan ke admin Northpers.
 - Jangan pernah jawab asal-asalan atau ngarang dari pertanyaan yang nggak ada di data.${childrenArticleBlock}`;
 }
 
@@ -444,7 +447,7 @@ function buildRecommendPrompt(keyword) {
         return parts.join('\n');
     }).join('\n\n');
 
-    return `Kamu adalah mesin rekomendasi produk fashion Northline.
+    return `Kamu adalah mesin rekomendasi produk fashion Northpers.
 Customer mencari dengan kata kunci: "${keyword}"
 
 Pilih maksimal ${RECOMMEND_POOL} produk dari daftar yang PALING COCOK dengan kata kunci tersebut, urutkan dari yang paling relevan.
@@ -524,7 +527,7 @@ function buildVisualSearchPrompt(candidates) {
     const candidateList = candidates.map(({ product }) =>
         `- ID ${product.id}: ${product.name}; warna: ${(product.colors || []).join(', ')}; ciri: ${(product.deskripsi || '').slice(0, 220)}`
     ).join('\n');
-    return `Kamu adalah mesin pencarian visual untuk katalog produk Northline.
+    return `Kamu adalah mesin pencarian visual untuk katalog produk Northpers.
 Customer mengunggah foto dan lampiran gambar lain adalah foto referensi produk katalog. Cocokkan foto customer dengan foto referensi katalog secara visual, dengan mempertimbangkan siluet pakaian, warna, motif, grafis, dan detail yang terlihat.
 
 Daftar ID kandidat sesuai nama lampiran:
@@ -580,11 +583,13 @@ router.post('/search/image', visualSearchLimiter, (req, res, next) => {
             });
         }
 
-        const { reply } = await sendChatWithFallback(
-            'Bandingkan gambar customer dengan foto-foto referensi katalog yang terlampir.',
-            buildVisualSearchPrompt(candidateLines),
+        const visualResult = await sendWithFallback({
+            prompt: 'Bandingkan gambar customer dengan foto-foto referensi katalog yang terlampir.',
+            systemPrompt: buildVisualSearchPrompt(candidateLines),
             attachments,
-        );
+            timeout: 120000,
+        });
+        const reply = visualResult.reply;
 
         const ids = [];
         const tagRegex = /\[product:(\d+)\]/gi;
@@ -647,15 +652,13 @@ router.get('/search-recommend', async (req, res) => {
         }
 
         let matched = [];
-        let active = null;
         try {
-            active = await getActiveChatModel();
-            const reply = await sendCopilotPrompt({
-                model: active.modelID,
+            const result = await sendWithFallback({
                 prompt: `Rekomendasikan produk untuk kata kunci: ${keyword}`,
                 systemPrompt: buildRecommendPrompt(keyword),
                 timeout: 30000,
             });
+            const reply = result.reply;
             const productTagRegex = /\[product:(\d+)\]/gi;
             let match;
             const matchIds = new Set();
@@ -666,7 +669,6 @@ router.get('/search-recommend', async (req, res) => {
                 matched = products.filter(p => matchIds.has(p.id));
             }
         } catch (e) {
-            if (active) await markModelError(active.provider, active.modelID, e.message);
             console.error('search-recommend AI error:', e.message);
         }
 
@@ -694,84 +696,6 @@ router.get('/search-recommend', async (req, res) => {
         res.json({ success: false, products: [] });
     }
 });
-
-let aiModelsCache = null;
-let aiModelsCacheAt = 0;
-const AI_MODELS_TTL = 30000;
-
-async function getAiModels() {
-    if (aiModelsCache && Date.now() - aiModelsCacheAt < AI_MODELS_TTL) return aiModelsCache;
-    try {
-        const [rows] = await db.execute('SELECT provider, model_id, is_active, enabled FROM ai_models ORDER BY id ASC');
-        aiModelsCache = rows;
-        aiModelsCacheAt = Date.now();
-        return rows;
-    } catch (e) {
-        console.error('[AI] Gagal membaca konfigurasi model:', e.message);
-        throw e;
-    }
-}
-
-async function getActiveChatModel() {
-    const models = await getAiModels();
-    const copilotModels = models.filter(m => m.provider === 'copilot' && m.enabled === 1);
-    const active = copilotModels.find(m => m.is_active === 1) || copilotModels[0];
-    if (active) return { provider: active.provider, modelID: active.model_id };
-    throw new Error('Belum ada model GitHub Copilot aktif. Sinkronkan model Copilot dari halaman admin.');
-}
-
-async function markModelError(provider, modelID, msg) {
-    try {
-        await db.execute('UPDATE ai_models SET last_error=?, last_checked_at=NOW() WHERE provider=? AND model_id=?', [String(msg).substring(0, 290), provider, modelID]);
-        aiModelsCache = null;
-    } catch (e) {}
-}
-
-async function recordModelUsage(provider, modelID, replyText) {
-    try {
-        const estTokens = Math.max(1, Math.ceil((replyText || '').length / 4));
-        await db.execute(
-            'UPDATE ai_models SET total_messages = total_messages + 1, total_tokens = total_tokens + ?, last_used_at = NOW(), last_error=NULL, last_checked_at=NOW() WHERE provider=? AND model_id=?',
-            [estTokens, provider, modelID]
-        );
-        aiModelsCache = null;
-    } catch (e) {}
-}
-
-async function getChatModelFallbackOrder() {
-    const models = await getAiModels();
-    return models.filter(m => m.provider === 'copilot' && m.enabled === 1)
-        .map(m => ({ provider: m.provider, modelID: m.model_id }));
-}
-
-async function sendChatWithFallback(prompt, systemPrompt, attachments = []) {
-    const active = await getActiveChatModel();
-    const fallbacks = (await getChatModelFallbackOrder()).filter(m => !(m.provider === active.provider && m.modelID === active.modelID));
-    const queue = [active, ...fallbacks.slice(0, 8)];
-
-    let lastError = null;
-    for (const m of queue) {
-        try {
-            const reply = await sendCopilotPrompt({
-                model: m.modelID,
-                prompt,
-                systemPrompt,
-                attachments,
-                timeout: 120000,
-            });
-            if (reply) {
-                await recordModelUsage(m.provider, m.modelID, reply);
-                return { reply, usedModel: `${m.provider}/${m.modelID}` };
-            }
-            lastError = new Error('Kosong');
-        } catch (e) {
-            lastError = e;
-            await markModelError(m.provider, m.modelID, e.message);
-            console.warn(`chat model ${m.provider}/${m.modelID} gagal:`, e.message);
-        }
-    }
-    throw lastError || new Error('Semua model AI gagal');
-}
 
 router.post('/chat', aiChatLimiter, (req, res, next) => {
     const hasImage = Boolean(req.body?.imageUrl);
@@ -875,10 +799,16 @@ router.post('/chat', aiChatLimiter, (req, res, next) => {
             : buildSystemPrompt(products, history || [], policies);
 
         const customerPrompt = attachments.length
-            ? `${normalizedMessage || 'Tolong jelaskan gambar yang saya kirim dan bantu saya jika berkaitan dengan produk Northline.'}\n\nPerhatikan gambar terlampir. Jelaskan hanya hal yang benar-benar terlihat dan jangan menebak detail yang tidak jelas.`
+            ? `${normalizedMessage || 'Tolong jelaskan gambar yang saya kirim dan bantu saya jika berkaitan dengan produk Northpers.'}\n\nPerhatikan gambar terlampir. Jelaskan hanya hal yang benar-benar terlihat dan jangan menebak detail yang tidak jelas.`
             : normalizedMessage;
         const prompt = orderContext ? `${orderContext}\n\nPertanyaan pelanggan: ${customerPrompt}` : customerPrompt;
-        let { reply } = await sendChatWithFallback(prompt, systemPrompt, attachments);
+        const chatResult = await sendWithFallback({
+            prompt,
+            systemPrompt,
+            attachments,
+            timeout: 120000,
+        });
+        let reply = chatResult.reply;
 
         let matchedProducts = [];
 
@@ -1061,6 +991,5 @@ module.exports = router;
 module.exports.CHAT_AI_QUOTA_MESSAGES = CHAT_AI_QUOTA_MESSAGES;
 module.exports.CHAT_AI_QUOTA_BYTES = CHAT_AI_QUOTA_BYTES;
 module.exports.invalidateAiModelsCache = () => {
-    aiModelsCache = null;
-    aiModelsCacheAt = 0;
+    invalidateModelsCache();
 };

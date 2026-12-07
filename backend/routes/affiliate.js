@@ -313,7 +313,7 @@ router.get('/products', async (req, res) => {
        ORDER BY p.name`
     );
 
-    const localProducts = catalogRoutes.NORTHLINE_CATALOG
+    const localProducts = (catalogRoutes.getMergedCatalog ? catalogRoutes.getMergedCatalog() : catalogRoutes.NORTHLINE_CATALOG)
       .filter(p => (p.stock || 0) > 0)
       .slice()
       .reverse()
@@ -492,7 +492,7 @@ router.put('/profile', verifyToken, async (req, res) => {
 });
 
 function stockProducts(purchases) {
-  return catalogRoutes.NORTHLINE_CATALOG
+  return (catalogRoutes.getMergedCatalog ? catalogRoutes.getMergedCatalog() : catalogRoutes.NORTHLINE_CATALOG)
     .filter((p) => (p.stock || 0) > 0)
     .map((p) => {
       const price = p.price || p.priceShort || 0;

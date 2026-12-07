@@ -1,527 +1,1453 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
-    <title>Northline Official Store</title>
-    <link rel="stylesheet" href="/css/tailwind.css?v=0000v1css">
-    <link rel="stylesheet" href="/css/style.css?v=0000v1css">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'DM Sans', sans-serif; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .nav-active {color: black !important;}
-                @keyframes shine {
-            0% {
-                left: -150%;
-            }
-            100% {
-                left: 200%;
-            }
-        }
-        .loader-dots {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .loader-dots span {
-            width: 8px;
-            height: 8px;
-            border-radius: 9999px;
-            background: #DF414F;
-            animation: loaderBounce 1s infinite ease-in-out;
-        }
-        .loader-dots span:nth-child(2) {
-            animation-delay: .15s;
-        }
-        .loader-dots span:nth-child(3) {
-            animation-delay: .3s;
-        }
-        @keyframes loaderBounce {
-            0%, 80%, 100% {
-                transform: translateY(0);
-                opacity: .5;
-            }
-            40% {
-                transform: translateY(-8px);
-                opacity: 1;
-            }
-        }
-        #page-slider{
-            display:flex;
-            transition:transform .35s ease;
-        }
-        .filter-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 6px 12px;
-            font-size: 12px;
-            border: 1px solid #e5e7eb;
-            background: #fff;
-            color: #6b7280;
-            cursor: pointer;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .filter-chip.active {
-            background: #DF414F;
-            border-color: #DF414F;
-            color: #fff;
-            font-weight: 500;
-        }
-        .rv-bar-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 4px 8px;
-            border: 1px solid transparent;
-            cursor: pointer;
-            width: 100%;
-            transition: background .15s ease;
-        }
-        .rv-bar-row:hover {
-            background: #f9fafb;
-        }
-        .rv-bar-row.active {
-            background: #fff1ee;
-            border-color: #f5c6c3;
-        }
-        .rv-bar-label {
-            width: 34px;
-            font-size: 12px;
-            color: #4b5563;
-            text-align: left;
-            flex-shrink: 0;
-        }
-        .rv-bar-track {
-            flex: 1;
-            height: 6px;
-            background: #f3f4f6;
-            overflow: hidden;
-        }
-        .rv-bar-fill {
-            display: block;
-            height: 100%;
-            background: #f59e0b;
-            transition: width .3s ease;
-        }
-        .rv-bar-count {
-            width: 24px;
-            text-align: right;
-            font-size: 12px;
-            color: #9ca3af;
-            flex-shrink: 0;
-        }
-        .rv-chip-count {
-            color: #9ca3af;
-            font-weight: 400;
-        }
-        .rv-chip-count-on {
-            color: rgba(255,255,255,.85);
-            font-weight: 400;
-        }
-        .rv-clear {
-            font-size: 12px;
-            color: #DF414F;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 2px 0;
-        }
-        .rv-clear:hover {
-            text-decoration: underline;
-        }
-        .nrt-scroll-x {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .nrt-scroll-x::-webkit-scrollbar {
-            display: none;
-        }
-        .nrt-scroll-x {
-            scrollbar-width: none;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link
+rel="shortcut icon"
+href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
+type="image/x-icon"
+/>
+<title>Northpers Official Store</title>
+<link rel="stylesheet" href="/css/tailwind.css?v=76eb01f7" />
+<link rel="stylesheet" href="/css/style.css?v=775d3abe" />
+<link
+href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+rel="stylesheet"
+/>
+<style>body{font-family:"DM Sans",sans-serif}.hide-scrollbar::-webkit-scrollbar{display:none}.nav-active{color:black!important}@keyframes shine{0%{left:-150%}100%{left:200%}}.loader-dots{display:flex;align-items:center;gap:6px}.loader-dots span{width:8px;height:8px;border-radius:9999px;background:#df414f;animation:loaderBounce 1s infinite ease-in-out}.loader-dots span:nth-child(2){animation-delay:0.15s}.loader-dots span:nth-child(3){animation-delay:0.3s}@keyframes loaderBounce{0%,80%,100%{transform:translateY(0);opacity:0.5}40%{transform:translateY(-8px);opacity:1}}#page-slider{display:flex;transition:transform 0.35s ease}.rv-bar-row{display:flex;align-items:center;gap:10px;padding:4px 8px;border:1px solid transparent;cursor:pointer;width:100%;transition:background 0.15s ease}.rv-bar-row:hover{background:#f9fafb}.rv-bar-row.active{background:#fff1ee;border-color:#f5c6c3}.rv-bar-label{width:34px;font-size:12px;color:#4b5563;text-align:left;flex-shrink:0}.rv-bar-track{flex:1;height:6px;background:#f3f4f6;overflow:hidden}.rv-bar-fill{display:block;height:100%;background:#f59e0b;transition:width 0.3s ease}.rv-bar-count{width:24px;text-align:right;font-size:12px;color:#9ca3af;flex-shrink:0}.rv-chip-count{color:#9ca3af;font-weight:400}.rv-chip-count-on{color:rgba(255,255,255,0.85);font-weight:400}.rv-clear{font-size:12px;color:#df414f;background:none;border:none;cursor:pointer;padding:2px 0}.rv-clear:hover{text-decoration:underline}.nrt-scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}.nrt-scroll-x::-webkit-scrollbar{display:none}.nrt-scroll-x{scrollbar-width:none}</style>
+<style id="gl-morph-css">.gl-morph{position:relative;width:46px;height:46px;animation:glSpinRing 2.6s cubic-bezier(0.4,0,0.2,1) infinite}.gl-morph span{position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.gl-morph .d1{animation:glRing1 2.6s cubic-bezier(0.4,0,0.2,1) infinite}.gl-morph .d2{animation:glRing2 2.6s cubic-bezier(0.4,0,0.2,1) infinite}.gl-morph .d3{animation:glRing3 2.6s cubic-bezier(0.4,0,0.2,1) infinite}.gl-morph i{display:block;width:100%;height:100%;border-radius:9999px;background:#df414f;animation:glDotBounce 0.8s ease-in-out infinite}.gl-morph .d2 i{animation-delay:0.12s}.gl-morph .d3 i{animation-delay:0.24s}@keyframes glDotBounce{0%,80%,100%{transform:translateY(0);opacity:0.55}40%{transform:translateY(-7px);opacity:1}}@keyframes glSpinRing{0%,30%{transform:rotate(0deg)}72%,100%{transform:rotate(360deg)}}@keyframes glRing1{0%,30%{transform:translate(-11px,0)}45%,72%{transform:translate(0,-14px)}88%,100%{transform:translate(-11px,0)}}@keyframes glRing2{0%,30%{transform:translate(0,0)}45%,72%{transform:translate(-12.1px,7px)}88%,100%{transform:translate(0,0)}}@keyframes glRing3{0%,30%{transform:translate(11px,0)}45%,72%{transform:translate(12.1px,7px)}88%,100%{transform:translate(11px,0)}}</style>
 </head>
 <body class="bg-gray-100 text-black">
-
 <div class="w-full z-[99999] bg-gray-100 min-h-screen">
+<div class="sticky top-0 h-[250px] overflow-hidden z-10">
+<img
+src="https://nl.hostinesia.my.id/public/image/Background.webp"
+class="absolute inset-0 w-full h-full object-cover"
+/>
+<div class="absolute inset-0 bg-black/20"></div>
 
-    <div class="sticky top-0 h-[250px] overflow-hidden z-10">
-
-        <img
-            src="https://nl.hostinesia.my.id/public/image/Model 18.jpeg"
-            class="absolute inset-0 w-full h-full object-cover">
-        <div class="absolute inset-0 bg-black/20"></div>
-
-        <div class="absolute top-4 left-1 right-4 flex items-center gap-2">
-            <a href="/">
-                <img src="https://img.icons8.com/?size=100&id=357&format=png&color=ffffff" class="w-8 h-8">
-            </a>
-            <div
-                class="flex-1 h-[30px] bg-white/20 backdrop-blur-sm flex gap-1 items-center px-3">
-                <img src="https://img.icons8.com/?size=100&id=HNqs6ySvgu0d&format=png&color=ffffff" class="w-4 h-4">
-                <input
-                    type="text"
-                    placeholder="Cari di Toko"
-                    class="w-full bg-transparent text-white placeholder-white/70 outline-none text-sm">
-            </div>
-            <button id="btn-share">
-                <img src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=ffffff"
-                    class="w-5 h-5">
-            </button>
-        </div>
-
-        <div class="absolute top-[85px] left-4 right-4">
-
-            <div class="flex justify-between">
-                <div class="flex">
-                    <div class="relative">
-                        <img
-                            src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
-                            class="w-[65px] h-[65px] rounded-full border-[1px] object-cover">
-                        <div
-                            class="absolute -bottom-0 left-1/2 -translate-x-1/2
-                            bg-[#DF414F]
-                            text-white
-                            text-[11px]
-                            font-semibold
-                            h-[18px]
-                            px-2
-                            badge-name
-                            flex items-center
-                            whitespace-nowrap" style="box-shadow: 0 -8px 5px rgba(99, 28, 34, 0.103);">
-                            Mall | ORI
-                        </div>
-                    </div>
-                    <div class="ml-3 mt-2 text-white">
-                        <h2 class="text-[18px]">
-                            Northline Official
-                        </h2>
-                        <div class="flex items-center text-sm">
-                            <div class="flex items-center gap-1">
-                                <img
-                                    src="https://img.icons8.com/?size=100&id=8ggStxqyboK5&format=png&color=000000"
-                                    class="w-3.5 h-3.5">
-                                <span>4.9</span>
-                            </div>
-                            <span class="mx-2 opacity-70">|</span>
-                            <span id="followers-count">10Rb+ Pengikut</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex flex-col gap-2">
-                    <button id="follow-btn"
-                        class="h-[30px] px-3 border border-white text-white text-[12px] flex items-center justify-center gap-2">
-                        <img
-                            src="https://img.icons8.com/?size=100&id=11153&format=png&color=ffffff"
-                            class="w-3.5 h-3.5">
-                        <span>Ikuti</span>
-                    </button>
-                    <button onclick="window.location.href='/AppNorthChatStore'"
-                        class="h-[30px] px-3 border border-white text-white text-[12px] flex items-center justify-center gap-2">
-                        <img
-                            src="https://img.icons8.com/?size=100&id=38977&format=png&color=ffffff"
-                            class="w-3.5 h-3.5">
-                        <span>Chat</span>
-                    </button>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="bg-white rounded-t-[10px] -mt-10 relative z-30">
-        <div class="flex h-[56px] border-b">
-            <button
-                onclick="showToko(this)"
-                class="tab-btn flex-1 text-[#DF414F] relative font-medium">
-                Toko
-                <div class="tab-indicator absolute bottom-0 left-0 w-full h-[2px] bg-[#DF414F]"></div>
-            </button>
-
-            <button
-                onclick="showProduk(this)"
-                class="tab-btn flex-1 text-gray-600 relative">
-                Produk
-            </button>
-
-            <button
-                onclick="showKategori(this)"
-                class="tab-btn flex-1 text-gray-600 relative">
-                Kategori
-            </button>
-
-            <button
-                onclick="showUlasan(this)"
-                class="tab-btn flex-1 text-gray-600 relative">
-                Ulasan
-            </button>
-        </div>
-
-        <div id="page-slider" class="flex overflow-hidden p-1 bg-gray-100 gap-1 w-full">
-
-            <div id="toko" class="w-full flex-shrink-0 p-3 bg-white rounded-xl">
-                <div class="flex justify-between mb-7">
-                    <h3 class="text-[18px] font-medium">
-                        Kamu Mungkin Suka
-                    </h3>
-                    <button onclick="window.location.href='/AppNorthMall'"
-                        class="text-[#DF414F] text-sm flex items-center gap-1">
-                        <span>Lihat Semua</span>
-                        <img
-                            src="https://img.icons8.com/?size=100&id=AgsBKswRnV1i&format=png&color=DF414F"
-                            class="w-3 h-3">
-                    </button>
-                </div>
-
-                <section class="md:max-w-7xl md:bg-white -mt-8 md:mt-5 mx-auto md:px-6 py-10 md:mb-4">
-
-                    <div class="py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
-
-                        <div class="relative">
-
-                            <div id="product-grid-recom" class="flex gap-1 overflow-x-auto scroll-smooth scrollbar-hide py-2">
-
-                            </div>
-
-                            <button id="slide-left"
-                                class="flex absolute left-0 top-1/2 -translate-y-1/2 z-999 w-10 h-10 bg-white shadow-lg border items-center justify-center hover:bg-gray-50">
-                                <img src="https://img.icons8.com/?size=100&id=1806&format=png&color=DF414F" class="w-5 h-5" loading="lazy">
-                            </button>
-
-                            <button id="slide-right"
-                                class="flex absolute right-0 top-1/2 -translate-y-1/2 z-999 w-10 h-10 bg-white shadow-lg border items-center justify-center hover:bg-gray-50">
-                                <img src="https://img.icons8.com/?size=100&id=61&format=png&color=DF414F" class="w-5 h-5" loading="lazy">
-                            </button>
-
-                        </div>
-                    </div>
-
-                    <!-- <div class="grid grid-cols-2 gap-1">
-
-                        <div class="col-span-2">
-                            <img
-                                src="https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5e - Diedit.png"
-                                class="w-full h-full object-cover border"
-                                alt="Banner 1">
-                        </div>
-                        <div>
-                            <img
-                                src="https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5f - Diedit.png"
-                                class="w-full h-full object-cover border"
-                                alt="Banner 2">
-                        </div>
-                        <div>
-                            <img
-                                src="https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5g - Diedit.png"
-                                class="w-full h-full object-cover border"
-                                alt="Banner 3">
-                        </div>
-
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-1 mt-1">
-
-                        <div>
-                            <img
-                                src="https://nl.hostinesia.my.id/public/image/file_00000000ef208207976d7142cfb265d1.png"
-                                class="w-full h-full object-cover"
-                                alt="Banner 2">
-                        </div>
-                        <div>
-                            <img
-                                src="https://nl.hostinesia.my.id/public/image/file_000000006d9482079c09b978b8dee8d3.png"
-                                class="w-full h-full object-cover"
-                                alt="Banner 3">
-                        </div>
-
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-1 mt-1">
-
-                        <div>
-                            <img
-                                src="https://nl.hostinesia.my.id/public/image/Tak berjudul11_20260806235905.jpg"
-                                class="w-full h-full object-cover"
-                                alt="Banner 2">
-                        </div>
-
-                    </div> -->
-
-                </section>
-
-            </div>
-
-            <div id="produk" class="hidden w-full flex-shrink-0 p-3 bg-white rounded-xl">
-                <section class="md:max-w-7xl md:bg-white md:mt-5 mx-auto md:px-6 py-10 md:mb-4">
-
-                    <div class="py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
-
-                        <div id="product-grid" class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
-
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <div id="kategori" class="hidden w-full flex-shrink-0 p-3 bg-white rounded-xl">
-                <section class="md:max-w-7xl md:bg-white md:mt-5 mx-auto md:px-6 py-10 md:mb-4">
-
-                    <div class="py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
-
-                        <div id="kategori-grids" class="w-full"></div>
-                    </div>
-                </section>
-            </div>
-
-            <div id="ulasan" class="hidden w-full flex-shrink-0 px-3 bg-white rounded-xl">
-                <section class="md:max-w-7xl md:bg-white md:mt-5 mx-auto md:px-6 py-2 md:mb-4">
-
-                    <div class="py-4 -mt-[45px] md:mt-0 md:px-0 md:py-0">
-
-                        <div id="ulasan-reviews" class="w-full">
-                            <div class="text-center text-gray-400 text-sm py-10">Memuat ulasan...</div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </div>
-    </div>
+<div class="absolute top-4 left-1 right-4 flex items-center gap-2">
+<a href="/">
+<img
+src="https://img.icons8.com/?size=100&id=357&format=png&color=ffffff"
+class="w-8 h-8"
+/>
+</a>
+<div
+id="store-search-bar"
+class="flex-1 h-[30px] bg-white/20 backdrop-blur-sm flex gap-1 items-center px-3 relative"
+>
+<img
+src="https://img.icons8.com/?size=100&id=HNqs6ySvgu0d&format=png&color=ffffff"
+class="w-4 h-4"
+/>
+<div class="relative flex-1 h-full overflow-hidden">
+<input
+id="main-search"
+type="text"
+class="w-full h-full bg-transparent text-white outline-none text-sm relative z-10"
+/>
+<div
+id="desktop-placeholder-wrapper"
+class="absolute left-0 top-0 h-full flex items-center pointer-events-none text-white/70 text-sm whitespace-nowrap"
+>
+<span id="desktop-placeholder-text"> Cari di Toko </span>
+</div>
+</div>
+</div>
+<button id="btn-share">
+<img
+src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=ffffff"
+class="w-5 h-5"
+/>
+</button>
 </div>
 
-    <div id="global-loader"
-        class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
-        <div class="loader-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    </div>
+<div class="absolute top-[85px] left-4 right-4">
+<div class="flex justify-between">
+<div class="flex">
+<div class="relative">
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
+class="w-[65px] h-[65px] rounded-full border-[1px] object-cover"
+/>
+<div
+class="absolute -bottom-0 left-1/2 -translate-x-1/2 bg-[#DF414F] text-white text-[11px] font-semibold h-[18px] px-2 badge-name flex items-center whitespace-nowrap"
+style="box-shadow: 0 -8px 5px rgba(99, 28, 34, 0.103)"
+>
+Mall | ORI
+</div>
+</div>
+<div class="ml-3 mt-2 text-white">
+<h2 class="text-[18px]">Northpers Official</h2>
+<div class="flex items-center text-sm">
+<div class="flex items-center gap-1">
+<img
+src="https://img.icons8.com/?size=100&id=8ggStxqyboK5&format=png&color=DF414F"
+class="w-3.5 h-3.5"
+/>
+<span>4.9</span>
+</div>
+<span class="mx-2 opacity-70">|</span>
+<span id="followers-count">10Rb+ Pengikut</span>
+</div>
+</div>
+</div>
 
-    <div
-        id="modal-search-result"
-        class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 shadow-lg z-[9999] max-h-72 overflow-y-auto">
-    </div>
+<div class="flex flex-col gap-2">
+<button
+id="follow-btn"
+class="h-[30px] px-3 border border-white text-white text-[12px] flex items-center justify-center gap-2"
+>
+<img
+src="https://img.icons8.com/?size=100&id=11153&format=png&color=ffffff"
+class="w-3.5 h-3.5"
+/>
+<span>Ikuti</span>
+</button>
+<button
+onclick="window.location.href = '/AppNorthChatStore'"
+class="h-[30px] px-3 border border-white text-white text-[12px] flex items-center justify-center gap-2"
+>
+<img
+src="https://img.icons8.com/?size=100&id=38977&format=png&color=ffffff"
+class="w-3.5 h-3.5"
+/>
+<span>Chat</span>
+</button>
+</div>
+</div>
+</div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="/src/services/AppNorthStorageConfig.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthScript.js?v=0000v12sec"></script>
-    <script src="/java/AppNorthGlobalLoader.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthCatalog.js?v=0000v58productreport"></script>
-    <script src="/java/AppNorthStore.js?v=0000v11sec"></script>
+<div class="bg-white rounded-t-[10px] -mt-10 relative z-30">
+<div class="flex h-[56px] border-b">
+<button
+onclick="showToko(this)"
+class="tab-btn flex-1 text-[#DF414F] relative font-medium"
+>
+Toko
+<div
+class="tab-indicator absolute bottom-0 left-0 w-full h-[2px] bg-[#DF414F]"
+></div>
+</button>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (typeof window.renderNorthlineGridsAll === 'function') window.renderNorthlineGridsAll();
-        });
-        const chatToggleMobile = document.getElementById('chat-toggle-mobile');
-        const chatToggleDekstop = document.getElementById('chat-toggle-dekstop');
-        const chatWidget = document.getElementById('chat-widget');
-        const chatClose = document.getElementById('chat-close');
+<button
+onclick="showProduk(this)"
+class="tab-btn flex-1 text-gray-600 relative"
+>
+Produk
+</button>
 
-        if (chatToggleMobile) {
-            chatToggleMobile.onclick = function () {
-                if (typeof hideChatNotification === 'function') hideChatNotification();
-                if (!chatWidget) return;
-                chatWidget.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
-                chatWidget.classList.add('scale-100', 'opacity-100');
-            };
-        }
+<button
+onclick="showKategori(this)"
+class="tab-btn flex-1 text-gray-600 relative"
+>
+Kategori
+</button>
 
-        if (chatToggleDekstop) {
-            chatToggleDekstop.onclick = function () {
-                if (typeof hideChatNotification === 'function') hideChatNotification();
-                if (!chatWidget) return;
-                chatWidget.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
-                chatWidget.classList.add('scale-100', 'opacity-100');
-            };
-        }
+<button
+onclick="showUlasan(this)"
+class="tab-btn flex-1 text-gray-600 relative"
+>
+Ulasan
+</button>
+</div>
 
-        if (chatClose) {
-            chatClose.onclick = function () {
-                if (!chatWidget) return;
-                chatWidget.classList.remove('scale-100', 'opacity-100');
-                chatWidget.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
-            };
-        }
-        function animateButton() {
-            chatToggle.animate([
-                {
-                    transform: 'scale(1) rotate(0deg)'
-                },
-                {
-                    transform: 'scale(.85) rotate(-15deg)'
-                },
-                {
-                    transform: 'scale(1) rotate(0deg)'
-                }
-            ], {
-                duration: 250,
-                easing: 'ease-out'
-            });
-        }
-        function showChatNotification() {
-            const dot = document.getElementById('chat-notification') || document.getElementById('chat-notification-store');
-            if (dot && !chatWidget.classList.contains('scale-100')) {
-                dot.classList.remove('hidden');
-            }
-        }
-        function hideChatNotification() {
-            const dot = document.getElementById('chat-notification') || document.getElementById('chat-notification-store');
-            if (dot) dot.classList.add('hidden');
-        }
-        const slider = document.getElementById("product-grid-recom") || document.getElementById("product-grid");
-        document.getElementById("slide-right").onclick = () => {
-            slider.scrollBy({
-                left: 200,
-                behavior: "smooth"
-            });
-        };
-        document.getElementById("slide-left").onclick = () => {
-            slider.scrollBy({
-                left: -200,
-                behavior: "smooth"
-            });
-        };
-        function showProduk(button) {
-            document.getElementById("produk").classList.remove("hidden");
-            const kategori = document.getElementById("kategori");
-            if (kategori) kategori.classList.add("hidden");
-            scrollToSection("produk", button);
-        }
-        function showKategori(button) {
-            document.getElementById("kategori").classList.remove("hidden");
-            const produk = document.getElementById("produk");
-            if (produk) produk.classList.add("hidden");
-            const ulasan = document.getElementById("ulasan");
-            if (ulasan) ulasan.classList.add("hidden");
-            if (typeof window.renderNorthlineCategoryGrids === 'function') window.renderNorthlineCategoryGrids();
-            scrollToSection("kategori", button);
-        }
-        function showUlasan(button) {
-            document.getElementById("ulasan").classList.remove("hidden");
-            const produk = document.getElementById("produk");
-            if (produk) produk.classList.add("hidden");
-            const kategori = document.getElementById("kategori");
-            if (kategori) kategori.classList.add("hidden");
-            if (typeof window.renderNorthlineReviews === 'function') window.renderNorthlineReviews();
-            scrollToSection("ulasan", button);
-        }
-        function showToko(button) {
-            document.getElementById("produk").classList.add("hidden");
-            const kategori = document.getElementById("kategori");
-            if (kategori) kategori.classList.add("hidden");
-            const ulasan = document.getElementById("ulasan");
-            if (ulasan) ulasan.classList.add("hidden");
-            scrollToSection("toko", button);
-        }
-    </script>
+<div
+id="page-slider"
+class="flex overflow-hidden p-1 bg-gray-100 gap-1 w-full"
+>
+<div id="toko" class="w-full flex-shrink-0 p-3 bg-white rounded-xl">
+<div class="flex justify-between mb-7">
+<h3 class="text-[18px] font-medium">Kamu Mungkin Suka</h3>
+<button
+onclick="window.location.href = '/AppNorthMall'"
+class="text-[#DF414F] text-sm flex items-center gap-1"
+>
+<span>Lihat Semua</span>
+<img
+src="https://img.icons8.com/?size=100&id=AgsBKswRnV1i&format=png&color=DF414F"
+class="w-3 h-3"
+/>
+</button>
+</div>
+
+<section
+class="md:max-w-7xl md:bg-white -mt-8 md:mt-5 mx-auto md:px-6 py-10 md:mb-4"
+>
+<div class="py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
+<div class="relative">
+<div
+id="product-grid-recom"
+class="flex gap-1 overflow-x-auto scroll-smooth scrollbar-hide py-2"
+></div>
+
+<button
+id="slide-left"
+class="flex absolute left-0 top-1/2 -translate-y-1/2 z-999 w-10 h-10 bg-white shadow-lg border items-center justify-center hover:bg-gray-50"
+>
+<img
+src="https://img.icons8.com/?size=100&id=1806&format=png&color=DF414F"
+class="w-5 h-5"
+loading="lazy"
+/>
+</button>
+
+<button
+id="slide-right"
+class="flex absolute right-0 top-1/2 -translate-y-1/2 z-999 w-10 h-10 bg-white shadow-lg border items-center justify-center hover:bg-gray-50"
+>
+<img
+src="https://img.icons8.com/?size=100&id=61&format=png&color=DF414F"
+class="w-5 h-5"
+loading="lazy"
+/>
+</button>
+</div>
+</div>
+</section>
+</div>
+
+<div
+id="produk"
+class="hidden w-full flex-shrink-0 p-3 bg-white rounded-xl"
+>
+<section
+class="md:max-w-7xl md:bg-white md:mt-5 mx-auto md:px-6 py-10 md:mb-4"
+>
+<div class="py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
+<div
+id="product-grid"
+class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start"
+></div>
+</div>
+</section>
+</div>
+
+<div
+id="kategori"
+class="hidden w-full flex-shrink-0 p-3 bg-white rounded-xl"
+>
+<section
+class="md:max-w-7xl md:bg-white md:mt-5 mx-auto md:px-6 py-10 md:mb-4"
+>
+<div class="py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
+<div id="kategori-grids" class="w-full"></div>
+</div>
+</section>
+</div>
+
+<div
+id="ulasan"
+class="hidden w-full flex-shrink-0 px-3 bg-white rounded-xl"
+>
+<section
+class="md:max-w-7xl md:bg-white md:mt-5 mx-auto md:px-6 py-2 md:mb-4"
+>
+<div class="py-4 -mt-[45px] md:mt-0 md:px-0 md:py-0">
+<div id="ulasan-reviews" class="w-full">
+<div class="text-center text-gray-400 text-sm py-10">
+Memuat ulasan...
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</div>
+
+<div
+id="global-loader"
+class="hidden fixed inset-0 z-[99999] flex items-center justify-center bg-white/10 backdrop-blur-lg"
+>
+<div class="gl-morph">
+<span class="d1"><i></i></span><span class="d2"><i></i></span
+><span class="d3"><i></i></span>
+</div>
+</div>
+
+<div
+id="modal-search-result"
+class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 shadow-lg z-[9999] max-h-72 overflow-y-auto"
+></div>
+
+<div class="hidden" aria-hidden="true">
+<input id="mobile-search" type="text" />
+<div id="search-placeholder-wrapper">
+<span id="search-placeholder-text"></span>
+</div>
+<div id="mobile-search-dropdown" class="hidden">
+<div id="mobile-search-list"></div>
+</div>
+<input
+type="file"
+accept="image/*"
+capture="environment"
+id="mobile-search-camera-input"
+/>
+</div>
+
+<div
+id="ios-warning-modal"
+class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999] translate-y-[-120%] opacity-0 transition-all duration-500 ease-out"
+>
+<div
+id="notif-card"
+class="w-[346px] mt-3 px-4 py-3 bg-white backdrop-blur-md shadow-xl flex items-center gap-3 cursor-grab active:cursor-grabbing"
+>
+<img
+src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
+class="w-8 h-8"
+loading="lazy"
+/>
+<div class="flex-1 min-w-0 text-white">
+<div class="flex justify-between items-center">
+<h3 id="ios-modal-title" class="text-[13px] text-black">
+Northpers
+</h3>
+<span
+id="notif-time"
+class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1"
+>
+Just now
+<img
+id="arrow"
+src="https://img.icons8.com/?size=100&id=40021&format=png&color=DF414F"
+class="w-2 h-2 transition-transform duration-200"
+loading="lazy"
+/>
+</span>
+</div>
+<p
+id="ios-modal-message"
+class="text-[11px] text-gray-500 truncate w-full"
+>
+Message...
+</p>
+</div>
+</div>
+</div>
+
+<div
+id="search-results-dropdown"
+class="hidden fixed bg-white border shadow-xl overflow-y-auto overscroll-contain"
+style="z-index: 99999; max-height: 60vh"
+>
+<div id="search-results-list" class="p-1 divide-y divide-gray-100"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/java/AppNorthScript.js?v=20261110-no-button-loading"></script>
+<script src="/java/AppNorthGlobalLoader.js?v=store-data-loader-v2"></script>
+<script src="/java/AppNorthCatalog.js?v=nladmin-20261121"></script>
+<script src="/src/services/AppNorthNotification.js?v=0000obf1"></script>
+<script src="/java/AppNorthPayment.js?v=0000obf6"></script>
+<script src="/src/services/AppNorthSearch.js?v=0000obf3"></script>
+<script src="/java/AppNorthStore.js?v=0000obf2"></script>
+
+<script>
+((function (_0x5ef0b0, _0x584b44) {
+const _0x2cbc20 = {
+_0x343ab9: 0x1a8,
+_0xb46063: 0x1c7,
+_0x5a22e8: 0x1b3,
+_0x1df714: 0x1b0,
+_0x299461: 0x1bf,
+_0x1df2a7: 0x1bc,
+_0x4d4afd: 0x1c8,
+},
+_0x55bca6 = _0x484e,
+_0x152756 = _0x5ef0b0();
+while (!![]) {
+try {
+const _0x1bde97 =
+(parseInt(_0x55bca6(_0x2cbc20._0x343ab9)) /
+(0x40 * 0x59 + 0x161 * 0x1 + 0x7e * -0x30)) *
+(-parseInt(_0x55bca6(_0x2cbc20._0xb46063)) /
+(0xf71 + 0x6 * -0x365 + 0x4ef)) +
+parseInt(_0x55bca6(_0x2cbc20._0x5a22e8)) /
+(0x1581 + -0x124c + 0x1 * -0x332) +
+parseInt(_0x55bca6(0x1c0)) /
+(0x62b * -0x4 + -0x1 * -0x9bf + 0xef1) +
+-parseInt(_0x55bca6(0x1b7)) / (-0x769 + -0x24d6 + 0x2c44) +
+(-parseInt(_0x55bca6(0x1b2)) / (0x5 * -0x6cd + 0x1d17 + 0x4f0)) *
+(-parseInt(_0x55bca6(_0x2cbc20._0x1df714)) /
+(-0xa1a * -0x3 + 0x1071 + -0x2eb8)) +
+(-parseInt(_0x55bca6(_0x2cbc20._0x299461)) /
+(-0x114a + -0xdb7 + 0x46f * 0x7)) *
+(-parseInt(_0x55bca6(_0x2cbc20._0x1df2a7)) /
+(-0x18 * -0xaf + -0x4 * -0x1ee + 0x371 * -0x7)) +
+(-parseInt(_0x55bca6(_0x2cbc20._0x4d4afd)) /
+(0x371 * 0x5 + -0x182 + -0xfa9)) *
+(parseInt(_0x55bca6(0x1c2)) /
+(0x15c + 0x2 * -0x1141 + 0x2131 * 0x1));
+if (_0x1bde97 === _0x584b44) break;
+else _0x152756["push"](_0x152756["shift"]());
+} catch (_0xa7cbb4) {
+_0x152756["push"](_0x152756["shift"]());
+}
+}
+})(_0x59d5, -0x2 * 0x30f18 + -0x2a700 + -0x16 * -0xa29a),
+(function () {
+const _0x5d0918 = { _0x202ab4: 0x1ba },
+_0x4b16b3 = {
+_0x335cd2: 0x1b8,
+_0x4d5a64: 0x1c4,
+_0x12241c: 0x1ac,
+_0x88a260: 0x1ae,
+_0x5b638c: 0x1a7,
+},
+_0x4e1850 = {
+_0x1967b9: 0x1be,
+_0x35db00: 0x1a5,
+_0x5236bc: 0x1be,
+_0x297967: 0x1b1,
+},
+_0xca2bcd = _0x484e,
+_0x2ac371 = {
+cMPPc: function (_0x8358fd, _0x36c9d0) {
+return _0x8358fd + _0x36c9d0;
+},
+LehFz: _0xca2bcd(0x1ab),
+XFGwQ: "store-se" + _0xca2bcd(0x1bd),
+mejlX: function (_0x3878fb) {
+return _0x3878fb();
+},
+EKDgi: function (_0x1dbd86, _0x3e46ec) {
+return _0x1dbd86 === _0x3e46ec;
+},
+VNZFe: _0xca2bcd(0x1a6),
+};
+function _0x3ef200() {
+const _0x35c40a = _0xca2bcd,
+_0x574f23 = document[
+_0x35c40a(_0x4b16b3._0x335cd2) + _0x35c40a(0x1c4)
+](_0x2ac371["XFGwQ"]),
+_0x41c0fa = document[
+_0x35c40a(0x1b8) + _0x35c40a(_0x4b16b3._0x4d5a64)
+](
+_0x35c40a(_0x4b16b3._0x12241c) +
+_0x35c40a(0x1b6) +
+_0x35c40a(0x1aa),
+);
+if (!_0x574f23 || !_0x41c0fa) return;
+function _0x4d92f7() {
+const _0x3d551f = _0x35c40a,
+_0x35c683 =
+_0x574f23[_0x3d551f(0x1a9) + "ingClien" + "tRect"]();
+((_0x41c0fa[_0x3d551f(_0x4e1850._0x1967b9)]["top"] =
+_0x2ac371[_0x3d551f(0x1b4)](
+_0x35c683[_0x3d551f(_0x4e1850._0x35db00)],
+-0x3b * -0x67 + 0xbf * 0xd + -0x10b6 * 0x2,
+) + "px"),
+(_0x41c0fa[_0x3d551f(_0x4e1850._0x5236bc)][
+_0x3d551f(_0x4e1850._0x297967)
+] = _0x35c683[_0x3d551f(0x1b1)] + "px"),
+(_0x41c0fa[_0x3d551f(_0x4e1850._0x1967b9)][_0x3d551f(0x1ad)] =
+_0x35c683["width"] + "px"));
+}
+function _0x131446() {
+const _0x1cd96a = _0x35c40a;
+if (
+_0x41c0fa["classLis" + "t"][_0x1cd96a(0x1c6)](
+_0x2ac371[_0x1cd96a(0x1b9)],
+)
+)
+return;
+_0x4d92f7();
+}
+(window[_0x35c40a(_0x4b16b3._0x88a260) + _0x35c40a(0x1ba)](
+"resize",
+_0x4d92f7,
+),
+window["addEvent" + _0x35c40a(0x1ba)](
+_0x35c40a(0x1af),
+_0x131446,
+{ passive: !![], capture: !![] },
+),
+new MutationObserver(_0x131446)[_0x35c40a(0x1b5)](_0x41c0fa, {
+attributes: !![],
+attributeFilter: [_0x35c40a(0x1bb)],
+}),
+_0x2ac371[_0x35c40a(_0x4b16b3._0x5b638c)](_0x4d92f7));
+}
+_0x2ac371[_0xca2bcd(0x1c5)](
+document["readySta" + "te"],
+_0x2ac371["VNZFe"],
+)
+? document["addEvent" + _0xca2bcd(_0x5d0918._0x202ab4)](
+_0xca2bcd(0x1c1) + _0xca2bcd(0x1c3),
+_0x3ef200,
+)
+: _0x3ef200();
+})());
+function _0x484e(_0x492b1b, _0x4ccac4) {
+_0x492b1b = _0x492b1b - (0x6e * 0x41 + 0x1030 + -0x2a79);
+const _0x3efe15 = _0x59d5();
+let _0x22a69a = _0x3efe15[_0x492b1b];
+if (_0x484e["pUychJ"] === undefined) {
+var _0x2ac371 = function (_0x36c9d0) {
+const _0x3878fb =
+"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
+let _0x1dbd86 = "",
+_0x3e46ec = "";
+for (
+let _0x574f23 = 0xd8c + 0x257e * 0x1 + -0x1985 * 0x2,
+_0x41c0fa,
+_0x4d92f7,
+_0x131446 = 0x1d4b * -0x1 + -0x7cc * -0x3 + -0x5e7 * -0x1;
+(_0x4d92f7 = _0x36c9d0["charAt"](_0x131446++));
+~_0x4d92f7 &&
+((_0x41c0fa =
+_0x574f23 % (0x10d * 0x23 + -0x23a2 * 0x1 + -0x121)
+? _0x41c0fa * (0x3d0 + -0x18 * -0xe + -0x4e0) + _0x4d92f7
+: _0x4d92f7),
+_0x574f23++ % (0x1337 + 0x5 * -0x199 + -0xb36))
+? (_0x1dbd86 += String["fromCharCode"](
+(-0x1c74 + 0x3 * 0x295 + 0x15b4) &
+(_0x41c0fa >>
+((-(0xe82 * -0x1 + 0x4 * -0x31c + 0x1af4) * _0x574f23) &
+(-0x1 * -0x18df + 0x78 * -0x28 + 0xdf * -0x7))),
+))
+: 0x7 * 0x4be + -0x1c05 * -0x1 + -0x3d37 * 0x1
+) {
+_0x4d92f7 = _0x3878fb["indexOf"](_0x4d92f7);
+}
+for (
+let _0x35c683 = -0x1fad + -0x9 * 0x2cc + 0x3f * 0xe7,
+_0x198b70 = _0x1dbd86["length"];
+_0x35c683 < _0x198b70;
+_0x35c683++
+) {
+_0x3e46ec +=
+"%" +
+("00" +
+_0x1dbd86["charCodeAt"](_0x35c683)["toString"](
+0x13 * -0x18d + -0x187b * 0x1 + 0x3602,
+))["slice"](-(0x47f * -0x2 + 0x1 * 0x6e1 + 0x21f));
+}
+return decodeURIComponent(_0x3e46ec);
+};
+((_0x484e["ORREuw"] = _0x2ac371),
+(_0x484e["pmDVyo"] = {}),
+(_0x484e["pUychJ"] = !![]));
+}
+const _0x3ef200 = _0x3efe15[0x79d * -0x5 + 0x944 * 0x1 + 0x1ccd];
+_0x484e["FBHeKY"] !== _0x3ef200 &&
+((_0x484e["pmDVyo"] = {}), (_0x484e["FBHeKY"] = _0x3ef200));
+const _0x8358fd = _0x484e["pmDVyo"][_0x492b1b];
+return (
+_0x8358fd === undefined
+? ((_0x22a69a = _0x484e["ORREuw"](_0x22a69a)),
+(_0x484e["pmDVyo"][_0x492b1b] = _0x22a69a))
+: (_0x22a69a = _0x8358fd),
+_0x22a69a
+);
+}
+function _0x59d5() {
+const _0x19d5e7 = [
+"mJu4ntmXmhLmvwnNAG",
+"z2v0rwXLBwu",
+"tgvOrNO",
+"tgLZDgvUzxi",
+"y2XHC3m",
+"mJG1mdeWmMDiu01uta",
+"yxjJAc1Iyxi",
+"C3r5Bgu",
+"ofjurMzhAq",
+"mtK0ntu3mNnRD2PNvq",
+"re9nq29UDgu",
+"mZnst0D2CKW",
+"BNrmB2fKzwq",
+"BNrcEuLK",
+"ruTez2K",
+"y29UDgfPBNm",
+"mJjfC3bduM8",
+"mZi4mZbTEKLRzge",
+"yM90Dg9T",
+"Bg9HzgLUzW",
+"BwvQBfG",
+"mZK0uLH1zNvn",
+"z2v0qM91BMq",
+"CM9Wzg93BG",
+"AgLKzgvU",
+"C2vHCMnOlxi",
+"D2LKDgG",
+"ywrKrxzLBNq",
+"C2nYB2XS",
+"mJuXm0LqEwDdDa",
+"BgvMDa",
+"nJy2shv0zwnW",
+"odC5odDSuvDLBwq",
+"y01qugm",
+"B2jZzxj2zq",
+"zxn1BhrZlwq",
+];
+_0x59d5 = function () {
+return _0x19d5e7;
+};
+return _0x59d5();
+}
+</script>
+
+<script>
+const _0x13dd3a = _0x479a;
+((function (_0x43d6c5, _0x394856) {
+const _0x2d58ef = {
+_0x46b127: 0x199,
+_0x5633d2: 0x182,
+_0x5098e8: 0x16e,
+_0x268205: 0x196,
+_0x22f935: 0x1de,
+_0x2bbfac: 0x189,
+_0x4fb9d9: 0x165,
+_0x35a87b: 0x186,
+},
+_0x1d9a07 = _0x479a,
+_0x3e865f = _0x43d6c5();
+while (!![]) {
+try {
+const _0x3e1fd1 =
+-parseInt(_0x1d9a07(_0x2d58ef._0x46b127)) /
+(-0x1 * 0x829 + -0xcc + 0x8f6) +
+(parseInt(_0x1d9a07(_0x2d58ef._0x5633d2)) /
+(-0x1997 + -0x1 * -0x25be + -0xc25 * 0x1)) *
+(parseInt(_0x1d9a07(_0x2d58ef._0x5098e8)) /
+(0x1694 + -0x1 * 0x307 + 0x52 * -0x3d)) +
+parseInt(_0x1d9a07(0x1c5)) /
+(0x3f * -0x98 + -0x1cc4 + -0x2c2 * -0x18) +
+(parseInt(_0x1d9a07(0x1d1)) / (-0x1c50 + 0x167e + 0x5d7 * 0x1)) *
+(parseInt(_0x1d9a07(_0x2d58ef._0x268205)) /
+(0x5 * 0x4aa + -0x4e9 + -0x1263)) +
+(-parseInt(_0x1d9a07(_0x2d58ef._0x22f935)) /
+(-0x1 * 0x128f + 0x16e9 + -0x453)) *
+(parseInt(_0x1d9a07(0x1e5)) / (0xa89 + 0x25b4 + -0x3035)) +
+(-parseInt(_0x1d9a07(_0x2d58ef._0x2bbfac)) /
+(-0x835 * -0x3 + -0x536 + 0x3e * -0x50)) *
+(-parseInt(_0x1d9a07(_0x2d58ef._0x4fb9d9)) /
+(-0x8 * -0x29d + 0x1a3f + -0x2f1d)) +
+parseInt(_0x1d9a07(_0x2d58ef._0x35a87b)) /
+(-0x1 * -0x1e07 + -0xd5a + -0x10a2 * 0x1);
+if (_0x3e1fd1 === _0x394856) break;
+else _0x3e865f["push"](_0x3e865f["shift"]());
+} catch (_0x419d2f) {
+_0x3e865f["push"](_0x3e865f["shift"]());
+}
+}
+})(_0x28fa, -0x1 * -0x35f6b + -0x1 * 0x12d33 + 0x9353e * 0x1),
+(window[_0x13dd3a(0x178) + _0x13dd3a(0x1c3)] = function (
+_0x138482,
+_0x2a258b,
+) {
+const _0x5904af = {
+_0x14ad30: 0x195,
+_0x4b56ce: 0x19b,
+_0x3b52ed: 0x167,
+_0x1ed1ee: 0x172,
+_0x20b32d: 0x193,
+_0x5bd682: 0x1d0,
+_0x51bb34: 0x1e6,
+_0x5de970: 0x194,
+_0x4e2f07: 0x171,
+_0x1d523a: 0x1af,
+_0x365a40: 0x1e1,
+_0x483fa0: 0x1d8,
+_0xf9314c: 0x18d,
+_0x2f2244: 0x1ca,
+_0x27a78d: 0x1b6,
+_0x49bc2f: 0x192,
+_0x36277a: 0x1d3,
+_0x3f7307: 0x1b5,
+_0x3ed144: 0x1d5,
+_0x47fd55: 0x1a6,
+_0x155479: 0x169,
+_0x1faedf: 0x19d,
+_0x3af7b0: 0x1df,
+_0x240d70: 0x1a7,
+_0x20e6ae: 0x1b8,
+_0xb3dfc8: 0x18a,
+_0x53adbf: 0x1ae,
+_0x5751c0: 0x179,
+},
+_0x576ac5 = {
+_0x32e4fb: 0x1b4,
+_0x3e415b: 0x1d2,
+_0x1a24ed: 0x16d,
+},
+_0x4345f5 = { _0x2b99e3: 0x163, _0x2babb2: 0x163 },
+_0x33c1d9 = _0x13dd3a,
+_0x41e8e5 = {
+RHsGP: _0x33c1d9(_0x5904af._0x14ad30),
+TBMPE: _0x33c1d9(_0x5904af._0x4b56ce) + _0x33c1d9(0x19c),
+LzUUs: _0x33c1d9(0x188) + _0x33c1d9(_0x5904af._0x3b52ed) + "iv",
+bXiNT: _0x33c1d9(0x161) + _0x33c1d9(_0x5904af._0x1ed1ee),
+GhIRF: ".tab-btn",
+ozXox:
+_0x33c1d9(_0x5904af._0x20b32d) + _0x33c1d9(_0x5904af._0x5bd682),
+lcOaO: _0x33c1d9(_0x5904af._0x51bb34) + _0x33c1d9(0x1dd),
+rRPmv:
+_0x33c1d9(0x176) +
+"cator\x20ab" +
+"solute\x20b" +
+"ottom-0\x20" +
+_0x33c1d9(0x1aa) +
+_0x33c1d9(0x184) +
+_0x33c1d9(0x1ce) +
+"-[#DF414" +
+"F]",
+vrHAV: _0x33c1d9(_0x5904af._0x5de970) + "ky",
+UAQoP: function (_0x11330b, _0x31ae21) {
+return _0x11330b + _0x31ae21;
+},
+rqSez: function (_0xee2d52, _0x11ccda) {
+return _0xee2d52 + _0x11ccda;
+},
+PSVcS: function (_0x4de658, _0x9d8e56) {
+return _0x4de658 > _0x9d8e56;
+},
+},
+_0x3e9997 = document["getEleme" + "ntById"](_0x138482);
+if (!_0x3e9997) return;
+const _0x1a73cf = document[
+"querySel" + _0x33c1d9(_0x5904af._0x4e2f07)
+](_0x41e8e5[_0x33c1d9(_0x5904af._0x1d523a)]);
+_0x1a73cf["forEach"](function (_0x5f062b) {
+const _0x23bfc0 = _0x33c1d9;
+if (_0x5f062b === _0x3e9997)
+_0x5f062b[_0x23bfc0(_0x4345f5._0x2b99e3) + "t"]["remove"](
+_0x41e8e5["RHsGP"],
+);
+else
+_0x5f062b[_0x23bfc0(_0x4345f5._0x2babb2) + "t"][_0x23bfc0(0x1c2)](
+"hidden",
+);
+});
+const _0x4a2290 = document[
+_0x33c1d9(0x1c1) + _0x33c1d9(_0x5904af._0x365a40)
+](_0x41e8e5[_0x33c1d9(0x175)]);
+if (_0x4a2290)
+_0x4a2290[_0x33c1d9(0x1b7) + "ft"] = -0x223 * 0x1 + 0x334 + -0x111;
+document[_0x33c1d9(0x1b5) + _0x33c1d9(0x171)](
+_0x41e8e5[_0x33c1d9(_0x5904af._0x483fa0)],
+)[_0x33c1d9(0x1b1)](function (_0x10a924) {
+const _0x588c5c = _0x33c1d9;
+(_0x10a924[_0x588c5c(0x163) + "t"][_0x588c5c(_0x576ac5._0x32e4fb)](
+_0x588c5c(0x193) + _0x588c5c(0x1d0),
+_0x588c5c(0x1e6) + _0x588c5c(0x1dd),
+),
+_0x10a924["classLis" + "t"]["add"](
+_0x41e8e5[_0x588c5c(_0x576ac5._0x3e415b)],
+));
+const _0x13b09a = _0x10a924["querySel" + "ector"](
+_0x588c5c(_0x576ac5._0x1a24ed) + _0x588c5c(0x1a1),
+);
+if (_0x13b09a) _0x13b09a[_0x588c5c(0x1b4)]();
+});
+const _0x30b790 = {
+toko: 0x0,
+produk: 0x1,
+kategori: 0x2,
+ulasan: 0x3,
+},
+_0x50d4fb =
+_0x2a258b ||
+document["querySel" + _0x33c1d9(0x171)](
+_0x41e8e5[_0x33c1d9(_0x5904af._0x483fa0)],
+)[_0x30b790[_0x138482]];
+if (_0x50d4fb) {
+(_0x50d4fb["classLis" + "t"]["remove"](_0x41e8e5["TBMPE"]),
+_0x50d4fb[_0x33c1d9(0x163) + "t"][_0x33c1d9(0x1c2)](
+_0x41e8e5["ozXox"],
+_0x41e8e5[_0x33c1d9(0x183)],
+));
+const _0x12fd72 = document[
+"createEl" + _0x33c1d9(_0x5904af._0xf9314c)
+](_0x33c1d9(_0x5904af._0x2f2244));
+((_0x12fd72[_0x33c1d9(_0x5904af._0x27a78d) + "e"] =
+_0x41e8e5[_0x33c1d9(_0x5904af._0x49bc2f)]),
+_0x50d4fb[_0x33c1d9(_0x5904af._0x36277a) + _0x33c1d9(0x18f)](
+_0x12fd72,
+));
+}
+const _0x372b7b = document[
+_0x33c1d9(_0x5904af._0x3f7307) + _0x33c1d9(0x1a6)
+](_0x41e8e5[_0x33c1d9(_0x5904af._0x3ed144)]),
+_0x584cc7 = document["querySel" + _0x33c1d9(_0x5904af._0x47fd55)](
+_0x41e8e5[_0x33c1d9(0x1d8)],
+),
+_0xf4b664 = _0x584cc7
+? _0x584cc7[_0x33c1d9(_0x5904af._0x155479) + _0x33c1d9(0x18d)]
+: null,
+_0xc22746 = _0x41e8e5[_0x33c1d9(0x1a5)](
+_0x41e8e5["rqSez"](
+_0x372b7b
+? _0x372b7b["offsetHe" + _0x33c1d9(0x198)]
+: -0x228a + 0xd5c + 0x2 * 0xa97,
+_0xf4b664
+? _0xf4b664[_0x33c1d9(_0x5904af._0x1faedf) + "ight"]
+: -0x7f1 * 0x3 + -0x20d * 0x1 + 0x19e0,
+),
+0x471 * 0x5 + -0x1b0b + -0x1 * -0x4de,
+),
+_0xe8791e =
+_0x3e9997[
+"getBound" +
+_0x33c1d9(_0x5904af._0x3af7b0) +
+_0x33c1d9(_0x5904af._0x240d70)
+]()[_0x33c1d9(_0x5904af._0x20e6ae)] +
+window[_0x33c1d9(_0x5904af._0xb3dfc8) + "set"],
+_0x5f2661 = Math["max"](
+-0x200c + 0x1a8d * -0x1 + 0x3a99,
+_0xe8791e - _0xc22746,
+);
+_0x41e8e5[_0x33c1d9(0x1ab)](
+Math[_0x33c1d9(_0x5904af._0x53adbf)](
+window[_0x33c1d9(0x18a) + _0x33c1d9(0x1c7)] - _0x5f2661,
+),
+0xb * -0x141 + -0x2191 * 0x1 + 0x2f60,
+) &&
+window[_0x33c1d9(0x178)]({
+top: _0x5f2661,
+behavior: _0x33c1d9(_0x5904af._0x5751c0),
+});
+}),
+document[_0x13dd3a(0x1db) + "Listener"](
+_0x13dd3a(0x1e3) + _0x13dd3a(0x1ad),
+function () {
+const _0x2d661a = {
+_0x3dfe83: 0x1bf,
+_0x2b8dfc: 0x1a9,
+_0x9222c4: 0x1cc,
+_0x2a2112: 0x1a9,
+},
+_0x213544 = _0x13dd3a,
+_0x350c9a = { pDjGP: "function" };
+if (
+typeof window[
+_0x213544(_0x2d661a._0x3dfe83) +
+_0x213544(0x1a3) +
+_0x213544(_0x2d661a._0x2b8dfc)
+] === _0x350c9a[_0x213544(_0x2d661a._0x9222c4)]
+)
+window[
+"renderNo" + _0x213544(0x1a3) + _0x213544(_0x2d661a._0x2a2112)
+]();
+},
+));
+const chatToggleMobile = document[_0x13dd3a(0x1c1) + "ntById"](
+"chat-tog" + _0x13dd3a(0x1dc) + "le",
+),
+chatToggleDekstop = document["getEleme" + _0x13dd3a(0x1e1)](
+_0x13dd3a(0x1cb) + _0x13dd3a(0x197) + _0x13dd3a(0x1b8),
+),
+chatWidget = document[_0x13dd3a(0x1c1) + _0x13dd3a(0x1e1)](
+_0x13dd3a(0x18c) + _0x13dd3a(0x173),
+),
+chatClose = document[_0x13dd3a(0x1c1) + _0x13dd3a(0x1e1)](
+_0x13dd3a(0x177) + "se",
+);
+chatToggleMobile &&
+(chatToggleMobile[_0x13dd3a(0x191)] = function () {
+const _0x40a874 = {
+_0x3530c6: 0x1c0,
+_0x5ebac0: 0x187,
+_0x1e4a34: 0x174,
+_0x5ef7ae: 0x1a2,
+_0x32f2e5: 0x1d9,
+},
+_0xe0d6a2 = _0x13dd3a,
+_0x4c738b = {
+cfWZe: function (_0x3d0eb0, _0x549d89) {
+return _0x3d0eb0 === _0x549d89;
+},
+jqPHN: "function",
+pYbWL: function (_0x1c88e4) {
+return _0x1c88e4();
+},
+DWGAN: _0xe0d6a2(_0x40a874._0x3530c6),
+dXBMV:
+_0xe0d6a2(_0x40a874._0x5ebac0) +
+_0xe0d6a2(0x1e4) +
+_0xe0d6a2(0x17f),
+};
+if (
+_0x4c738b[_0xe0d6a2(0x1e0)](
+typeof hideChatNotification,
+_0x4c738b[_0xe0d6a2(0x1bc)],
+)
+)
+_0x4c738b[_0xe0d6a2(_0x40a874._0x1e4a34)](hideChatNotification);
+if (!chatWidget) return;
+(chatWidget["classLis" + "t"]["remove"](
+_0x4c738b[_0xe0d6a2(_0x40a874._0x5ef7ae)],
+"opacity-" + "0",
+_0x4c738b["dXBMV"],
+),
+chatWidget[_0xe0d6a2(0x163) + "t"][_0xe0d6a2(0x1c2)](
+_0xe0d6a2(_0x40a874._0x32f2e5) + "0",
+"opacity-" + _0xe0d6a2(0x185),
+));
+});
+chatToggleDekstop &&
+(chatToggleDekstop[_0x13dd3a(0x191)] = function () {
+const _0x540f76 = {
+_0x5b4019: 0x1a8,
+_0x31b2ec: 0x1d4,
+_0x3d8add: 0x1e4,
+_0x53344e: 0x17f,
+_0x55effe: 0x1d9,
+_0x46c2b7: 0x1e7,
+},
+_0x4600e8 = _0x13dd3a,
+_0x5bbda2 = {
+BMEkq: "function",
+JMncu: "opacity-" + "0",
+vLOGF: _0x4600e8(_0x540f76._0x5b4019) + _0x4600e8(0x185),
+};
+if (
+typeof hideChatNotification ===
+_0x5bbda2[_0x4600e8(_0x540f76._0x31b2ec)]
+)
+hideChatNotification();
+if (!chatWidget) return;
+(chatWidget[_0x4600e8(0x163) + "t"]["remove"](
+"scale-0",
+_0x5bbda2[_0x4600e8(0x166)],
+_0x4600e8(0x187) +
+_0x4600e8(_0x540f76._0x3d8add) +
+_0x4600e8(_0x540f76._0x53344e),
+),
+chatWidget[_0x4600e8(0x163) + "t"][_0x4600e8(0x1c2)](
+_0x4600e8(_0x540f76._0x55effe) + "0",
+_0x5bbda2[_0x4600e8(_0x540f76._0x46c2b7)],
+));
+});
+chatClose &&
+(chatClose[_0x13dd3a(0x191)] = function () {
+const _0x48270e = {
+_0x11842e: 0x1e4,
+_0x35c1ea: 0x17f,
+_0x419f02: 0x163,
+_0x3e2288: 0x1b3,
+_0x25736e: 0x17e,
+},
+_0x38702d = _0x13dd3a,
+_0x267c3d = {
+jElKJ: _0x38702d(0x1a8) + _0x38702d(0x185),
+QsoMX: _0x38702d(0x1c0),
+jxCEl:
+_0x38702d(0x187) +
+_0x38702d(_0x48270e._0x11842e) +
+_0x38702d(_0x48270e._0x35c1ea),
+};
+if (!chatWidget) return;
+(chatWidget[_0x38702d(_0x48270e._0x419f02) + "t"][_0x38702d(0x1b4)](
+"scale-10" + "0",
+_0x267c3d[_0x38702d(_0x48270e._0x3e2288)],
+),
+chatWidget[_0x38702d(0x163) + "t"][_0x38702d(0x1c2)](
+_0x267c3d[_0x38702d(_0x48270e._0x25736e)],
+_0x38702d(0x1a8) + "0",
+_0x267c3d["jxCEl"],
+));
+});
+function animateButton() {
+const _0x5d2a9d = {
+_0x5d20ad: 0x16a,
+_0x2385da: 0x18b,
+_0x492183: 0x16c,
+_0x3a1851: 0x1c9,
+},
+_0x40c258 = _0x13dd3a,
+_0xa45541 = {
+JLiQU: _0x40c258(0x1cd) + "\x20rotate(" + "0deg)",
+iBhaW: _0x40c258(_0x5d2a9d._0x5d20ad),
+};
+chatToggle[_0x40c258(_0x5d2a9d._0x2385da)](
+[
+{ transform: _0xa45541[_0x40c258(0x1bb)] },
+{
+transform:
+_0x40c258(_0x5d2a9d._0x492183) +
+"5)\x20rotat" +
+_0x40c258(0x168) +
+")",
+},
+{
+transform:
+_0x40c258(0x1cd) +
+_0x40c258(_0x5d2a9d._0x3a1851) +
+_0x40c258(0x17b),
+},
+],
+{ duration: 0xfa, easing: _0xa45541[_0x40c258(0x1bd)] },
+);
+}
+function _0x479a(_0x4e0af3, _0x1a233c) {
+_0x4e0af3 = _0x4e0af3 - (0x1c6a + 0x14d5 * 0x1 + 0x22d * -0x16);
+const _0x2ec074 = _0x28fa();
+let _0x5b02e5 = _0x2ec074[_0x4e0af3];
+if (_0x479a["uMKYYx"] === undefined) {
+var _0x1a2235 = function (_0xa7a32b) {
+const _0x15fe7c =
+"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
+let _0x4440ec = "",
+_0x49773a = "";
+for (
+let _0x94103 = 0x7ba * -0x1 + 0x3df * -0x2 + 0xf78,
+_0x49dd03,
+_0xe24b28,
+_0x53773b = 0x958 + 0x17 * -0xb + -0x85b * 0x1;
+(_0xe24b28 = _0xa7a32b["charAt"](_0x53773b++));
+~_0xe24b28 &&
+((_0x49dd03 =
+_0x94103 % (-0x9 * -0x18b + 0x14e * 0x14 + -0x27f7)
+? _0x49dd03 * (-0x2fb * -0x7 + 0x2 * -0x113f + 0xde1) +
+_0xe24b28
+: _0xe24b28),
+_0x94103++ % (0x1 * -0x1afa + 0x49 * 0x1b + -0xb * -0x1c1))
+? (_0x4440ec += String["fromCharCode"](
+(0x1d31 * 0x1 + 0x172f + 0x757 * -0x7) &
+(_0x49dd03 >>
+((-(-0x1 * 0x58e + 0x1136 * 0x2 + -0x1cdc) * _0x94103) &
+(-0x1f2e + -0x1cde + 0x3c12))),
+))
+: 0x133 * 0x1d + -0x1a2c + -0x89b
+) {
+_0xe24b28 = _0x15fe7c["indexOf"](_0xe24b28);
+}
+for (
+let _0x184c46 = -0x2135 + -0x89 * 0xb + 0x342 * 0xc,
+_0x44365b = _0x4440ec["length"];
+_0x184c46 < _0x44365b;
+_0x184c46++
+) {
+_0x49773a +=
+"%" +
+("00" +
+_0x4440ec["charCodeAt"](_0x184c46)["toString"](
+0x870 + 0xb99 + -0x13f9,
+))["slice"](-(0x41 + -0x82 + 0x43));
+}
+return decodeURIComponent(_0x49773a);
+};
+((_0x479a["gVKgQM"] = _0x1a2235),
+(_0x479a["vCeaUE"] = {}),
+(_0x479a["uMKYYx"] = !![]));
+}
+const _0x2bdb57 = _0x2ec074[-0xfb * 0x16 + -0x18fe + 0x2e90];
+_0x479a["jXGoqo"] !== _0x2bdb57 &&
+((_0x479a["vCeaUE"] = {}), (_0x479a["jXGoqo"] = _0x2bdb57));
+const _0xcdf11f = _0x479a["vCeaUE"][_0x4e0af3];
+return (
+_0xcdf11f === undefined
+? ((_0x5b02e5 = _0x479a["gVKgQM"](_0x5b02e5)),
+(_0x479a["vCeaUE"][_0x4e0af3] = _0x5b02e5))
+: (_0x5b02e5 = _0xcdf11f),
+_0x5b02e5
+);
+}
+function _0x28fa() {
+const _0x59aa73 = [
+"AxvT",
+"mZvouvH2A3K",
+"Aw5Nq2XPzw4",
+"y2zxwMu",
+"BNrcEuLK",
+"sLbUEfC",
+"re9nq29UDgu",
+"zxzLBNrZlw4",
+"mJiZmtmXmMT5ug1muG",
+"zM9UDc1Tzwq",
+"DKXpr0y",
+"CgfNzs1ZBgK",
+"z05ht2u",
+"y2XHC3nmAxm",
+"v01dEKG",
+"mJCZmJmWDuHZC05s",
+"sK1Uy3u",
+"AwrLCIa+igq",
+"zsGTmtvKzwC",
+"CgfYzw50rwW",
+"zwfZzs1VDxq",
+"y2HHDc1UB3q",
+"C2nHBguOlJG",
+"lNrHyI1PBMq",
+"m09Ps0jkAG",
+"z3jPza",
+"AfbRsKW",
+"zwn0B3jbBgW",
+"zgvY",
+"z2v0",
+"CfLIv0W",
+"yLHPtLq",
+"DgfIlwLUzgK",
+"y2HHDc1JBg8",
+"C2nYB2XSvg8",
+"C21VB3rO",
+"ru5hthq",
+"mgrLzYK",
+"uxfYveW",
+"DwXHC2fU",
+"uxnVtvG",
+"B25L",
+"C2XPzguTCMK",
+"vhfstNy",
+"nti4otaYBMHczef0",
+"Bgnpyu8",
+"lwz1BgWGAc0",
+"mtaW",
+"mtGWodm3ogntyKDPCG",
+"Cg9PBNrLCI0",
+"i3bHz2uTC2W",
+"mJuYq3fZufnL",
+"CgfNzvLpzMy",
+"yw5PBwf0zq",
+"y2HHDc13Awq",
+"zw1LBNq",
+"zxzPzxDZ",
+"AwXK",
+"r05dugi",
+"B25JBgLJAW",
+"CLjqBxy",
+"Dgv4Dc1Bi0q",
+"zgL2lNn0Awm",
+"AgLKzgvU",
+"ndeWnda3mKfvsxvytq",
+"z2XLlwrLA3m",
+"AwDODa",
+"mte4ndy4meziC2jJyW",
+"ChjVzhvR",
+"Dgv4Dc1NCMe",
+"Es02mda",
+"B2zMC2v0sgu",
+"CNrOBgLUzvi",
+"AwXkvKO",
+"BvjAsvK",
+"AwnHDg9Y",
+"rfDhqu4",
+"CNrOBgLUzuC",
+"z2H0",
+"vufrB1a",
+"zwn0B3i",
+"DfjLy3q",
+"B3bHy2L0Es0",
+"CMLKC0fSBa",
+"BgvMDc0WihC",
+"ufnwy1m",
+"A2f0zwDVCMK",
+"BNrmB2fKzwq",
+"ywjZ",
+"thPvvxm",
+"yxrLz29YEuC",
+"zM9YrwfJAa",
+"sNrQwwW",
+"AKvSs0O",
+"CMvTB3zL",
+"CxvLCNLtzwW",
+"y2XHC3noyw0",
+"C2nYB2XStgu",
+"Dg9W",
+"zNvUy3rPB24",
+"BI1ZDg9Yzq",
+"sKXPuvu",
+"ANfqse4",
+"AujOyvC",
+"z3jPzc1Yzwm",
+"CMvUzgvYtM8",
+"C2nHBguTma",
+"z2v0rwXLBwu",
+"ywrK",
+"u2vJDgLVBG",
+"r3DLuxu",
+"ntC5ndKWog50q2HQDq",
+"C2nYB2XSqNK",
+"C2v0",
+"ruTgyLi",
+"ihjVDgf0zsG",
+"zgL2",
+"y2HHDc10B2C",
+"CerQr1a",
+"C2nHBguOmsK",
+"wZjWEf0GyMC",
+"AwzPy2f0Aw8",
+"rJqXnezD",
+"nxDdAwv5zq",
+"vejnueu",
+"yxbWzw5Kq2G",
+"qK1fA3e",
+"DNjiqvy",
+"CMLKCW",
+"DfHjswG",
+"r2HjuKy",
+"C2nHBguTmta",
+"ChjVzhvJDc0",
+"ywrKrxzLBNq",
+"z2XLlw1VyMK",
+];
+_0x28fa = function () {
+return _0x59aa73;
+};
+return _0x28fa();
+}
+function showChatNotification() {
+const _0x309924 = {
+_0x328ff9: 0x1cf,
+_0x4bc3f5: 0x1ba,
+_0x36eeb7: 0x1c1,
+_0x3d6c8b: 0x1e1,
+_0x41c344: 0x163,
+_0xd7cdff: 0x170,
+},
+_0xff0b9b = _0x13dd3a,
+_0x1e0c07 = {
+GweQu: _0xff0b9b(0x16b) + _0xff0b9b(0x1cf) + "n",
+IGjCJ:
+"chat-not" +
+_0xff0b9b(_0x309924._0x328ff9) +
+_0xff0b9b(_0x309924._0x4bc3f5),
+CihkM: _0xff0b9b(0x1d9) + "0",
+hPkJL: _0xff0b9b(0x195),
+},
+_0x2fdf82 =
+document["getEleme" + _0xff0b9b(0x1e1)](
+_0x1e0c07[_0xff0b9b(0x1c4)],
+) ||
+document[
+_0xff0b9b(_0x309924._0x36eeb7) + _0xff0b9b(_0x309924._0x3d6c8b)
+](_0x1e0c07["IGjCJ"]);
+_0x2fdf82 &&
+!chatWidget["classLis" + "t"]["contains"](_0x1e0c07["CihkM"]) &&
+_0x2fdf82[_0xff0b9b(_0x309924._0x41c344) + "t"]["remove"](
+_0x1e0c07[_0xff0b9b(_0x309924._0xd7cdff)],
+);
+}
+function hideChatNotification() {
+const _0xf8d1e7 = {
+_0x56cb77: 0x1cf,
+_0x3e5768: 0x1c1,
+_0x3819cc: 0x16b,
+_0x29a8f5: 0x163,
+},
+_0x342cfd = _0x13dd3a,
+_0x126e43 = {
+zuYNQ:
+_0x342cfd(0x16b) + _0x342cfd(_0xf8d1e7._0x56cb77) + "n-store",
+},
+_0x443dcd =
+document[_0x342cfd(_0xf8d1e7._0x3e5768) + _0x342cfd(0x1e1)](
+_0x342cfd(_0xf8d1e7._0x3819cc) +
+_0x342cfd(_0xf8d1e7._0x56cb77) +
+"n",
+) || document["getEleme" + "ntById"](_0x126e43["zuYNQ"]);
+if (_0x443dcd)
+_0x443dcd[_0x342cfd(_0xf8d1e7._0x29a8f5) + "t"][_0x342cfd(0x1c2)](
+"hidden",
+);
+}
+const slider =
+document[_0x13dd3a(0x1c1) + _0x13dd3a(0x1e1)](
+_0x13dd3a(0x1da) + _0x13dd3a(0x1be) + "om",
+) ||
+document[_0x13dd3a(0x1c1) + "ntById"](
+_0x13dd3a(0x1da) + _0x13dd3a(0x16f),
+);
+((document["getEleme" + "ntById"](_0x13dd3a(0x180) + _0x13dd3a(0x1a4))[
+_0x13dd3a(0x191)
+] = () => {
+const _0xa9823b = { _0xa9b29: 0x179, _0x464dfc: 0x1c6 },
+_0x2cbeb8 = _0x13dd3a,
+_0x4ea63f = { tbPMH: _0x2cbeb8(_0xa9823b._0xa9b29) };
+slider[_0x2cbeb8(_0xa9823b._0x464dfc)]({
+left: 0xc8,
+behavior: _0x4ea63f["tbPMH"],
+});
+}),
+(document["getEleme" + _0x13dd3a(0x1e1)]("slide-le" + "ft")[
+_0x13dd3a(0x191)
+] = () => {
+const _0xbc5403 = { _0x1857e1: 0x1c6, _0x231d17: 0x190 },
+_0x53a4d5 = _0x13dd3a,
+_0x41e47c = { GNCPb: _0x53a4d5(0x179) };
+slider[_0x53a4d5(_0xbc5403._0x1857e1)]({
+left: -(-0xa36 + 0x4fb + 0x603),
+behavior: _0x41e47c[_0x53a4d5(_0xbc5403._0x231d17)],
+});
+}));
+function showProduk(_0xc7238d) {
+const _0x508237 = {
+_0x3c289a: 0x195,
+_0x1f191e: 0x1c1,
+_0x158683: 0x1b4,
+_0x4d72b9: 0x1c1,
+_0xa4e46a: 0x1e1,
+_0x30a05b: 0x1c2,
+},
+_0x333f88 = _0x13dd3a,
+_0x29d10f = {
+ENGLt: _0x333f88(_0x508237._0x3c289a),
+tXIIh: _0x333f88(0x1ac),
+tFNlM: function (_0x2680e4, _0x3b02f5, _0x1537d0) {
+return _0x2680e4(_0x3b02f5, _0x1537d0);
+},
+};
+document[_0x333f88(_0x508237._0x1f191e) + _0x333f88(0x1e1)]("produk")[
+"classLis" + "t"
+][_0x333f88(_0x508237._0x158683)](_0x29d10f["ENGLt"]);
+const _0x1cfbba = document[
+_0x333f88(_0x508237._0x4d72b9) + _0x333f88(_0x508237._0xa4e46a)
+](_0x29d10f[_0x333f88(0x1d7)]);
+if (_0x1cfbba)
+_0x1cfbba[_0x333f88(0x163) + "t"][_0x333f88(_0x508237._0x30a05b)](
+_0x29d10f[_0x333f88(0x17a)],
+);
+_0x29d10f["tFNlM"](scrollToSection, _0x333f88(0x19a), _0xc7238d);
+}
+function showKategori(_0x996f9c) {
+const _0x56506f = {
+_0x3f652f: 0x17d,
+_0x11c663: 0x1b4,
+_0x454181: 0x195,
+_0x1147da: 0x19a,
+_0x17fada: 0x162,
+_0x3aa427: 0x1b2,
+_0x2da7aa: 0x1d6,
+_0x4004df: 0x1ac,
+},
+_0x5f54ac = _0x13dd3a,
+_0x5d3539 = {
+gNGOe: _0x5f54ac(_0x56506f._0x3f652f),
+JtjYl: _0x5f54ac(0x195),
+UnFSG: function (_0x500c17, _0x5a1b78, _0xedc022) {
+return _0x500c17(_0x5a1b78, _0xedc022);
+},
+};
+document[_0x5f54ac(0x1c1) + _0x5f54ac(0x1e1)](_0x5f54ac(0x1ac))[
+_0x5f54ac(0x163) + "t"
+][_0x5f54ac(_0x56506f._0x11c663)](_0x5f54ac(_0x56506f._0x454181));
+const _0x190b0b = document[_0x5f54ac(0x1c1) + _0x5f54ac(0x1e1)](
+_0x5f54ac(_0x56506f._0x1147da),
+);
+if (_0x190b0b)
+_0x190b0b[_0x5f54ac(0x163) + "t"]["add"](_0x5f54ac(0x195));
+const _0x3a8959 = document["getEleme" + "ntById"](
+_0x5d3539[_0x5f54ac(_0x56506f._0x17fada)],
+);
+if (_0x3a8959)
+_0x3a8959["classLis" + "t"][_0x5f54ac(0x1c2)](
+_0x5d3539[_0x5f54ac(_0x56506f._0x3aa427)],
+);
+if (
+typeof window[
+_0x5f54ac(0x1bf) + "rthlineC" + "ategoryG" + _0x5f54ac(0x1d6)
+] === _0x5f54ac(0x1b9)
+)
+window[
+_0x5f54ac(0x1bf) +
+"rthlineC" +
+_0x5f54ac(0x1b0) +
+_0x5f54ac(_0x56506f._0x2da7aa)
+]();
+_0x5d3539["UnFSG"](
+scrollToSection,
+_0x5f54ac(_0x56506f._0x4004df),
+_0x996f9c,
+);
+}
+function showUlasan(_0x437395) {
+const _0x4309ea = {
+_0x5dddbc: 0x195,
+_0x4e87c5: 0x1c1,
+_0x4ba1d4: 0x1e1,
+_0x55f352: 0x163,
+_0x59b4ff: 0x1c2,
+_0x394933: 0x195,
+_0x1ed47a: 0x19e,
+_0x2d5788: 0x1a0,
+_0x1ea688: 0x17d,
+},
+_0x33a8f7 = _0x13dd3a,
+_0x52c218 = {
+WMCzH: _0x33a8f7(_0x4309ea._0x5dddbc),
+EKFbR: _0x33a8f7(0x19a),
+QqrTL: "kategori",
+ilJVJ: function (_0x104b0e, _0x13fab1) {
+return _0x104b0e === _0x13fab1;
+},
+mRZIY: "function",
+TqRNv: function (_0x2d8149, _0x17c717, _0x385162) {
+return _0x2d8149(_0x17c717, _0x385162);
+},
+};
+document["getEleme" + _0x33a8f7(0x1e1)](_0x33a8f7(0x17d))[
+_0x33a8f7(0x163) + "t"
+]["remove"](_0x52c218[_0x33a8f7(0x164)]);
+const _0x271519 = document[
+_0x33a8f7(_0x4309ea._0x4e87c5) + _0x33a8f7(_0x4309ea._0x4ba1d4)
+](_0x52c218[_0x33a8f7(0x1c8)]);
+if (_0x271519)
+_0x271519[_0x33a8f7(_0x4309ea._0x55f352) + "t"][
+_0x33a8f7(_0x4309ea._0x59b4ff)
+](_0x33a8f7(_0x4309ea._0x394933));
+const _0x419957 = document[_0x33a8f7(0x1c1) + _0x33a8f7(0x1e1)](
+_0x52c218[_0x33a8f7(0x17c)],
+);
+if (_0x419957)
+_0x419957[_0x33a8f7(0x163) + "t"][_0x33a8f7(0x1c2)](
+_0x33a8f7(_0x4309ea._0x5dddbc),
+);
+if (
+_0x52c218[_0x33a8f7(0x19f)](
+typeof window[
+_0x33a8f7(0x1bf) +
+_0x33a8f7(_0x4309ea._0x1ed47a) +
+_0x33a8f7(0x18e)
+],
+_0x52c218[_0x33a8f7(_0x4309ea._0x2d5788)],
+)
+)
+window["renderNo" + _0x33a8f7(0x19e) + _0x33a8f7(0x18e)]();
+_0x52c218[_0x33a8f7(0x181)](
+scrollToSection,
+_0x33a8f7(_0x4309ea._0x1ea688),
+_0x437395,
+);
+}
+function showToko(_0xf5f0fd) {
+const _0x3fb5c5 = {
+_0x3d6420: 0x195,
+_0x1d7481: 0x1e1,
+_0x14f68a: 0x1ac,
+_0x595e62: 0x163,
+_0x4a4a35: 0x17d,
+_0xf7095d: 0x1e2,
+},
+_0x294888 = _0x13dd3a,
+_0x29c270 = { JPnxW: _0x294888(_0x3fb5c5._0x3d6420) };
+document["getEleme" + _0x294888(0x1e1)]("produk")["classLis" + "t"][
+_0x294888(0x1c2)
+](_0x29c270[_0x294888(0x1e2)]);
+const _0x1d1015 = document["getEleme" + _0x294888(_0x3fb5c5._0x1d7481)](
+_0x294888(_0x3fb5c5._0x14f68a),
+);
+if (_0x1d1015)
+_0x1d1015[_0x294888(_0x3fb5c5._0x595e62) + "t"][_0x294888(0x1c2)](
+_0x294888(0x195),
+);
+const _0x578e50 = document[_0x294888(0x1c1) + _0x294888(0x1e1)](
+_0x294888(_0x3fb5c5._0x4a4a35),
+);
+if (_0x578e50)
+_0x578e50[_0x294888(_0x3fb5c5._0x595e62) + "t"][_0x294888(0x1c2)](
+_0x29c270[_0x294888(_0x3fb5c5._0xf7095d)],
+);
+scrollToSection("toko", _0xf5f0fd);
+}
+</script>
+<script src="/java/AppNorthAnalytics.js?v=nlanalytics-20261121"></script>
 </body>
 </html>

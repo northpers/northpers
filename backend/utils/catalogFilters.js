@@ -20,7 +20,7 @@ function getPriceFilter(query, key) {
 
 function filterCatalogProducts(products, query, getCategories) {
   const filters = {};
-  for (const key of ["category", "size", "color", "search", "sort"]) {
+  for (const key of ["category", "size", "color", "search", "sort", "newArrival", "northpers"]) {
     const { value, error } = getStringFilter(query, key, key === "search" ? 100 : 40);
     if (error) return { products: [], error };
     filters[key] = value;
@@ -49,6 +49,9 @@ function filterCatalogProducts(products, query, getCategories) {
   const size = filters.size.toLowerCase();
   const color = filters.color.toLowerCase();
   const search = filters.search.toLowerCase();
+  const isNewArrival = filters.newArrival === "true" || filters.newArrival === "1";
+  const isNorthpers = filters.northpers === "true" || filters.northpers === "1";
+
   const filtered = products.filter((product) => {
     const price = Number(product.price);
     if (category && !getCategories(product).some((item) => String(item).toLowerCase() === category)) return false;
@@ -59,6 +62,8 @@ function filterCatalogProducts(products, query, getCategories) {
     if (maxPrice.value !== null && price > maxPrice.value) return false;
     if (inStock !== null && ((Number(product.stock) > 0) !== inStock)) return false;
     if (search && !`${product.name || ""} ${product.deskripsi || ""}`.toLowerCase().includes(search)) return false;
+    if (isNewArrival && !product.isNewArrival) return false;
+    if (isNorthpers && !product.isNorthpers) return false;
     return true;
   });
 

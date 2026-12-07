@@ -15,10 +15,11 @@ if (!JWT_SECRET) {
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-function setAuthCookies(res, token) {
+function setAuthCookies(res, token, req) {
+    const isHttps = req && (req.secure || req.headers['x-forwarded-proto'] === 'https' || req.protocol === 'https');
     const cookieOpts = {
         httpOnly: true,
-        secure: isProduction,
+        secure: isHttps,
         sameSite: 'lax',
         path: '/',
         maxAge: 24 * 60 * 60 * 1000
@@ -281,7 +282,7 @@ router.post('/login', async (req, res) => {
             last_login_ua: ua
         };
 
-        setAuthCookies(res, token);
+        setAuthCookies(res, token, req);
 
         return res.status(200).json({
             message: "Login sukses!",
@@ -881,25 +882,36 @@ function normalizeBirthDate(value) {
 
 router.put('/user/profile/update', verifyToken, async (req, res) => {
     try {
-        const { name, email, phone, gender } = req.body;
+        const body = req.body || {};
+        const has = (k) => Object.prototype.hasOwnProperty.call(body, k);
+        const n = (v) => (typeof v === 'undefined' ? null : v);
         const userId = req.user.id;
 
-        const birth = normalizeBirthDate(req.body.birth_date);
+        const birth = normalizeBirthDate(body.birth_date);
         if (birth.error) {
             return res.status(400).json({ success: false, message: birth.error });
         }
 
-        if (birth.provided) {
-            await db.execute(
-                "UPDATE user_northline SET name = ?, email = ?, phone = ?, gender = ?, birth_date = ? WHERE id = ?",
-                [name, email, phone, gender, birth.value, userId]
-            );
-        } else {
-            await db.execute(
-                "UPDATE user_northline SET name = ?, email = ?, phone = ?, gender = ? WHERE id = ?",
-                [name, email, phone, gender, userId]
-            );
+        // Bangun SET dinamiis: field yang tidak dikirim FE tidak ditimpa,
+        // dan undefined dikonversi ke NULL agar driver tidak melempar TypeError.
+        const sets = [];
+        const vals = [];
+        if (has('name'))   { sets.push('name = ?');       vals.push(n(body.name)); }
+        if (has('email'))  { sets.push('email = ?');      vals.push(n(body.email)); }
+        if (has('phone'))  { sets.push('phone = ?');      vals.push(n(body.phone)); }
+        if (has('gender')) { sets.push('gender = ?');     vals.push(n(body.gender)); }
+        if (has('birth_date')) {
+            sets.push('birth_date = ?');
+            vals.push(birth.provided === true ? birth.value : null);
         }
+        if (sets.length === 0) {
+            return res.json({ success: true, message: 'Nothing to update' });
+        }
+        vals.push(userId);
+        await db.execute(
+            'UPDATE user_northline SET ' + sets.join(', ') + ' WHERE id = ?',
+            vals
+        );
 
         await logNotification(userId, "Profile Updated", "Your profile information has been updated.");
 
@@ -1198,7 +1210,7 @@ router.post('/register-complete', async (req, res) => {
         );
 
         const userPayload = { id: result.insertId, username, email, phone: formattedPhone };
-        setAuthCookies(res, token);
+        setAuthCookies(res, token, req);
 
         return res.status(201).json({
             success: true,
@@ -1262,7 +1274,7 @@ router.post('/login-otp-success', async (req, res) => {
             JWT_SECRET,            { expiresIn: '1d' }
         );
 
-        setAuthCookies(res, token);
+        setAuthCookies(res, token, req);
 
         console.log(`[Bypass Login] User ${user.username} berhasil login langsung via OTP WhatsApp.`);
 
@@ -1462,9 +1474,10 @@ router.get('/products/rating-summary', async (req, res) => {
         });
 
         const catalogData = require('./catalog');
-        catalogData.NORTHLINE_CATALOG.forEach(p => {
-            const real = summary[p.id];
-            summary[p.id] = catalogData.mergeRealReviews(p.id, real ? real.totalReviews : 0, real ? real.avgRating : 0);
+        (catalogData.getMergedCatalog ? catalogData.getMergedCatalog() : catalogData.NORTHLINE_CATALOG).forEach(p => {
+            if (!summary[p.id]) {
+                summary[p.id] = { totalReviews: 0, avgRating: 0 };
+            }
         });
 
         res.status(200).json(summary);
@@ -1548,6 +1561,7 @@ router.get('/user-orders/:userId', verifyToken, async (req, res) => {
                 chosen_size,
                 chosen_model,
                 quantity,
+                subtotal,
                 total_price,
                 status AS payment_status,
                 delivery_status,
@@ -1598,6 +1612,7 @@ router.get('/guest-orders', async (req, res) => {
                 chosen_size,
                 chosen_model,
                 quantity,
+                subtotal,
                 total_price,
                 status AS payment_status,
                 delivery_status,
@@ -2136,7 +2151,7 @@ router.post('/user/face-id/authenticate/complete', async (req, res) => {
         const token = jwt.sign({ id: user.id, username: user.username, authVersion: user.auth_version || 0 }, JWT_SECRET, { expiresIn: '1d' });
 
         // Set cookie
-        setAuthCookies(res, token);
+        setAuthCookies(res, token, req);
 
         webauthnChallenges.delete(user.id);
 

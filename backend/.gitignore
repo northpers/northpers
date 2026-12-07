@@ -4,6 +4,7 @@ node_modules/
 # Environment & secrets
 .env
 config/db.js
+.opencode-server-password
 
 # WhatsApp session data
 .wwebjs_auth/

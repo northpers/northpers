@@ -1,935 +1,681 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
-    <title>Northline | Northline Mall Indonesia</title>
-    <link rel="stylesheet" href="/css/tailwind.css?v=0000v1css">
-    <link rel="stylesheet" href="/css/style.css?v=0000v1css">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'DM Sans', sans-serif; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .nav-active {color: black !important;}
-                @keyframes shine {
-            0% {
-                left: -150%;
-            }
-            100% {
-                left: 200%;
-            }
-        }
-        .loader-dots {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .loader-dots span {
-            width: 8px;
-            height: 8px;
-            border-radius: 9999px;
-            background: #DF414F;
-            animation: loaderBounce 1s infinite ease-in-out;
-        }
-        .loader-dots span:nth-child(2) {
-            animation-delay: .15s;
-        }
-        .loader-dots span:nth-child(3) {
-            animation-delay: .3s;
-        }
-        @keyframes loaderBounce {
-            0%, 80%, 100% {
-                transform: translateY(0);
-                opacity: .5;
-            }
-            40% {
-                transform: translateY(-8px);
-                opacity: 1;
-            }
-        }
-        .hover-bottom {
-            position: relative;
-        }
-        .hover-bottom::after {
-            content: "NORTHLINE";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -24px;
-            height: 24px;
-            background: #DF414F;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            opacity: 0;
-            transition: .25s;
-        }
-        .hover-bottom:hover::after {
-            opacity: 1;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
+<title>Northpers | Northpers Mall Indonesia</title>
+<link rel="stylesheet" href="/css/tailwind.css?v=76eb01f7">
+<link rel="stylesheet" href="/css/style.css?v=775d3abe">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{font-family:'DM Sans',sans-serif}.hide-scrollbar::-webkit-scrollbar{display:none}.nav-active{color:black!important}@keyframes shine{0%{left:-150%}100%{left:200%}}.loader-dots{display:flex;align-items:center;gap:6px}.loader-dots span{width:8px;height:8px;border-radius:9999px;background:#DF414F;animation:loaderBounce 1s infinite ease-in-out}.loader-dots span:nth-child(2){animation-delay:.15s}.loader-dots span:nth-child(3){animation-delay:.3s}@keyframes loaderBounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-8px);opacity:1}}.hover-bottom{position:relative}.hover-bottom::after{content:"NORTHPERS";position:absolute;left:0;right:0;bottom:-24px;height:24px;background:#DF414F;color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:1px;opacity:0;transition:.25s}.hover-bottom:hover::after{opacity:1}</style>
+<style id="gl-morph-css">.gl-morph{position:relative;width:46px;height:46px;animation:glSpinRing 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph span{position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.gl-morph .d1{animation:glRing1 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph .d2{animation:glRing2 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph .d3{animation:glRing3 2.6s cubic-bezier(.4,0,.2,1) infinite}.gl-morph i{display:block;width:100%;height:100%;border-radius:9999px;background:#DF414F;animation:glDotBounce .8s ease-in-out infinite}.gl-morph .d2 i{animation-delay:.12s}.gl-morph .d3 i{animation-delay:.24s}@keyframes glDotBounce{0%,80%,100%{transform:translateY(0);opacity:.55}40%{transform:translateY(-7px);opacity:1}}@keyframes glSpinRing{0%,30%{transform:rotate(0deg)}72%,100%{transform:rotate(360deg)}}@keyframes glRing1{0%,30%{transform:translate(-11px,0)}45%,72%{transform:translate(0,-14px)}88%,100%{transform:translate(-11px,0)}}@keyframes glRing2{0%,30%{transform:translate(0,0)}45%,72%{transform:translate(-12.1px,7px)}88%,100%{transform:translate(0,0)}}@keyframes glRing3{0%,30%{transform:translate(11px,0)}45%,72%{transform:translate(12.1px,7px)}88%,100%{transform:translate(11px,0)}}</style>
+<link rel="stylesheet" href="/css/chat.css?v=a171c8e6">
 </head>
 <body class="bg-gray-100 text-black">
 
-        <header class="sticky top-0 z-50 bg-[#DF414F] text-white text-[11px] hidden md:block">
-            <div class="max-w-6xl mx-auto px-4 py-1.5 flex justify-between items-center cursor-pointer">
-                <div class="flex gap-4 font-medium">
-                    <div class="relative group cursor-pointer">
-                        <a href="/seller/AppNorthSellerRegister">Seller Centre</a>
-                        <div class="absolute top-full left-0 mt-2 w-48 bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
-                            <div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
-                            <p class="font-bold mb-1">Pusat Penjual</p>
-                            <p class="text-[10px] text-gray-500 leading-tight">
-                                Kelola toko, pantau pesanan, dan lihat statistik penjualan Anda di sini.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="relative group cursor-pointer">
-                        <span>Download</span>
-                        <div class="fixed mt-2 w-40 bg-white border border-gray-300 text-black text-xs shadow-xl p-4 rounded-sm invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
-                            <div class="absolute -top-1.5 left-6 w-3 h-3 bg-white border-l border-t border-gray-300 rotate-45"></div>
-                            <div class="w-full h-24 mx-auto flex items-center justify-center mb-3">
-                                <img src="https://nl.hostinesia.my.id/public/image/Northline App.png" style="height: 100px; object-fit: contain;">
-                            </div>
-                            <p class="text-[9px] text-gray-500 text-center leading-tight">
-                                Scan QR Code untuk download aplikasi Northline di App Store & Play Store.
-                            </p>
-                        </div>
-                    </div>
-                    <a href="https://www.instagram.com/northline.karawang/">
-                        <span class="flex items-center gap-1 hover:opacity-90">Ikuti kami di 
-                            <img src="https://img.icons8.com/ios-filled/20/ffffff/instagram-new.png" class="w-3 h-3">
-                        </span>
-                    </a>
-                </div>
-                <div class="flex gap-4 font-medium items-center">
-                    <!-- Notification header function -->
-                    <div class="relative group cursor-pointer">
-                        <span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/?size=100&id=11642&format=png&color=ffffff" class="w-3 h-3"> Notifikasi</span>
-                        <div class="absolute top-full left-0 mt-2 w-52 max-h-48 overflow-y-auto bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
-                            <div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
-                            <p class="font-bold mb-1">Notifikasi</p>
-                            <div id="notif-popup-list-header">
-                                <p class="text-xs text-gray-400 text-center py-4">Memuat notifikasi...</p>
-                            </div>
-                        </div>
-                    </div>
+<header class="sticky top-0 z-50 bg-[#DF414F] text-white text-[11px] hidden md:block">
+<div class="max-w-6xl mx-auto px-4 py-1.5 flex justify-between items-center cursor-pointer">
+<div class="flex gap-4 font-medium">
+<div class="relative group cursor-pointer">
+<a href="/seller/AppNorthSellerRegister">Seller Centre</a>
+<div class="absolute top-full left-0 mt-2 w-48 bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
+<div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
+<p class="font-bold mb-1">Pusat Penjual</p>
+<p class="text-[10px] text-gray-500 leading-tight">
+Kelola toko, pantau pesanan, dan lihat statistik penjualan Anda di sini.
+</p>
+</div>
+</div>
+<div class="relative group cursor-pointer">
+<span>Download</span>
+<div class="fixed mt-2 w-40 bg-white border border-gray-300 text-black text-xs shadow-xl p-4 rounded-sm invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
+<div class="absolute -top-1.5 left-6 w-3 h-3 bg-white border-l border-t border-gray-300 rotate-45"></div>
+<div class="w-full h-24 mx-auto flex items-center justify-center mb-3">
+<img src="https://nl.hostinesia.my.id/public/image/Northpers App.png" style="height: 100px; object-fit: contain;">
+</div>
+<p class="text-[9px] text-gray-500 text-center leading-tight">
+Scan QR Code untuk download aplikasi Northpers di App Store & Play Store.
+</p>
+</div>
+</div>
+<a href="https://www.instagram.com/northline.karawang/">
+<span class="flex items-center gap-1 hover:opacity-90">Ikuti kami di 
+<img src="https://img.icons8.com/ios-filled/20/ffffff/instagram-new.png" class="w-3 h-3">
+</span>
+</a>
+</div>
+<div class="flex gap-4 font-medium items-center">
 
-                    <span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/ios/20/ffffff/help.png" class="w-3 h-3"> Bantuan</span>
-                    <div class="relative cursor-pointer" id="lang-wrapper">
-                        <span id="current-lang" class="flex items-center gap-1 hover:opacity-90">
-                            <img src="https://img.icons8.com/ios/20/ffffff/globe.png" class="w-3 h-3">
-                            Bahasa Indonesia
-                        </span>
-                        
-                    </div>
-                    <div class="relative group cursor-pointer">
-                        <a href="/AppNorthAuth" id="auth-menu-btn" class="font-bold hover:opacity-90">
-                            Sign Up
-                        </a>
+<div class="relative group cursor-pointer">
+<span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/?size=100&id=11642&format=png&color=ffffff" class="w-3 h-3"> Notifikasi</span>
+<div class="absolute top-full left-0 mt-2 w-52 max-h-48 overflow-y-auto bg-white border text-black text-xs shadow-md p-3 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-[9999]">
+<div class="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t rotate-45"></div>
+<p class="font-bold mb-1">Notifikasi</p>
+<div id="notif-popup-list-header">
+<p class="text-xs text-gray-400 text-center py-4">Memuat notifikasi...</p>
+</div>
+</div>
+</div>
 
-                        <a href="/AppNorthAccount" id="account-tooltip" 
-                        class="absolute top-full right-0 mt-2 w-32 bg-white border border-gray-200 text-black text-xs shadow-xl p-2 rounded-sm opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[9999] text-center no-underline hover:bg-gray-50">
-                            <div class="absolute -top-1.5 right-4 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
-                            <p class="font-bold">My Account</p>
-                        </a>
-                    </div>
-                </div>
-            </div>
+<span class="flex items-center gap-1 hover:opacity-90"><img src="https://img.icons8.com/ios/20/ffffff/help.png" class="w-3 h-3"> Bantuan</span>
+<div class="relative cursor-pointer" id="lang-wrapper">
+<span id="current-lang" class="flex items-center gap-1 hover:opacity-90">
+<img src="https://img.icons8.com/ios/20/ffffff/globe.png" class="w-3 h-3">
+Bahasa Indonesia
+</span>
 
-            <div class="max-w-6xl mx-auto px-4 pb-4 pt-2 flex items-center gap-8">
-                <a href="/">
-                    <div class="w-32 h-12 flex items-center">
-                        <img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png" style="height: 110px;">
-                    </div>
-                </a>
+</div>
+<div class="relative group cursor-pointer">
+<a href="/AppNorthAuth" id="auth-menu-btn" class="font-bold hover:opacity-90">
+Sign Up
+</a>
 
-                <div class="flex-1 flex bg-white p-0.5 items-center relative">
-                    <input id="main-search"
-                        type="text"
-                        class="flex-1 px-3 text-black outline-none text-sm bg-transparent relative z-10">
-                    <div class="absolute left-3 top-0 h-full flex items-center pointer-events-none text-gray-300 text-sm whitespace-nowrap"
-                        id="desktop-placeholder-wrapper">
-                        <span id="desktop-placeholder-text" class="text-[#DF414F]">
-                            Northline Official
-                        </span>
-                    </div>
-                    <img src="https://img.icons8.com/?size=100&id=56577&format=png&color=000000"
-                        class="w-8 h-8 cursor-pointer mr-2 opacity-50 desktop-search-camera">
-                    <input type="file" accept="image/*" class="hidden" id="desktop-search-camera-input">
-                    <button class="bg-[#DF414F] px-8 py-2 relative z-10">
-                        <img src="https://img.icons8.com/ios-filled/50/ffffff/search.png" class="w-5 h-5">
-                    </button>
-                    <div id="search-results-dropdown"
-                        class="absolute left-0 top-full mt-1 w-full bg-white border shadow-xl hidden z-50 max-h-64 overflow-y-auto overscroll-contain transition-all">
-                        <div id="search-results-list" class="p-1 divide-y divide-gray-100"></div>
-                    </div>
-                </div>
+<a href="/AppNorthAccount" id="account-tooltip" 
+class="absolute top-full right-0 mt-2 w-32 bg-white border border-gray-200 text-black text-xs shadow-xl p-2 rounded-sm opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[9999] text-center no-underline hover:bg-gray-50">
+<div class="absolute -top-1.5 right-4 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
+<p class="font-bold">My Account</p>
+</a>
+</div>
+</div>
+</div>
 
-                <div class="flex items-center hidden md:flex gap-2 text-xl">
-                    <button onclick="window.WishlistManager.togglePopup()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
-                        <img src="https://img.icons8.com/?size=100&id=3686&format=png&color=ffffff" style="height: 25px;" alt="Wishlist" loading="lazy">
-                        <span id="wishlist-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[10px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>
-                    </button>
-                    <button onclick="window.OrderManager.openSpaOrders()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
-                        <img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=ffffff" style="height: 26px;" loading="lazy">
-                        <span id="desktop-orders-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[9px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>                    
-                    </button>
-                </div>
-            </div>
-        </header>
+<div class="max-w-6xl mx-auto px-4 pb-4 pt-2 flex items-center gap-8">
+<a href="/">
+<div class="w-32 h-12 flex items-center">
+<img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png" style="height: 110px;">
+</div>
+</a>
 
-    <nav class="sticky top-0 bg-[#DF414F] text-white z-50">
-        <div class="md:hidden relative bg-[#DF414F] px-2 pt-5 pb-2">
-            <div
-                class="absolute inset-0 opacity-[0.20]"
-                style="
-                    background-image:url('https://nl.hostinesia.my.id/public/image/batik.png');
-                    background-repeat:repeat;
-                    background-size:300px;
-                ">
-            </div>
+<div class="flex-1 flex bg-white p-0.5 items-center relative">
+<input id="main-search"
+type="text"
+class="flex-1 px-3 text-black outline-none text-sm bg-transparent relative z-10">
+<div class="absolute left-3 top-0 h-full flex items-center pointer-events-none text-gray-300 text-sm whitespace-nowrap"
+id="desktop-placeholder-wrapper">
+<span id="desktop-placeholder-text" class="text-[#DF414F]">Cari produk di katalog</span>
+</div>
+<img src="https://img.icons8.com/?size=100&id=56577&format=png&color=DF414F"
+class="w-8 h-8 cursor-pointer mr-2 opacity-50 desktop-search-camera">
+<input type="file" accept="image/*" class="hidden" id="desktop-search-camera-input">
+<button class="bg-[#DF414F] px-8 py-2 relative z-10">
+<img src="https://img.icons8.com/ios-filled/50/ffffff/search.png" class="w-5 h-5">
+</button>
+<div id="search-results-dropdown"
+class="absolute left-0 top-full mt-1 w-full bg-white border shadow-xl hidden z-50 max-h-64 overflow-y-auto overscroll-contain transition-all">
+<div id="search-results-list" class="p-1 divide-y divide-gray-100"></div>
+</div>
+</div>
 
-            <div
-                class="absolute inset-y-0 left-0 w-16 z-[1]"
-                style="
-                    background: linear-gradient(
-                        to right,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
+<div class="flex items-center hidden md:flex gap-2 text-xl">
+<button onclick="window.WishlistManager.togglePopup()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
+<img src="https://img.icons8.com/?size=100&id=3686&format=png&color=ffffff" style="height: 25px;" alt="Wishlist" loading="lazy">
+<span id="wishlist-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[10px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>
+</button>
+<button onclick="window.OrderManager.openSpaOrders()" class="relative hover:scale-110 transition duration-300 focus:outline-none cursor-pointer">
+<img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=ffffff" style="height: 26px;" loading="lazy">
+<span id="desktop-orders-badge" class="absolute -top-1 -right-2 bg-white border-2 border-[#DF414F] text-[#DF414F] text-[9px] w-5 h-5 flex items-center justify-center rounded-full scale-90 hidden transition-all duration-300"></span>                    
+</button>
+</div>
+</div>
+</header>
 
-            <div
-                class="absolute inset-y-0 right-0 w-16 z-[1]"
-                style="
-                    background: linear-gradient(
-                        to left,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
+<nav class="sticky top-0 bg-[#DF414F] text-white z-50">
+<div class="md:hidden relative bg-[#DF414F] px-2 pt-5 pb-2">
+<div
+class="absolute inset-0 opacity-[0.20]"
+style="
+background-image:url('https://nl.hostinesia.my.id/public/image/batik.png');
+background-repeat:repeat;
+background-size:300px;
+">
+</div>
 
-            <div class="relative z-10">
-                <div class="flex items-center gap-3">
-                    <div class="flex-1 relative overflow-visible">
-                        <div class="h-8 bg-white flex items-center px-3 relative z-10">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=59878&format=png&color=DF414F"
-                                class="w-4 h-4" loading="lazy">
-                            <div class="relative flex-1 h-full overflow-hidden">
-                                <input
-                                    id="mobile-search"
-                                    type="text"
-                                    class="w-full h-full bg-transparent pl-2 text-black text-[13px] outline-none">
-                                <div
-                                    id="search-placeholder-wrapper"
-                                    class="absolute left-2 top-0 h-full flex items-center pointer-events-none text-[#DF414F] text-[13px] whitespace-nowrap">
-                                    <span id="search-placeholder-text">
-                                        Northline Longsleeve Boxy
-                                    </span>
-                                </div>
-                            </div>
-                            <input type="file" accept="image/*" capture="environment" class="hidden" id="mobile-search-camera-input">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=56577&format=png&color=000000"
-                                class="w-5 h-5 opacity-50 mobile-search-camera" loading="lazy">
-                        </div>
-                        <div id="mobile-search-dropdown" class="hidden absolute left-0 right-0 top-full bg-white shadow-xl border border-gray-200 z-50 max-h-[60vh] overflow-y-auto">
-                            <div id="mobile-search-list" class="divide-y divide-gray-100"></div>
-                        </div>
-                    </div>
-                    <div class="relative shrink-0">
-                        <a href="/AppNorthStore" class="relative">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=5B2IjBNporYk&format=png&color=ffffff"
-                                class="w-6 h-6" loading="lazy">
-                        </a>
-                    </div>
-                    <div class="relative shrink-0">
-                        <button id="chat-toggle-mobile" onclick="openChat()" class="relative mt-2">
-                            <img
-                                src="https://img.icons8.com/?size=100&id=38977&format=png&color=ffffff"
-                                class="w-6 h-6" loading="lazy">
-                        </button>
-                    </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div
+class="absolute inset-y-0 left-0 w-16 z-[1]"
+style="
+background: linear-gradient(
+to right,
+#DF414F 0%,
+rgba(223,65,79,0.95) 30%,
+rgba(223,65,79,0) 100%
+);
+">
+</div>
 
-        <div class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-md border-t border-gray-200/80 z-[60] md:hidden pb-safe" style="background-image: url('https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5d - Diedit.jpg'); background-size: contain; background-position: center;">
-            <div class="flex items-center justify-around py-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                <a href="/" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black nav-active transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=YF1V1hzbOOHk&format=png&color=737373" class="w-5 h-5 object-contain" alt="Shop" loading="lazy">
-                    <span>Shop</span>
-                </a>
+<div
+class="absolute inset-y-0 right-0 w-16 z-[1]"
+style="
+background: linear-gradient(
+to left,
+#DF414F 0%,
+rgba(223,65,79,0.95) 30%,
+rgba(223,65,79,0) 100%
+);
+">
+</div>
 
-                <button onclick="window.WishlistManager.togglePopup()" class="flex uppercase flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors focus:outline-none cursor-pointer">
-                    <div class="relative w-5 h-5">
-                        <img src="https://img.icons8.com/?size=100&id=3686&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wishlist" loading="lazy">
-                        <span id="wishlist-badge-mobile" class="absolute top-0 -right-1.5 bg-[#DF414F] text-white text-[8px] w-4 h-4 flex items-center border border-white justify-center rounded-full scale-90 hidden transition-all duration-300">0</span>
-                    </div>
-                    <span>Wishlist</span>
-                </button>
+<div class="relative z-10">
+<div class="flex items-center gap-3">
+<div class="flex-1 relative overflow-visible">
+<div class="h-8 bg-white flex items-center px-3 relative z-10">
+<img
+src="https://img.icons8.com/?size=100&id=59878&format=png&color=DF414F"
+class="w-4 h-4" loading="lazy">
+<div class="relative flex-1 h-full overflow-hidden">
+<input
+id="mobile-search"
+type="text"
+class="w-full h-full bg-transparent pl-2 text-black text-[13px] outline-none">
+<div
+id="search-placeholder-wrapper"
+class="absolute left-2 top-0 h-full flex items-center pointer-events-none text-[#DF414F] text-[13px] whitespace-nowrap">
+<span id="search-placeholder-text">Cari produk di katalog</span>
+</div>
+</div>
+<input type="file" accept="image/*" capture="environment" class="hidden" id="mobile-search-camera-input">
+<img
+src="https://img.icons8.com/?size=100&id=56577&format=png&color=DF414F"
+class="w-5 h-5 opacity-50 mobile-search-camera" loading="lazy">
+</div>
+<div id="mobile-search-dropdown" class="hidden absolute left-0 right-0 top-full bg-white shadow-xl border border-gray-200 z-50 max-h-[60vh] overflow-y-auto">
+<div id="mobile-search-list" class="divide-y divide-gray-100"></div>
+</div>
+</div>
+<div class="relative shrink-0">
+<a href="/AppNorthStore" class="relative">
+<img
+src="https://img.icons8.com/?size=100&id=5B2IjBNporYk&format=png&color=ffffff"
+class="w-6 h-6" loading="lazy">
+</a>
+</div>
+<div class="relative shrink-0">
+<button id="chat-toggle-mobile" onclick="openChat()" class="relative mt-2">
+<img
+src="https://img.icons8.com/?size=100&id=38977&format=png&color=ffffff"
+class="w-6 h-6" loading="lazy">
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
-                <a href="/AppNorthMall" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=8386&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wallet" loading="lazy">
-                    <span>MALL</span>
-                </a>
+<div class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-md border-t border-gray-200/80 z-[60] md:hidden pb-safe" style="background-image: url('https://nl.hostinesia.my.id/public/image/file_000000003c1881fab7655f4a8369bf5d - Diedit.jpg'); background-size: contain; background-position: center;">
+<div class="flex items-center justify-around py-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+<a href="/" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black nav-active transition-colors">
+<img src="https://img.icons8.com/?size=100&id=YF1V1hzbOOHk&format=png&color=737373" class="w-5 h-5 object-contain" alt="Shop" loading="lazy">
+<span>Shop</span>
+</a>
 
-                <a id="nav-orders-btn" onclick="window.OrderManager.openSpaOrders()" return false;" class="relative flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=737373" class="w-5 h-5 object-contain" alt="Orders" loading="lazy">
-                    <span id="main-orders-badge" class="absolute top-0 right-1/4 bg-[#DF414F] text-white text-[8px] font-bold h-4 w-4 rounded-full flex items-center justify-center border border-white scale-0 transition-transform duration-300">0</span>            
-                    <span>Orders</span>
-                </a>
+<button onclick="window.WishlistManager.togglePopup()" class="flex uppercase flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors focus:outline-none cursor-pointer">
+<div class="relative w-5 h-5">
+<img src="https://img.icons8.com/?size=100&id=3686&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wishlist" loading="lazy">
+<span id="wishlist-badge-mobile" class="absolute top-0 -right-1.5 bg-[#DF414F] text-white text-[8px] w-4 h-4 flex items-center border border-white justify-center rounded-full scale-90 hidden transition-all duration-300">0</span>
+</div>
+<span>Wishlist</span>
+</button>
 
-                <a href="/AppNorthAuth" id="auth-nav-link-mobile" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=qBbhsiAagGNX&format=png&color=737373"
-                        class="w-5 h-5 object-contain"
-                        alt="Account" loading="lazy">
-                    <span id="auth-nav-text-mobile">Sign Up</span>
-                </a>
-            </div>
-        </div>
-    </nav>
+<a href="/AppNorthMall" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
+<img src="https://img.icons8.com/?size=100&id=8386&format=png&color=737373" class="w-5 h-5 object-contain" alt="Wallet" loading="lazy">
+<span>MALL</span>
+</a>
 
-    <div class="w-full">
-        <section class="max-w-full md:max-w-[1330px] mx-auto md:px-6 py-1 md:py-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-1">
-                <div class="md:col-span-2 hidden md:block">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle1.webp?=v2" class="h-full w-full border">
-                </div>
-                <div class="flex flex-col gap-1 hidden md:flex">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle2.webp?=v2" class="border">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle3.webp?=v2" class="border">
-                </div>
-            </div>
-            <div class="md:hidden relative overflow-hidden">
-                <div id="mobile-slider"
-                    class="flex transition-transform duration-500 ease-out">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle1.webp?=v2"
-                        class="w-full flex-shrink-0 bg-white" loading="lazy">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle2.webp?=v2"
-                        class="w-full flex-shrink-0 bg-white" loading="lazy">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle3.webp?=v2"
-                        class="w-full flex-shrink-0 bg-white" loading="lazy">
-                    <img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle1.webp?=v2"
-                        class="w-full flex-shrink-0 bg-white" loading="lazy">
-                </div>
+<a id="nav-orders-btn" onclick="window.OrderManager.openSpaOrders()" return false;" class="relative flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
+<img src="https://img.icons8.com/?size=100&id=Ot2P5D5MPltM&format=png&color=737373" class="w-5 h-5 object-contain" alt="Orders" loading="lazy">
+<span id="main-orders-badge" class="absolute top-0 right-1/4 bg-[#DF414F] text-white text-[8px] font-bold h-4 w-4 rounded-full flex items-center justify-center border border-white scale-0 transition-transform duration-300">0</span>            
+<span>Orders</span>
+</a>
 
-                <div id="slide-indicator"
-                    class="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center">
-                    <div id="slide-indicator-0"
-                        class="h-1 w-5 bg-[#DF414F] rounded-full transition-all duration-300">
-                    </div>
-                    <div id="slide-indicator-1"
-                        class="w-2 h-1 bg-[#DF414F] rounded-full transition-all duration-300">
-                    </div>
-                    <div id="slide-indicator-2"
-                        class="w-2 h-1 bg-[#DF414F] rounded-full transition-all duration-300">
-                    </div>
-                </div>
-            </div>
-        </section>
+<a href="/AppNorthAuth" id="auth-nav-link-mobile" class="flex flex-col items-center gap-1 flex-1 text-center hover:text-black transition-colors">
+<img src="https://img.icons8.com/?size=100&id=qBbhsiAagGNX&format=png&color=737373"
+class="w-5 h-5 object-contain"
+alt="Account" loading="lazy">
+<span id="auth-nav-text-mobile">Sign Up</span>
+</a>
+</div>
+</div>
+</nav>
 
-        <div class="w-full mb-10">
-            <div class="max-w-7xl mx-auto md:px-6 md:-mt-2 py-3 grid grid-cols-3 bg-white">
+<div class="w-full">
+<section class="max-w-full md:max-w-[1330px] mx-auto md:px-6 py-1 md:py-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-1">
+<div class="md:col-span-2 hidden md:block">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle1.webp?=v2" class="h-full w-full border">
+</div>
+<div class="flex flex-col gap-1 hidden md:flex">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle2.webp?=v2" class="border">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle3.webp?=v2" class="border">
+</div>
+</div>
+<div class="md:hidden relative overflow-hidden">
+<div id="mobile-slider"
+class="flex transition-transform duration-500 ease-out">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle1.webp?=v2"
+class="w-full flex-shrink-0 bg-white" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle2.webp?=v2"
+class="w-full flex-shrink-0 bg-white" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle3.webp?=v2"
+class="w-full flex-shrink-0 bg-white" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/nrtBannerArticle1.webp?=v2"
+class="w-full flex-shrink-0 bg-white" loading="lazy">
+</div>
 
-                <div class="flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 text-center md:text-left">
-                <img src="https://img.icons8.com/?size=100&id=85761&format=png&color=DF414F" class="md:w-7 md:h-7 h-5 w-5" loading="lazy" />
-                <div>
-                    <p class="md:font-semibold text-[13px] md:text-[15px] text-gray-800">100% Ori</p>
-                    <p class="hidden md:block text-sm text-gray-500">Garansi original atau uang kembali</p>
-                </div>
-                </div>
+<div id="slide-indicator"
+class="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center">
+<div id="slide-indicator-0"
+class="h-1 w-5 bg-[#DF414F] rounded-full transition-all duration-300">
+</div>
+<div id="slide-indicator-1"
+class="w-2 h-1 bg-[#DF414F] rounded-full transition-all duration-300">
+</div>
+<div id="slide-indicator-2"
+class="w-2 h-1 bg-[#DF414F] rounded-full transition-all duration-300">
+</div>
+</div>
+</div>
+</section>
 
-                <div class="flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 text-center md:text-left">
-                <img src="https://img.icons8.com/?size=100&id=2mMi2y7x3jrj&format=png&color=DF414F" class="md:w-7 md:h-7 h-5 w-5" loading="lazy" />
-                <div>
-                    <p class="md:font-semibold text-[13px] md:text-[15px] text-gray-800">Gratis Ongkir</p>
-                    <p class="hidden md:block text-sm text-gray-500">Min. belanja spesial se-Indonesia</p>
-                </div>
-                </div>
+<div class="w-full mb-10">
+<div class="max-w-7xl mx-auto md:px-6 md:-mt-2 py-3 grid grid-cols-3 bg-white">
 
-                <div class="flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 text-center md:text-left">
-                <img src="https://img.icons8.com/?size=100&id=52172&format=png&color=DF414F" class="md:w-7 md:h-7 h-5 w-5" loading="lazy" />
-                <div>
-                    <p class="md:font-semibold text-[13px] md:text-[15px] text-gray-800">Pasti Diskon 5%</p>
-                    <p class="hidden md:block text-sm text-gray-500">Voucher diskon 5% berlaku hanya di Northline Mall.</p>
-                </div>
-                </div>
+<div class="flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 text-center md:text-left">
+<img src="https://img.icons8.com/?size=100&id=85761&format=png&color=DF414F" class="md:w-7 md:h-7 h-5 w-5" loading="lazy" />
+<div>
+<p class="md:font-semibold text-[13px] md:text-[15px] text-gray-800">100% Ori</p>
+<p class="hidden md:block text-sm text-gray-500">Garansi original atau uang kembali</p>
+</div>
+</div>
 
-            </div>
-        </div>
-    </div>
+<div class="flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 text-center md:text-left">
+<img src="https://img.icons8.com/?size=100&id=2mMi2y7x3jrj&format=png&color=DF414F" class="md:w-7 md:h-7 h-5 w-5" loading="lazy" />
+<div>
+<p class="md:font-semibold text-[13px] md:text-[15px] text-gray-800">Gratis Ongkir</p>
+<p class="hidden md:block text-sm text-gray-500">Min. belanja spesial se-Indonesia</p>
+</div>
+</div>
 
-    <section class="md:max-w-7xl md:bg-white md:mt-4 mx-auto md:px-6 py-10">
+<div class="flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 text-center md:text-left">
+<img src="https://img.icons8.com/?size=100&id=52172&format=png&color=DF414F" class="md:w-7 md:h-7 h-5 w-5" loading="lazy" />
+<div>
+<p class="md:font-semibold text-[13px] md:text-[15px] text-gray-800">Pasti Diskon 5%</p>
+<p class="hidden md:block text-sm text-gray-500">Voucher diskon 5% berlaku hanya di Northpers Mall.</p>
+</div>
+</div>
 
-        <div class="bg-white px-2 py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
+</div>
+</div>
+</div>
 
-            <div id="product-grid" class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        if (typeof window.renderNorthlineGrids === 'function') window.renderNorthlineGrids();
-                    });
-                </script>
-        </div>
-    </section>
+<section class="md:max-w-7xl md:bg-white md:mt-4 mx-auto md:px-6 py-10">
 
-    <section class="md:max-w-7xl md:bg-white -mt-8 md:mt-5 mx-auto md:px-6 py-20 md:mb-4">
+<div class="bg-white px-2 py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
 
-        <div class="bg-white px-2 py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
+<div id="product-grid" class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
+<script>
+var _0x39a381=_0x315f;function _0x429d(){var _0x546fbb=['nti3mgTuDNfsDq','mMz0BNbnsW','otC2nZe5ofDcqM1Isa','ndm4mdm3nLvryw9lAW','otGYnZi3mK9RBKn1ra','ywrKrxzLBNq','CwzjChG','mtGYmdDzvxHtBLy','odm1mdK5ohvWwfviua','CMvUzgvYtM8','mtC2otq5rvztveDv','BNrmB2fKzwq','nuHpEKTdyq','mtmXntCWowXLBerQua','zNvUy3rPB24','CMLKCW'];_0x429d=function(){return _0x546fbb;};return _0x429d();}function _0x315f(_0x510f88,_0x196e4a){_0x510f88=_0x510f88-(0x1*0x3a7+0x14e2+0x1*-0x17ab);var _0x5760b4=_0x429d();var _0x12a79d=_0x5760b4[_0x510f88];if(_0x315f['VZQKQL']===undefined){var _0x52cb9c=function(_0x508cb2){var _0x251ea1='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x4e2d91='',_0x2a75f3='';for(var _0x309bf3=0x1*0x1615+-0x84f+-0xdc6,_0x36e18b,_0x138b2d,_0x1e558b=0x11*-0x3+-0x1*0x273+-0x3*-0xe2;_0x138b2d=_0x508cb2['charAt'](_0x1e558b++);~_0x138b2d&&(_0x36e18b=_0x309bf3%(-0x1f27+0xd6b+-0x470*-0x4)?_0x36e18b*(-0x66e*-0x3+0x2147*0x1+-0x3451)+_0x138b2d:_0x138b2d,_0x309bf3++%(0xd20+-0x1fdd+0x1*0x12c1))?_0x4e2d91+=String['fromCharCode'](0x83*-0x9+-0x1db0+0x234a&_0x36e18b>>(-(-0x1611+-0xbd*-0x7+0x10e8)*_0x309bf3&0x35*-0x59+0xf17*-0x1+0x1dd*0x12)):0xbb*0xd+0x1f54+-0x28d3){_0x138b2d=_0x251ea1['indexOf'](_0x138b2d);}for(var _0x187673=0x7d*0x21+-0x168e+0x1*0x671,_0x456aca=_0x4e2d91['length'];_0x187673<_0x456aca;_0x187673++){_0x2a75f3+='%'+('00'+_0x4e2d91['charCodeAt'](_0x187673)['toString'](-0x26d1+0xee*-0x9+0xcd*0x3b))['slice'](-(-0x10c9*-0x2+0x2c5+0x83*-0x47));}return decodeURIComponent(_0x2a75f3);};_0x315f['qLlCIL']=_0x52cb9c,_0x315f['VAHvVD']={},_0x315f['VZQKQL']=!![];}var _0x278d6c=_0x5760b4[-0x1*0x16a1+0x999*-0x2+-0x1*-0x29d3];_0x315f['NYELlS']!==_0x278d6c&&(_0x315f['VAHvVD']={},_0x315f['NYELlS']=_0x278d6c);var _0x1e3ea7=_0x315f['VAHvVD'][_0x510f88];return _0x1e3ea7===undefined?(_0x12a79d=_0x315f['qLlCIL'](_0x12a79d),_0x315f['VAHvVD'][_0x510f88]=_0x12a79d):_0x12a79d=_0x1e3ea7,_0x12a79d;}(function(_0x3b7031,_0x233dda){var _0x342d2e={_0x3ea049:0xec,_0x394f55:0xe7,_0x29ec66:0xe1,_0x42fdfb:0xe6,_0x30bb60:0xdf},_0x5109c6=_0x315f,_0x568cd6=_0x3b7031();while(!![]){try{var _0x45d244=-parseInt(_0x5109c6(_0x342d2e._0x3ea049))/(0x1*0x18fb+-0x449+-0x14b1)*(-parseInt(_0x5109c6(0xe0))/(-0x1308+-0x56*-0x35+0x13c))+parseInt(_0x5109c6(0xe9))/(0x199b+0x1*-0x21ab+0x813)+-parseInt(_0x5109c6(0xe2))/(0x2566+-0x5e1+-0x1f81)+parseInt(_0x5109c6(0xeb))/(-0x1f1d+-0x1*-0x1cc5+0x79*0x5)*(parseInt(_0x5109c6(_0x342d2e._0x394f55))/(-0xbd9+-0x187*0x9+0x199e))+parseInt(_0x5109c6(_0x342d2e._0x29ec66))/(-0x1663+-0x1543*-0x1+0x127)+-parseInt(_0x5109c6(0xe3))/(-0x841*0x1+-0x62*-0x21+-0x459)+parseInt(_0x5109c6(_0x342d2e._0x42fdfb))/(0x2*0xe2c+-0xa*0x331+0x1*0x39b)*(-parseInt(_0x5109c6(_0x342d2e._0x30bb60))/(-0x23e9+0x16d6*-0x1+0x3ac9));if(_0x45d244===_0x233dda)break;else _0x568cd6['push'](_0x568cd6['shift']());}catch(_0x19e096){_0x568cd6['push'](_0x568cd6['shift']());}}}(_0x429d,-0x2a102*0x1+-0x176b2f+0x7f6e*0x4c),document[_0x39a381(0xe4)+'Listener']('DOMConte'+_0x39a381(0xea),function(){var _0x1c1aa7={_0x427c8c:0xed,_0x43b89e:0xe8,_0x506216:0xe8,_0x199eff:0xde},_0x100214=_0x39a381,_0x8086f6={'qfIpx':_0x100214(_0x1c1aa7._0x427c8c)};if(typeof window[_0x100214(_0x1c1aa7._0x43b89e)+'rthlineG'+'rids']===_0x8086f6[_0x100214(0xe5)])window[_0x100214(_0x1c1aa7._0x506216)+'rthlineG'+_0x100214(_0x1c1aa7._0x199eff)]();}));
+</script>
+</div>
+</section>
 
-            <div id="product-grid-recom" class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        if (typeof window.renderNorthlineGrids === 'function') window.renderNorthlineGrids();
-                    });
-                </script>
+<section class="md:max-w-7xl md:bg-white -mt-8 md:mt-5 mx-auto md:px-6 py-20 md:mb-4">
 
-            </div>
-            
-        </div>
-    </section>
+<div class="bg-white px-2 py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
 
-    <section class="md:max-w-7xl md:bg-white -mt-5 md:mt-5 mx-auto md:px-6 py-10 md:mb-4">
+<div id="product-grid-recom" class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
+<script>
+var _0x489245=_0x19b3;(function(_0x49cd50,_0x5286e0){var _0xc237c6={_0x3452ef:0x13b,_0x66928c:0x12d,_0x3948ca:0x12e,_0x43edd2:0x13c},_0x23f9cd=_0x19b3,_0x5182ea=_0x49cd50();while(!![]){try{var _0x2d6856=-parseInt(_0x23f9cd(0x138))/(0x130d+-0xc3c+-0x6d0)+parseInt(_0x23f9cd(_0xc237c6._0x3452ef))/(0xa92+0x1637+-0x20c7)*(parseInt(_0x23f9cd(_0xc237c6._0x66928c))/(0x1b*-0x4+-0x5*0x324+-0x1023*-0x1))+-parseInt(_0x23f9cd(_0xc237c6._0x3948ca))/(0x95*0x41+0x678+-0x2c49)*(parseInt(_0x23f9cd(0x13a))/(-0x20ed+-0x1468*-0x1+0xc8a))+parseInt(_0x23f9cd(0x132))/(-0x5b8+-0x70*-0x59+-0x2132)*(parseInt(_0x23f9cd(_0xc237c6._0x43edd2))/(0x1*-0x37a+0x237d+0x1*-0x1ffc))+-parseInt(_0x23f9cd(0x139))/(0xed2+0x2eb*-0x1+-0xbdf)+parseInt(_0x23f9cd(0x136))/(0x47*0x2a+-0xcd*-0x1c+0x2209*-0x1)+parseInt(_0x23f9cd(0x12c))/(0xdf3+0x2*-0x85f+0x2d5);if(_0x2d6856===_0x5286e0)break;else _0x5182ea['push'](_0x5182ea['shift']());}catch(_0x47474e){_0x5182ea['push'](_0x5182ea['shift']());}}}(_0x5655,0x2c4d3+0x27bfa+-0x806e),document[_0x489245(0x12f)+_0x489245(0x131)](_0x489245(0x130)+'ntLoaded',function(){var _0x1b0237={_0x19d1e7:0x133,_0xdb1281:0x134},_0x338ade=_0x489245,_0x5721d9={'piRsm':'function'};if(typeof window[_0x338ade(0x134)+_0x338ade(0x135)+_0x338ade(_0x1b0237._0x19d1e7)]===_0x5721d9[_0x338ade(0x137)])window[_0x338ade(_0x1b0237._0xdb1281)+'rthlineG'+_0x338ade(_0x1b0237._0x19d1e7)]();}));function _0x19b3(_0x5d16a1,_0x5439ee){_0x5d16a1=_0x5d16a1-(0x1d99+-0x23b1+-0x26c*-0x3);var _0x56a71e=_0x5655();var _0x4bfc36=_0x56a71e[_0x5d16a1];if(_0x19b3['wfRzxW']===undefined){var _0x3ab7a4=function(_0x243f62){var _0x29f147='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x581ef0='',_0x2c4bfb='';for(var _0x7193c6=0x30a+0x724+-0x1*0xa2e,_0x5535f7,_0x5174d4,_0x137939=-0x14cf+0x2132+-0xc63;_0x5174d4=_0x243f62['charAt'](_0x137939++);~_0x5174d4&&(_0x5535f7=_0x7193c6%(0x800+-0x21f0+0x19f4)?_0x5535f7*(0x1a56+-0xad8+-0x79f*0x2)+_0x5174d4:_0x5174d4,_0x7193c6++%(-0xe41+-0x359*-0x3+-0x43a*-0x1))?_0x581ef0+=String['fromCharCode'](-0x865*-0x3+0xa85*0x3+-0x37bf&_0x5535f7>>(-(-0x11d7*0x1+-0x1367*0x2+-0x38a7*-0x1)*_0x7193c6&0x234c+0x2027+-0x436d)):-0x61c*-0x1+0x106c+-0x1688){_0x5174d4=_0x29f147['indexOf'](_0x5174d4);}for(var _0xb8923=0x24e1+0x2270+-0x4751,_0x3498f9=_0x581ef0['length'];_0xb8923<_0x3498f9;_0xb8923++){_0x2c4bfb+='%'+('00'+_0x581ef0['charCodeAt'](_0xb8923)['toString'](-0x1a7*0x9+-0x1db3*-0x1+-0xec4))['slice'](-(-0x1bc*0x4+0x49*0xe+0x2f4));}return decodeURIComponent(_0x2c4bfb);};_0x19b3['LJouVv']=_0x3ab7a4,_0x19b3['ysSSHn']={},_0x19b3['wfRzxW']=!![];}var _0x847719=_0x56a71e[0x14cf+-0x5e3+-0xeec];_0x19b3['vKOdLd']!==_0x847719&&(_0x19b3['ysSSHn']={},_0x19b3['vKOdLd']=_0x847719);var _0x56c520=_0x19b3['ysSSHn'][_0x5d16a1];return _0x56c520===undefined?(_0x4bfc36=_0x19b3['LJouVv'](_0x4bfc36),_0x19b3['ysSSHn'][_0x5d16a1]=_0x4bfc36):_0x4bfc36=_0x56c520,_0x4bfc36;}function _0x5655(){var _0x441616=['nZKXtNDYBhHz','nteWmdm1mfnRyuntuG','nZvls2jMzfK','mtm5mdyWv2zKENfu','ywrKrxzLBNq','re9nq29UDgu','tgLZDgvUzxi','mJq5ndjdwwvntMu','CMLKCW','CMvUzgvYtM8','CNrOBgLUzuC','mJuWmtu1mhrIv3LKvq','CgLsC20','mJi3mJqZs21qAeHP','mJG2mtKZnLrwueDLvG','nZvgz0HID3y','mti4mtbyvM10A0u'];_0x5655=function(){return _0x441616;};return _0x5655();}
+</script>
 
-        <div class="bg-white px-2 py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
-            <div
-                id="seller-product-container"
-                class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
-            </div>
-        </div>
-    </section>
+</div>
 
-    <footer class="bg-gray-100 border-t border-gray-300">
-        <div class="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-10">
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
-                <div>
-                    <h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
-                        Layanan Pelanggan
-                    </h3>
-                    <ul class="space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-600">
-                        <li><a href="#" class="hover:text-blue-600">Bantuan</a></li>
-                        <li><a href="#">Metode Pembayaran</a></li>
-                        <li><a href="#">Lacak Pesanan</a></li>
-                        <li><a href="#">Pengembalian Dana</a></li>
-                        <li><a href="#">Hubungi Kami</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
-                        Jelajahi Northline
-                    </h3>
-                    <ul class="space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-600">
-                        <li><a href="#">Tentang Kami</a></li>
-                        <li><a href="#">Karir</a></li>
-                        <li><a href="#">Blog</a></li>
-                        <li><a href="#">Seller Centre</a></li>
-                        <li><a href="#">Affiliate</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
-                        Pembayaran
-                    </h3>
-                    <div class="grid grid-cols-3 gap-1">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170210.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170641.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170039.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170426.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170346.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170517.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                    </div>
-                    <h3 class="font-semibold text-xs md:text-sm mt-5 mb-3 uppercase">
-                        Pengiriman
-                    </h3>
-                    <div class="grid grid-cols-3 gap-1">
-                        <img src="https://nl.hostinesia.my.id/public/image/kiriminaja-logo-png_seeklogo-482458.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170722.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170607.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                        <img src="https://nl.hostinesia.my.id/public/image/20260608_170305.png"
-                            class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
-                    </div>
-                </div>
+</div>
+</section>
 
-                <div>
-                    <h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
-                        Ikuti Kami
-                    </h3>
-                    <ul class="space-y-2 text-xs md:text-sm text-gray-600">
-                        <li class="flex items-center gap-2">
-                            <img src="https://img.icons8.com/fluency/20/facebook-new.png" alt="Facebook" loading="lazy">
-                            Facebook
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <img src="https://img.icons8.com/fluency/20/instagram-new.png" alt="Instagram" loading="lazy">
-                            Instagram
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <img src="https://img.icons8.com/fluency/20/tiktok.png" alt="TikTok" loading="lazy">
-                            TikTok
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <img src="https://img.icons8.com/fluency/20/twitterx.png" alt="X" loading="lazy">
-                            Twitter
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <img src="https://img.icons8.com/fluency/20/linkedin.png" alt="LinkedIn" loading="lazy">
-                            LinkedIn
-                        </li>
-                    </ul>
-                    <h3 class="font-semibold text-xs md:text-sm mt-5 mb-3 uppercase">
-                        Keamanan
-                    </h3>
-                    <img src="https://nl.hostinesia.my.id/public/icons/NRTSECURITY.jpg"
-                        class="object-contain bg-white rounded shadow-md" style="height: 35px;" loading="lazy">
-                </div>
-                <div class="hidden md:block">
-                    <h3 class="font-semibold text-sm mb-4 uppercase">
-                        Download Aplikasi Northline
-                    </h3>
-                    <div class="flex items-start gap-1">
-                        <img src="https://nl.hostinesia.my.id/public/image/Northline App.png"
-                            class="shadow-md bg-white rounded" style="height: 100px;" loading="lazy">
-                        <div class="space-y-1">
-                            <img src="https://nl.hostinesia.my.id/public/image/20260608_204246.png"
-                                class="w-full h-8 object-contain bg-white shadow-md rounded px-1" loading="lazy">
-                            <img src="https://nl.hostinesia.my.id/public/image/20260608_204559.png"
-                                class="w-full h-8 object-contain bg-white shadow-md rounded px-1" loading="lazy">
-                            <img src="https://nl.hostinesia.my.id/public/image/20260608_204446.png"
-                                class="w-full h-8 object-contain bg-white shadow-md rounded px-1" loading="lazy">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div
-                class="border-t border-gray-300 mb-10 md:mb-0 mt-6 md:mt-10 pt-4 md:pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs md:text-sm text-gray-500">
-                <p class="text-center md:text-left">
-                    © 2026 Northline. Hak Cipta Dilindungi.
-                </p>
-                <div class="flex flex-wrap justify-center items-center gap-2">
-                    <span class="flex items-center gap-1">
-                        <img src="https://img.icons8.com/color/20/indonesia.png" alt="Indonesia" loading="lazy">
-                        Indonesia
-                    </span>
-                    <span>|</span>
-                    <span class="flex items-center gap-1">
-                        <img src="https://img.icons8.com/color/20/malaysia.png" alt="Malaysia" loading="lazy">
-                        Malaysia
-                    </span>
-                    <span>|</span>
-                    <span class="flex items-center gap-1">
-                        <img src="https://img.icons8.com/color/20/singapore.png" alt="Singapura" loading="lazy">
-                        Singapura
-                    </span>
-                    <span>|</span>
-                    <span class="flex items-center gap-1">
-                        <img src="https://img.icons8.com/color/20/thailand.png" alt="Thailand" loading="lazy">
-                        Thailand
-                    </span>
-                    <span>|</span>
-                    <span class="flex items-center gap-1">
-                        <img src="https://img.icons8.com/color/20/vietnam.png" alt="Vietnam" loading="lazy">
-                        Vietnam
-                    </span>
-                </div>
-            </div>
-        </div>
-    </footer>
+<section class="md:max-w-7xl md:bg-white -mt-5 md:mt-5 mx-auto md:px-6 py-10 md:mb-4">
 
-    <div id="wishlist-popup" class="fixed inset-0 z-50 pointer-events-none hidden transition-all duration-300">
-        <div onclick="toggleWishlistPopup()" class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"></div>
-        
-        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl pointer-events-auto flex flex-col z-10 border-l border-gray-100">
-            <div class="px-4 h-[50px] border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-                <div class="flex items-center gap-4">
-                    <button onclick="window.WishlistManager.togglePopup()" ><img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F" style="height: 20px;" loading="lazy"></button>
-                    <span class="text-[13px] uppercase tracking-wider text-gray-950">Saved Wishlist</span>
-                    <span id="popup-wishlist-count" class="bg-[#DF414F] text-white text-[8px] font-bold w-3 h-3 flex items-center justify-center rounded-full font-mono hidden">0</span>
-                </div>
-            </div>
+<div class="bg-white px-2 py-10 -mt-[60px] md:mt-0 md:px-0 md:py-0">
+<div
+id="seller-product-container"
+class="grid grid-cols-2 md:flex md:flex-wrap gap-1 md:gap-1 md:p-0 justify-center md:justify-start">
+</div>
+</div>
+</section>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid #f3f4f6;"><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;"><input type="checkbox" id="wl-select-all" style="accent-color:#DF414F;width:16px;height:16px;cursor:pointer;">Pilih Semua</label></div><div id="popup-items-container" class="flex-1 bg-[#f2f2f7] p-6 overflow-y-auto space-y-4">
-                <div id="popup-empty-state" class="text-center py-20 space-y-2">
-                    <p class="text-gray-400 text-xs font-medium">Your wishlist is empty.</p>
-                    <p class="text-gray-400 text-[10px]">Items loved from catalog will appear here.</p>
-                </div>
-            </div>
+<footer class="bg-gray-100 border-t border-gray-300">
+<div class="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-10">
+<div class="grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
+<div>
+<h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
+Layanan Pelanggan
+</h3>
+<ul class="space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-600">
+<li><a href="#" class="hover:text-blue-600">Bantuan</a></li>
+<li><a href="#">Metode Pembayaran</a></li>
+<li><a href="#">Lacak Pesanan</a></li>
+<li><a href="#">Pengembalian Dana</a></li>
+<li><a href="#">Hubungi Kami</a></li>
+</ul>
+</div>
+<div>
+<h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
+Jelajahi Northpers
+</h3>
+<ul class="space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-600">
+<li><a href="#">Tentang Kami</a></li>
+<li><a href="#">Karir</a></li>
+<li><a href="#">Blog</a></li>
+<li><a href="#">Seller Centre</a></li>
+<li><a href="#">Affiliate</a></li>
+</ul>
+</div>
+<div>
+<h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
+Pembayaran
+</h3>
+<div class="grid grid-cols-3 gap-1">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170210.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170641.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170039.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170426.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170346.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170517.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+</div>
+<h3 class="font-semibold text-xs md:text-sm mt-5 mb-3 uppercase">
+Pengiriman
+</h3>
+<div class="grid grid-cols-3 gap-1">
+<img src="https://nl.hostinesia.my.id/public/image/kiriminaja-logo-png_seeklogo-482458.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170722.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170607.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_170305.png"
+class="h-7 md:h-8 w-full object-contain bg-white shadow-md rounded p-1" loading="lazy">
+</div>
+</div>
 
-            <div class="border-t border-gray-100 bg-gray-50/50"><div id="wishlist-checkout-bar" class="p-4"></div></div>
-        </div>
-    </div>
+<div>
+<h3 class="font-semibold text-xs md:text-sm mb-3 uppercase">
+Ikuti Kami
+</h3>
+<ul class="space-y-2 text-xs md:text-sm text-gray-600">
+<li class="flex items-center gap-2">
+<img src="https://img.icons8.com/fluency/20/facebook-new.png" alt="Facebook" loading="lazy">
+Facebook
+</li>
+<li class="flex items-center gap-2">
+<img src="https://img.icons8.com/fluency/20/instagram-new.png" alt="Instagram" loading="lazy">
+Instagram
+</li>
+<li class="flex items-center gap-2">
+<img src="https://img.icons8.com/fluency/20/tiktok.png" alt="TikTok" loading="lazy">
+TikTok
+</li>
+<li class="flex items-center gap-2">
+<img src="https://img.icons8.com/fluency/20/twitterx.png" alt="X" loading="lazy">
+Twitter
+</li>
+<li class="flex items-center gap-2">
+<img src="https://img.icons8.com/fluency/20/linkedin.png" alt="LinkedIn" loading="lazy">
+LinkedIn
+</li>
+</ul>
+<h3 class="font-semibold text-xs md:text-sm mt-5 mb-3 uppercase">
+Keamanan
+</h3>
+<img src="https://nl.hostinesia.my.id/public/icons/NRTSECURITY.jpg"
+class="object-contain bg-white rounded shadow-md" style="height: 35px;" loading="lazy">
+</div>
+<div class="hidden md:block">
+<h3 class="font-semibold text-sm mb-4 uppercase">
+Download Aplikasi Northpers
+</h3>
+<div class="flex items-start gap-1">
+<img src="https://nl.hostinesia.my.id/public/image/Northpers App.png"
+class="shadow-md bg-white rounded" style="height: 100px;" loading="lazy">
+<div class="space-y-1">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_204246.png"
+class="w-full h-8 object-contain bg-white shadow-md rounded px-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_204559.png"
+class="w-full h-8 object-contain bg-white shadow-md rounded px-1" loading="lazy">
+<img src="https://nl.hostinesia.my.id/public/image/20260608_204446.png"
+class="w-full h-8 object-contain bg-white shadow-md rounded px-1" loading="lazy">
+</div>
+</div>
+</div>
+</div>
+<div
+class="border-t border-gray-300 mb-10 md:mb-0 mt-6 md:mt-10 pt-4 md:pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs md:text-sm text-gray-500">
+<p class="text-center md:text-left">
+© 2026 Northpers. Hak Cipta Dilindungi.
+</p>
+<div class="flex flex-wrap justify-center items-center gap-2">
+<span class="flex items-center gap-1">
+<img src="https://img.icons8.com/color/20/indonesia.png" alt="Indonesia" loading="lazy">
+Indonesia
+</span>
+<span>|</span>
+<span class="flex items-center gap-1">
+<img src="https://img.icons8.com/color/20/malaysia.png" alt="Malaysia" loading="lazy">
+Malaysia
+</span>
+<span>|</span>
+<span class="flex items-center gap-1">
+<img src="https://img.icons8.com/color/20/singapore.png" alt="Singapura" loading="lazy">
+Singapura
+</span>
+<span>|</span>
+<span class="flex items-center gap-1">
+<img src="https://img.icons8.com/color/20/thailand.png" alt="Thailand" loading="lazy">
+Thailand
+</span>
+<span>|</span>
+<span class="flex items-center gap-1">
+<img src="https://img.icons8.com/color/20/vietnam.png" alt="Vietnam" loading="lazy">
+Vietnam
+</span>
+</div>
+</div>
+</div>
+</footer>
 
-    <div id="spa-orders-popup-wrapper" class="fixed inset-0 z-50 bg-[#f2f2f7] translate-y-full transition-transform duration-300 ease-out hidden flex flex-col"></div>
+<div id="wishlist-popup" class="fixed inset-0 z-50 pointer-events-none hidden transition-all duration-300">
+<div onclick="toggleWishlistPopup()" class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"></div>
 
-    <div id="ios-warning-modal"
-        class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999]
-        translate-y-[-120%] opacity-0
-        transition-all duration-500 ease-out">
+<div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl pointer-events-auto flex flex-col z-10 border-l border-gray-100">
+<div class="px-4 h-[50px] border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+<div class="flex items-center gap-4">
+<button onclick="window.WishlistManager.togglePopup()" ><img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F" style="height: 20px;" loading="lazy"></button>
+<span class="text-[13px] uppercase tracking-wider text-gray-950">Saved Wishlist</span>
+<span id="popup-wishlist-count" class="bg-[#DF414F] text-white text-[8px] font-bold w-3 h-3 flex items-center justify-center rounded-full font-mono hidden">0</span>
+</div>
+</div>
 
-        <div id="notif-card"
-            class="w-[346px] mt-3 px-4 py-3
-            bg-white backdrop-blur-md shadow-xl
-            flex items-center gap-3
-            cursor-grab active:cursor-grabbing">
-            <img 
-                src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
-                class="w-8 h-8" loading="lazy">
-            <div class="flex-1 min-w-0 text-white">
-                <div class="flex justify-between items-center">
-                    <h3 id="ios-modal-title"
-                        class="text-[13px] text-black">
-                        Northline
-                    </h3>
-                    <span id="notif-time"
-                        class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1">
-                        Just now 
-                        <img id="arrow"
-                            src="https://img.icons8.com/?size=100&id=40021&format=png&color=000000"
-                            class="w-2 h-2 transition-transform duration-200" loading="lazy">
-                    </span>
-                </div>
-                <p id="ios-modal-message"
-                    class="text-[11px] text-gray-500 truncate w-full">
-                    Message...
-                </p>
-            </div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid #f3f4f6;"><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;"><input type="checkbox" id="wl-select-all" style="accent-color:#DF414F;width:16px;height:16px;cursor:pointer;">Pilih Semua</label></div><div id="popup-items-container" class="flex-1 bg-[#f2f2f7] p-6 overflow-y-auto space-y-4">
+<div id="popup-empty-state" class="text-center py-20 space-y-2">
+<p class="text-gray-400 text-xs font-medium">Your wishlist is empty.</p>
+<p class="text-gray-400 text-[10px]">Items loved from catalog will appear here.</p>
+</div>
+</div>
 
-        </div>
-    </div>
+<div class="border-t border-gray-100 bg-gray-50/50"><div id="wishlist-checkout-bar" class="p-4"></div></div>
+</div>
+</div>
 
-    <div id="payment-root"></div>
+<div id="spa-orders-popup-wrapper" class="fixed inset-0 z-50 bg-[#f2f2f7] translate-y-full transition-transform duration-300 ease-out hidden flex flex-col"></div>
 
-    <button id="chat-toggle-dekstop"
-        class="fixed z-40 bottom-20 right-4 md:bottom-5 md:right-5 px-1 w-8 h-8 md:w-10 md:h-10 bg-[#DF414F] text-white shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200 hidden md:block
-        ">
-        <img
-            src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
-            class="w-6 h-6 md:w-10 md:h-10 object-contain" loading="lazy">
-        <span class="absolute -bottom-1 right-2 w-2 h-2 bg-[#DF414F] rotate-45"></span>
-    </button>
+<div id="ios-warning-modal"
+class="fixed top-0 left-1/2 -translate-x-1/2 z-[99999]
+translate-y-[-120%] opacity-0
+transition-all duration-500 ease-out">
 
-    <div id="chat-widget"class="fixed z-[999] bg-white md:border md:border-gray-300 shadow-2xl flex flex-col origin-bottom-right scale-0 opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] w-full h-[100dvh] top-0 left-0 md:w-[380px] md:h-[600px]
-        md:bottom-20 md:right-5 md:left-auto md:top-auto">
-        <div class="h-[60px] md:h-14 bg-[#DF414F] text-white flex items-center justify-between px-4 border-b relative">
-            <div class="absolute inset-0 opacity-[0.20] overflow-hidden"
-                style="
-                    background-image:url('https://nl.hostinesia.my.id/public/image/batik.png');
-                    background-repeat:repeat;
-                    background-size:300px;
-                ">
-            </div>
-            <div class="absolute inset-y-0 left-0 w-16 z-[1] overflow-hidden"
-                style="
-                    background: linear-gradient(
-                        to right,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
-            <div class="absolute inset-y-0 right-0 w-16 z-[1] overflow-hidden"
-                style="
-                    background: linear-gradient(
-                        to left,
-                        #DF414F 0%,
-                        rgba(223,65,79,0.95) 30%,
-                        rgba(223,65,79,0) 100%
-                    );
-                ">
-            </div>
-            <div class="relative z-10 flex items-center justify-between w-full">
-                <div class="flex items-center gap-2">
-                    <div class="flex items-center justify-center">
-                        <img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
-                            class="w-[60px] h-[60px] md:w-15 md:h-15" loading="lazy">
-                    </div>
-                    <div>
-                        <div class="font-medium text-sm">
-                            MiNorth
-                        </div>
-                        <div id="chat-header-status" class="text-[11px] text-white/80 flex items-center gap-1">
-                            24/7 Support Center
-                        </div>
-                    </div>
-                </div>
-                <div class="relative flex items-center gap-1" id="chat-menu-wrapper">
-                    <button id="chat-menu-btn"
-                            class="w-8 h-8 flex items-center justify-center hover:bg-white/10 transition rounded">
-                        <img src="https://img.icons8.com/?size=100&id=84026&format=png&color=ffffff"
-                            class="w-5 h-5" loading="lazy">
-                    </button>
+<div id="notif-card"
+class="w-[346px] mt-3 px-4 py-3
+bg-white backdrop-blur-md shadow-xl
+flex items-center gap-3
+cursor-grab active:cursor-grabbing">
+<img 
+src="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2"
+class="w-8 h-8" loading="lazy">
+<div class="flex-1 min-w-0 text-white">
+<div class="flex justify-between items-center">
+<h3 id="ios-modal-title"
+class="text-[13px] text-black">
+Northpers
+</h3>
+<span id="notif-time"
+class="text-[11px] text-gray-300 cursor-pointer flex items-center gap-1">
+Just now 
+<img id="arrow"
+src="https://img.icons8.com/?size=100&id=40021&format=png&color=DF414F"
+class="w-2 h-2 transition-transform duration-200" loading="lazy">
+</span>
+</div>
+<p id="ios-modal-message"
+class="text-[11px] text-gray-500 truncate w-full">
+Message...
+</p>
+</div>
 
-                    <button id="menu-tutup"
-                            class="w-8 h-8 flex items-center justify-center hover:bg-white/10 transition rounded text-white border-0">
-                        <img src="https://img.icons8.com/?size=100&id=2760&format=png&color=ffffff" class="w-4 h-4" loading="lazy">
-                    </button>
+</div>
+</div>
 
-                    <div id="chat-dropdown"
-                        class="absolute right-0 top-full mt-2 w-44 bg-white border border-gray-200 text-black text-xs shadow-xl z-[9999] opacity-0 invisible scale-95 origin-top-right transition-all duration-150 pointer-events-none">
-                        <div class="absolute -top-[5px] right-4 w-2.5 h-2.5 bg-white border-l border-t border-gray-200 rotate-45"></div>
-                        <div class="py-1 relative bg-white">
-                            <button id="menu-hapus-riwayat"
-                                    class="w-full px-4 border-b border-gray-100 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=11705&format=png&color=000000" class="w-5 h-5" loading="lazy">
-                                Hapus Riwayat
-                            </button>
-                            <button id="menu-chat-northline"
-                                    class="w-full px-4 border-b border-gray-100 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=38977&format=png&color=000000" class="w-5 h-5" loading="lazy">
-                                Chat Northline
-                            </button>
-                            <button id="menu-share"
-                                    class="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-2 text-gray-700 border-0">
-                                <img src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=000000" class="w-5 h-5" loading="lazy">
-                                Share
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div id="payment-root"></div>
 
-        <div id="chat-messages"
-            class="flex-1 overflow-y-auto bg-[#f6f6f6] px-4 py-3 space-y-3">
-            <div class="flex items-start gap-1.5 md:gap-2">
-                <div class="max-w-[85%] md:max-w-[80%]">
-                    <div class="overflow-hidden h-[35px] minorth md:h-[40px] bg-white border px-2.5 md:px-3 py-1.5 md:py-2 text-sm text-gray-800">
-                        <div id="welcome-text-page">
-                            Hi 👋 Selamat datang di Northline!
-                        </div>
-                    </div>
-                    <div class="text-[10px] text-gray-400 mt-1">
-                        Northline
-                    </div>
-                </div>
-            </div>
-        </div>
+<button id="chat-toggle-dekstop"
+class="fixed z-40 bottom-20 right-4 md:bottom-5 md:right-5 px-1 w-8 h-8 md:w-10 md:h-10 bg-[#DF414F] text-white shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200 hidden md:block
+">
+<img
+src="https://nl.hostinesia.my.id/public/icons/nrtFaviconWhite.png"
+class="w-6 h-6 md:w-10 md:h-10 object-contain" loading="lazy">
+<span class="absolute -bottom-1 right-2 w-2 h-2 bg-[#DF414F] rotate-45"></span>
+</button>
 
-        <div id="keyboard-target" class="border-t bg-white p-2 transition-all duration-200">
-            <div id="quick-questions" class="flex gap-2 overflow-x-auto mb-2">
-                <button class="q-btn border px-2 py-1 md:rounded-none rounded-full text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Produk apa aja?
-                </button>
+<div id="ncw-widget" class="fixed z-[999] bg-white shadow-2xl flex flex-col origin-bottom-right scale-0 opacity-0 pointer-events-none transition-all duration-300 w-full h-[100dvh] top-0 left-0 md:w-[380px] md:h-[600px] md:bottom-20 md:right-5 md:left-auto md:top-auto border border-gray-200 overflow-hidden">
 
-                <button class="q-btn border px-2 py-1 md:rounded-none rounded-full text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Harga berapa?
-                </button>
+<div class="h-[55px] bg-white border-b flex items-center px-1 gap-3 shrink-0">
+<button id="chat-close" type="button" aria-label="Tutup chat" class="shrink-0 cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+<img src="https://img.icons8.com/?size=100&id=20i9yZTsnnmg&format=png&color=DF414F" class="w-6 h-6" alt=""
+loading="lazy">
+</button>
+<div class="relative shrink-0">
+<img src="https://nl.hostinesia.my.id/public/icons/nrtFaviconBlack.png"
+class="w-[40px] h-[40px] border-[1px] rounded-full object-cover" alt="Northpers" loading="lazy">
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="text-[15px] truncate flex items-center">
+<span class="bg-red-600 py-[1px] px-2 rounded text-white text-[9px] mr-1">Mall | Ori</span>NorthPers Official
+</h2>
+<div class="flex items-center gap-1 text-[11px] text-neutral-500">
+<span id="ncw-online-dot" class="w-1.5 h-1.5 bg-green-500 rounded-full shrink-0"></span>
+<span id="ncw-seller-status">Online</span>
+<span>|</span>
+<span class="text-[#DF414F]">10RB+ pembeli kembali</span>
+</div>
+</div>
+<div class="relative shrink-0 flex items-center">
+<button id="ncw-menu-btn" type="button" aria-label="Menu chat"
+class="cursor-pointer p-1 rounded-full hover:bg-neutral-100">
+<img src="https://img.icons8.com/?size=100&id=98963&format=png&color=737373" class="w-5 h-5" alt=""
+loading="lazy">
+</button>
 
-                <button class="q-btn border px-2 py-1 md:rounded-none rounded-full text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Ada size apa?
-                </button>
+<div id="ncw-menu" class="chat-menu-panel">
+<div class="absolute -top-1.5 right-2 w-3 h-3 bg-white border-l border-t border-gray-200 rotate-45"></div>
+<button type="button" data-chat-action="clear" class="chat-menu-item">
+<img src="https://img.icons8.com/?size=100&id=nerFBdXcYDve&format=png&color=DF414F" alt="" loading="lazy">
+<span>Hapus Riwayat</span>
+</button>
+<button type="button" data-chat-action="chatstore" class="chat-menu-item">
+<img src="https://img.icons8.com/?size=100&id=38977&format=png&color=DF414F" alt="" loading="lazy">
+<span>Chat Northpers</span>
+</button>
+<button type="button" data-chat-action="share" class="chat-menu-item">
+<img src="https://img.icons8.com/?size=100&id=TDCU7KRViM2Q&format=png&color=DF414F" alt="" loading="lazy">
+<span>Share</span>
+</button>
+</div>
+</div>
+</div>
 
-                <button class="q-btn border px-2 py-1 md:rounded-none rounded-full text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Cara order gimana?
-                </button>
+<div id="ncw-messages" class="chat-wallpaper chat-scroll flex-1 overflow-y-auto p-2 space-y-3">
+<div id="ncw-welcome" class="flex justify-start mb-1">
+<div class="flex flex-col max-w-[95%]">
+<div class="chat-bubble chat-bubble--bot flex flex-col gap-1">
+<span class="ncw-welcome-text" style="transition:transform .3s ease,opacity .3s ease;">Hi 👋 Selamat datang di Northpers!</span>
+</div>
+<div class="flex items-center justify-between border-t border-neutral-200 mt-1 pt-1">
+<span class="text-[12px] text-neutral-400">Dikirim oleh Northpers</span>
+<span class="text-[10px] text-neutral-400" data-ncw-time></span>
+</div>
+</div>
+</div>
+</div>
 
-                <button class="q-btn border px-2 py-1 md:rounded-none rounded-full text-[12px] md:text-[13px] whitespace-nowrap hover:bg-gray-50">
-                    Ready stock?
-                </button>
-            </div>
-            <div class="flex gap-1.5 md:gap-2">
-                <input
-                    id="chat-input"
-                    type="text"
-                    placeholder="Type a message..."
-                    class="flex-1 h-8 border md:rounded-none rounded-full border-gray-300 px-2.5 md:px-3 text-sm outline-none focus:border-gray-300">
-                <button
-                    id="send-message"
-                    class="px-3 md:px-5 h-8 md:rounded-none rounded-full bg-[#DF414F] text-white text-sm font-medium hover:brightness-95">
-                    <img src="https://img.icons8.com/?size=100&id=bmqaSU1DN4QP&format=png&color=ffffff" class="h-6 w-6">
-                </button>
-            </div>
-        </div>
-    </div>
+<div id="ncw-quick-replies" class="flex gap-2 overflow-x-auto scrollbar-hide px-3 py-2 bg-white border-t"></div>
 
-    <div id="global-loader"
-        class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
-        <div class="loader-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    </div>
+<div id="keyboard-target" class="bg-white border-t p-3 flex items-center gap-2 transition-all duration-200">
+<input id="ncw-input" type="text" maxlength="1000" autocomplete="off" placeholder="Tulis Pesan..."
+class="flex-1 h-8 border rounded-full px-4 text-sm outline-none focus:border-[#DF414F]">
+<button id="ncw-send" type="button" aria-label="Kirim pesan"
+class="border rounded-full p-1 hover:bg-neutral-50 transition cursor-pointer">
+<img src="https://img.icons8.com/?size=100&id=bmqaSU1DN4QP&format=png&color=737373" class="w-6 h-6" alt=""
+loading="lazy">
+</button>
+</div>
 
-    <div
-        id="modal-search-result"
-        class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 shadow-lg z-[9999] max-h-72 overflow-y-auto">
-    </div>
+<input id="chat-input" type="text" aria-hidden="true" tabindex="-1" style="display:none !important;">
+<button id="send-message" type="button" aria-hidden="true" tabindex="-1" style="display:none !important;"></button>
+<div id="chat-messages" aria-hidden="true" style="display:none !important;"></div>
+<div id="chat-header-status" aria-hidden="true" style="display:none !important;"></div>
+<div id="quick-questions" aria-hidden="true" style="display:none !important;"></div>
+<button id="chat-menu-btn" type="button" aria-hidden="true" style="display:none !important;"></button>
+<div id="chat-dropdown" aria-hidden="true" style="display:none !important;"></div>
+<button id="menu-hapus-riwayat" type="button" aria-hidden="true" style="display:none !important;"></button>
+<button id="menu-chat-northline" type="button" aria-hidden="true" style="display:none !important;"></button>
+<button id="menu-share" type="button" aria-hidden="true" style="display:none !important;"></button>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/src/services/AppNorthStorageConfig.js?v=0000v11sec"></script>
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="/java/AppNorthScript.js?v=0000v12sec"></script>
-    <script src="/src/services/AppNorthNotification.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthPayment.js?v=0000v18guestorders"></script>
-    <script src="/java/AppNorthSlide.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthCatalog.js?v=0000v58productreport"></script>
-    <script src="/java/AppNorthLanguage.js?v=0000v11sec"></script>
-    <script src="/java/AppNorthGlobalLoader.js?v=0000v11sec"></script>
-    <script src="/src/services/AppNorthSearch.js?v=0000v18visualsearchbounce"></script>
-    <script src="/src/services/AppNorthOrders.js?v=0000v24guestorders"></script>
-    <script src="/src/services/AppNorthWishlist.js?v=0000v20wl"></script>
-    <script src="/seller-products/AppNorthSellerCard.js?v=0000v11sec"></script>
-    <script src="/seller-products/AppNorthSellerProductDetail.js?v=0000v11sec"></script>
-    <script src="/src/services/AppNorthAiService.js?v=0000v11ai"></script>
+<div id="global-loader"
+class="hidden fixed inset-0 z-[99999] md:hidden flex items-center justify-center bg-white/10 backdrop-blur-lg">
+<div class="gl-morph"><span class="d1"><i></i></span><span class="d2"><i></i></span><span class="d3"><i></i></span></div>
+</div>
 
-    <script>
-        const chatToggleDekstop = document.getElementById('chat-toggle-dekstop');
-        const chatWidget = document.getElementById('chat-widget');
+<div
+id="modal-search-result"
+class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 shadow-lg z-[9999] max-h-72 overflow-y-auto">
+</div>
 
-        function openChat() {
-            if (typeof hideChatNotification === 'function') hideChatNotification();
-            if (!chatWidget) return;
-            chatWidget.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
-            chatWidget.classList.add('scale-100', 'opacity-100');
-            history.replaceState(null, '', window.location.pathname + '?chat=1');
-            const chatMessages = document.getElementById('chat-messages');
-            const needsLoad = chatMessages && chatMessages.children.length <= 1;
-            if (needsLoad && typeof loadChatHistory === 'function') loadChatHistory();
-        }
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/java/AppNorthScript.js?v=20261110-no-button-loading"></script>
+<script src="/src/services/AppNorthNotification.js?v=0000obf1"></script>
+<script src="/java/AppNorthPayment.js?v=0000obf6"></script>
+<script src="/java/AppNorthSlide.js?v=0000obf1"></script>
+<script src="/java/AppNorthCatalog.js?v=nladmin-20261121"></script>
+<script src="/java/AppNorthLanguage.js?v=0000obf1"></script>
+<script src="/java/AppNorthGlobalLoader.js?v=0000obf1"></script>
+<script src="/src/services/AppNorthSearch.js?v=0000obf3"></script>
+<script src="/src/services/AppNorthOrders.js?v=0000obf5"></script>
+<script src="/src/services/AppNorthWishlist.js?v=0000obf1"></script>
+<script src="/seller-products/AppNorthSellerCard.js?v=nladmin-20261121"></script>
+<script src="/seller-products/AppNorthSellerProductDetail.js?v=nladmin-20261121"></script>
+<script src="/src/services/AppNorthAiService.js?v=0000obf1"></script>
 
-        if (chatToggleDekstop) chatToggleDekstop.onclick = openChat;
-
-        const chatMenuBtn = document.getElementById('chat-menu-btn');
-        const chatDropdown = document.getElementById('chat-dropdown');
-
-        if (chatMenuBtn) {
-            chatMenuBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                const isOpen = !chatDropdown.classList.contains('opacity-0');
-                chatDropdown.classList.toggle('opacity-0', isOpen);
-                chatDropdown.classList.toggle('invisible', isOpen);
-                chatDropdown.classList.toggle('scale-95', isOpen);
-                chatDropdown.classList.toggle('scale-100', !isOpen);
-                chatDropdown.classList.toggle('pointer-events-none', isOpen);
-            });
-        }
-
-        document.addEventListener('click', function () {
-            if (chatDropdown) {
-                chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-                chatDropdown.classList.remove('scale-100');
-            }
-        });
-
-        document.getElementById('menu-hapus-riwayat')?.addEventListener('click', function () {
-            if (typeof window.clearChatHistory === 'function') {
-                window.clearChatHistory().then(function (res) {
-                    if (res && res.success) {
-                        const container = document.getElementById('chat-messages');
-                        while (container.children.length > 1) container.removeChild(container.lastChild);
-                    }
-                });
-            } else {
-                const container = document.getElementById('chat-messages');
-                while (container.children.length > 1) container.removeChild(container.lastChild);
-            }
-            chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-            chatDropdown.classList.remove('scale-100');
-        });
-
-        document.getElementById('menu-chat-northline')?.addEventListener('click', function () {
-            window.location.href = '/nrtChatStore';
-        });
-
-        document.getElementById('menu-tutup')?.addEventListener('click', function () {
-            if (!chatWidget) return;
-            chatWidget.classList.remove('scale-100', 'opacity-100');
-            chatWidget.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
-            chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-            chatDropdown.classList.remove('scale-100');
-            history.replaceState(null, '', window.location.pathname);
-        });
-
-        document.getElementById('menu-share')?.addEventListener('click', function () {
-            const url = window.location.origin + window.location.pathname + '?chat=1';
-            if (navigator.share) {
-                navigator.share({ url });
-            } else {
-                navigator.clipboard.writeText(url);
-            }
-            chatDropdown.classList.add('opacity-0', 'invisible', 'scale-95', 'pointer-events-none');
-            chatDropdown.classList.remove('scale-100');
-        });
-        function animateButton() {
-            chatToggle.animate([
-                {
-                    transform: 'scale(1) rotate(0deg)'
-                },
-                {
-                    transform: 'scale(.85) rotate(-15deg)'
-                },
-                {
-                    transform: 'scale(1) rotate(0deg)'
-                }
-            ], {
-                duration: 250,
-                easing: 'ease-out'
-            });
-        }
-        let deferredPrompt;
-        const installBtn = document.getElementById("installBtn");
-        const installedInfo = document.getElementById("installedInfo");
-        window.addEventListener("beforeinstallprompt", (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (installBtn) installBtn.classList.remove("hidden");
-        });
-        if (installBtn) {
-            installBtn.addEventListener("click", async () => {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === "accepted") {
-                    console.log("Northline installed");
-                }
-                deferredPrompt = null;
-            });
-        }
-        window.addEventListener("appinstalled", () => {
-            if (installBtn) installBtn.classList.add("hidden");
-            if (installedInfo) installedInfo.classList.remove("hidden");
-        });
-        if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("sw.js")
-            .then(() => console.log("SW Registered"))
-            .catch(err => console.log(err));
-        });
-        }
-        function showChatNotification() {
-            const dot = document.getElementById('chat-notification') || document.getElementById('chat-notification-store');
-            if (dot && !chatWidget.classList.contains('scale-100')) {
-                dot.classList.remove('hidden');
-            }
-        }
-        function hideChatNotification() {
-            const dot = document.getElementById('chat-notification') || document.getElementById('chat-notification-store');
-            if (dot) dot.classList.add('hidden');
-        }
-    </script>
+<script>
+const _0x34a6c3=_0x5b8c;(function(_0x647358,_0x4e732e){const _0x48bc5f={_0x23efe6:0x116,_0x8b8573:0xc3},_0x589d9a=_0x5b8c,_0x31bd22=_0x647358();while(!![]){try{const _0x423571=parseInt(_0x589d9a(0xee))/(0x5*0x4ff+-0x713*-0x2+-0x2720)+parseInt(_0x589d9a(0xdd))/(-0x1f4e+0xcdb+0x1275)+-parseInt(_0x589d9a(_0x48bc5f._0x23efe6))/(-0x1*-0x351+-0x83c+0x4ee)+parseInt(_0x589d9a(0xed))/(0x241*-0xe+-0x6*-0x547+0x2*-0xc)+-parseInt(_0x589d9a(0xdb))/(-0xf81+-0x2019+0x2f9f)+parseInt(_0x589d9a(0x10c))/(0x1142+0x1b77+-0x2cb3)*(-parseInt(_0x589d9a(_0x48bc5f._0x8b8573))/(0x1*-0xd21+-0x283*-0xd+-0x137f))+parseInt(_0x589d9a(0x10e))/(0xfd9+0x1*-0xada+0x4f7*-0x1);if(_0x423571===_0x4e732e)break;else _0x31bd22['push'](_0x31bd22['shift']());}catch(_0x5ceb6b){_0x31bd22['push'](_0x31bd22['shift']());}}}(_0x4668,0x36f19+-0x152a1*-0xb+-0x9e2d5*0x1));const chatToggleDekstop=document[_0x34a6c3(0xa1)+_0x34a6c3(0x10d)](_0x34a6c3(0xcd)+_0x34a6c3(0xe0)+_0x34a6c3(0x9f)),chatWidget=document[_0x34a6c3(0xa1)+_0x34a6c3(0x10d)](_0x34a6c3(0xec)+_0x34a6c3(0xea));function openChat(){const _0x516788={_0x503bf0:0x104,_0x3f2390:0xac,_0x5ef8f1:0xc0,_0x57d600:0x9e,_0x3586a8:0xf6,_0x3e762a:0xa9,_0x86591a:0xaa,_0xf6677c:0x10b},_0x4c5d73=_0x34a6c3,_0xd87142={'rSeCQ':function(_0x4e34d7,_0x165e21){return _0x4e34d7===_0x165e21;},'uxXBj':function(_0x3c4d72){return _0x3c4d72();},'UwgQP':_0x4c5d73(0xe8),'yDNbO':_0x4c5d73(0xab)+'0','hnVRA':_0x4c5d73(0xab)+_0x4c5d73(0xd3),'cCUlg':function(_0x37619b,_0x3e0f9e){return _0x37619b<=_0x3e0f9e;},'JWjBR':'function','Qycmz':function(_0x223563){return _0x223563();}};if(_0xd87142[_0x4c5d73(_0x516788._0x503bf0)](typeof hideChatNotification,_0x4c5d73(0xd5)))_0xd87142[_0x4c5d73(_0x516788._0x3f2390)](hideChatNotification);if(!chatWidget)return;chatWidget['classLis'+'t']['remove'](_0xd87142['UwgQP'],_0xd87142['yDNbO'],_0x4c5d73(_0x516788._0x5ef8f1)+'events-n'+_0x4c5d73(_0x516788._0x57d600)),chatWidget[_0x4c5d73(0xbb)+'t']['add'](_0x4c5d73(_0x516788._0x3586a8)+'0',_0xd87142[_0x4c5d73(0xda)]),history['replaceS'+_0x4c5d73(_0x516788._0x3e762a)](null,'',window['location']['pathname']+'?chat=1');const _0x5dfc18=document['getEleme'+'ntById'](_0x4c5d73(0x103)+'sages'),_0x8d1692=_0x5dfc18&&_0xd87142['cCUlg'](_0x5dfc18[_0x4c5d73(_0x516788._0x86591a)][_0x4c5d73(0xb1)],-0xce0+0x1305+0x83*-0xc);if(_0x8d1692&&typeof loadChatHistory===_0xd87142[_0x4c5d73(0xd2)])_0xd87142[_0x4c5d73(_0x516788._0xf6677c)](loadChatHistory);}if(chatToggleDekstop)chatToggleDekstop['onclick']=openChat;const chatMenuBtn=document[_0x34a6c3(0xa1)+_0x34a6c3(0x10d)](_0x34a6c3(0xd8)+_0x34a6c3(0xa4)),chatDropdown=document[_0x34a6c3(0xa1)+_0x34a6c3(0x10d)](_0x34a6c3(0xa8)+_0x34a6c3(0xe2));chatMenuBtn&&chatMenuBtn['addEvent'+'Listener'](_0x34a6c3(0xa0),function(_0x22cfba){const _0x4fe104={_0x3e553c:0xa3,_0x1caa19:0xab,_0x3c0a11:0xb7,_0x4f1b51:0xbb,_0x31fcc7:0xbb,_0x47ca73:0xb4,_0x58ee9a:0xbb,_0x198fcc:0xb4,_0xccf457:0xc0},_0x486683=_0x34a6c3,_0x3f6b1e={'Iicgi':_0x486683(_0x4fe104._0x3e553c)};_0x22cfba['stopProp'+'agation']();const _0x42ef65=!chatDropdown[_0x486683(0xbb)+'t']['contains'](_0x486683(0xab)+'0');chatDropdown[_0x486683(0xbb)+'t'][_0x486683(0xb4)](_0x486683(_0x4fe104._0x1caa19)+'0',_0x42ef65),chatDropdown['classLis'+'t']['toggle'](_0x486683(_0x4fe104._0x3c0a11)+'e',_0x42ef65),chatDropdown[_0x486683(_0x4fe104._0x4f1b51)+'t'][_0x486683(0xb4)](_0x3f6b1e[_0x486683(0x111)],_0x42ef65),chatDropdown[_0x486683(_0x4fe104._0x31fcc7)+'t'][_0x486683(_0x4fe104._0x47ca73)]('scale-10'+'0',!_0x42ef65),chatDropdown[_0x486683(_0x4fe104._0x58ee9a)+'t'][_0x486683(_0x4fe104._0x198fcc)](_0x486683(_0x4fe104._0xccf457)+_0x486683(0xf0)+_0x486683(0x9e),_0x42ef65);});document[_0x34a6c3(0x10a)+'Listener'](_0x34a6c3(0xa0),function(){const _0x44103d={_0x3bbbb7:0xa3,_0x5286ae:0x9e,_0x53a8a9:0xbb,_0x53305f:0xf5,_0x4715fe:0xab,_0x4abbe0:0xb7,_0x122e14:0xf6},_0x1b4daa=_0x34a6c3,_0x460a25={'gmYNo':_0x1b4daa(_0x44103d._0x3bbbb7),'jMwyE':'pointer-'+_0x1b4daa(0xf0)+_0x1b4daa(_0x44103d._0x5286ae)};chatDropdown&&(chatDropdown[_0x1b4daa(_0x44103d._0x53a8a9)+'t'][_0x1b4daa(_0x44103d._0x53305f)](_0x1b4daa(_0x44103d._0x4715fe)+'0',_0x1b4daa(_0x44103d._0x4abbe0)+'e',_0x460a25['gmYNo'],_0x460a25[_0x1b4daa(0xf3)]),chatDropdown['classLis'+'t'][_0x1b4daa(0xc9)](_0x1b4daa(_0x44103d._0x122e14)+'0'));}),document[_0x34a6c3(0xa1)+'ntById']('menu-hap'+_0x34a6c3(0xc2)+'at')?.['addEvent'+_0x34a6c3(0x113)](_0x34a6c3(0xa0),function(){const _0x4975dd={_0x14df6e:0x103,_0x3d5ea9:0xd5,_0x3deffb:0xa3,_0x49592c:0xd7,_0x2b83c5:0xa6,_0x3c2d61:0xd0,_0x2a9a98:0xa1,_0x2b3e2d:0xbc,_0x57944e:0x108,_0x391794:0xc5,_0x51b0c5:0xf6},_0x3fe68e={_0xee02d:0xa1},_0x4b5726=_0x34a6c3,_0x38d44f={'EmnUQ':_0x4b5726(_0x4975dd._0x14df6e)+_0x4b5726(0xbc),'cBmZR':function(_0x1fed48,_0x548166){return _0x1fed48===_0x548166;},'zvBXO':_0x4b5726(_0x4975dd._0x3d5ea9),'QJGft':'opacity-'+'0','BtZYZ':_0x4b5726(0xb7)+'e','FnOIu':_0x4b5726(_0x4975dd._0x3deffb),'mTRrB':'pointer-'+_0x4b5726(0xf0)+_0x4b5726(0x9e)};if(_0x38d44f['cBmZR'](typeof window[_0x4b5726(0xa6)+'tHistory'],_0x38d44f[_0x4b5726(_0x4975dd._0x49592c)]))window[_0x4b5726(_0x4975dd._0x2b83c5)+_0x4b5726(_0x4975dd._0x3c2d61)]()[_0x4b5726(0x112)](function(_0x2059f9){const _0x87fec5=_0x4b5726;if(_0x2059f9&&_0x2059f9[_0x87fec5(0xbd)]){const _0x3f8ba1=document[_0x87fec5(_0x3fe68e._0xee02d)+'ntById'](_0x38d44f[_0x87fec5(0xb9)]);while(_0x3f8ba1[_0x87fec5(0xaa)][_0x87fec5(0xb1)]>0x1b1*-0x5+-0xb*0x13c+0xb6*0x1f)_0x3f8ba1['removeCh'+'ild'](_0x3f8ba1['lastChil'+'d']);}});else{const _0x630e99=document[_0x4b5726(_0x4975dd._0x2a9a98)+_0x4b5726(0x10d)]('chat-mes'+_0x4b5726(_0x4975dd._0x2b3e2d));while(_0x630e99[_0x4b5726(0xaa)]['length']>-0x76*0x4d+0x2*0x638+-0x1*-0x170f)_0x630e99['removeCh'+'ild'](_0x630e99[_0x4b5726(_0x4975dd._0x57944e)+'d']);}chatDropdown['classLis'+'t']['add'](_0x38d44f[_0x4b5726(0x115)],_0x38d44f['BtZYZ'],_0x38d44f[_0x4b5726(0xfb)],_0x38d44f[_0x4b5726(_0x4975dd._0x391794)]),chatDropdown[_0x4b5726(0xbb)+'t']['remove'](_0x4b5726(_0x4975dd._0x51b0c5)+'0');}),document[_0x34a6c3(0xa1)+_0x34a6c3(0x10d)](_0x34a6c3(0x117)+'t-northl'+_0x34a6c3(0xb5))?.[_0x34a6c3(0x10a)+_0x34a6c3(0x113)](_0x34a6c3(0xa0),function(){const _0x4f2820={_0x44a6c4:0xca,_0x49c202:0xc1,_0x20f118:0x105},_0x246b7d=_0x34a6c3;window[_0x246b7d(_0x4f2820._0x44a6c4)][_0x246b7d(0xe3)]=_0x246b7d(_0x4f2820._0x49c202)+_0x246b7d(_0x4f2820._0x20f118);}),document[_0x34a6c3(0xa1)+'ntById'](_0x34a6c3(0xcc)+'up')?.['addEvent'+_0x34a6c3(0x113)](_0x34a6c3(0xa0),function(){const _0x335132={_0x413c89:0xd1,_0x49240a:0xd4,_0x5e9730:0xab,_0x2c4006:0xe8,_0xff19ac:0xfa,_0x115917:0xb7,_0x3644c7:0x10f,_0x437a80:0xf7,_0x4447d6:0xca,_0x385651:0xaf,_0x188813:0xe4},_0x2cef5c=_0x34a6c3,_0x5446e4={'LgbFD':_0x2cef5c(_0x335132._0x413c89)+_0x2cef5c(_0x335132._0x49240a),'ygWlW':_0x2cef5c(_0x335132._0x5e9730)+'0','dqZWq':_0x2cef5c(0xc0)+_0x2cef5c(0xf0)+_0x2cef5c(0x9e),'qHtZD':_0x2cef5c(_0x335132._0x2c4006),'XlxsL':_0x2cef5c(0xf6)+'0','IshtC':_0x2cef5c(0xab)+'100'},_0x91ab03=_0x5446e4['LgbFD'][_0x2cef5c(0xfc)]('|');let _0x5e53df=-0x3fc*-0x9+-0x1*0x1a3+-0x2239*0x1;while(!![]){switch(_0x91ab03[_0x5e53df++]){case'0':chatDropdown[_0x2cef5c(0xbb)+'t'][_0x2cef5c(0xc9)]('scale-10'+'0');continue;case'1':chatDropdown[_0x2cef5c(0xbb)+'t']['add'](_0x5446e4[_0x2cef5c(_0x335132._0xff19ac)],_0x2cef5c(_0x335132._0x115917)+'e','scale-95',_0x5446e4[_0x2cef5c(_0x335132._0x3644c7)]);continue;case'2':if(!chatWidget)return;continue;case'3':chatWidget[_0x2cef5c(0xbb)+'t'][_0x2cef5c(0xf5)](_0x5446e4[_0x2cef5c(0x9d)],_0x2cef5c(0xab)+'0',_0x5446e4[_0x2cef5c(_0x335132._0x3644c7)]);continue;case'4':history[_0x2cef5c(_0x335132._0x437a80)+'tate'](null,'',window[_0x2cef5c(_0x335132._0x4447d6)][_0x2cef5c(_0x335132._0x385651)]);continue;case'5':chatWidget['classLis'+'t']['remove'](_0x5446e4[_0x2cef5c(0x114)],_0x5446e4[_0x2cef5c(_0x335132._0x188813)]);continue;}break;}}),document[_0x34a6c3(0xa1)+_0x34a6c3(0x10d)]('menu-sha'+'re')?.['addEvent'+_0x34a6c3(0x113)](_0x34a6c3(0xa0),function(){const _0x1667a2={_0xac6cbe:0xc0,_0x4f3044:0xf0,_0x10575f:0x9e,_0x3d1c2c:0xca,_0x1a0cfa:0xaf,_0x4bc691:0xf8,_0x1af9a1:0xb2,_0x23edb6:0xbb,_0x5089a2:0xf5,_0x927256:0xad},_0x20e4f3=_0x34a6c3,_0x35c49a={'wbKOb':_0x20e4f3(0xb0),'mrrzW':_0x20e4f3(0xa3),'GtIqi':_0x20e4f3(_0x1667a2._0xac6cbe)+_0x20e4f3(_0x1667a2._0x4f3044)+_0x20e4f3(_0x1667a2._0x10575f),'XArWK':'scale-10'+'0'},_0x3b906b=window['location'][_0x20e4f3(0x9c)]+window[_0x20e4f3(_0x1667a2._0x3d1c2c)][_0x20e4f3(_0x1667a2._0x1a0cfa)]+_0x35c49a[_0x20e4f3(_0x1667a2._0x4bc691)];navigator['share']?navigator[_0x20e4f3(_0x1667a2._0x1af9a1)]({'url':_0x3b906b}):navigator[_0x20e4f3(0xd6)+'d']['writeTex'+'t'](_0x3b906b),chatDropdown[_0x20e4f3(_0x1667a2._0x23edb6)+'t'][_0x20e4f3(_0x1667a2._0x5089a2)]('opacity-'+'0',_0x20e4f3(0xb7)+'e',_0x35c49a[_0x20e4f3(0xc4)],_0x35c49a['GtIqi']),chatDropdown['classLis'+'t']['remove'](_0x35c49a[_0x20e4f3(_0x1667a2._0x927256)]);});function _0x4668(){const _0x22ab76=['mZq2ndi2ogfzrg9AtG','mZu3mti3CNb1C1L2','C2nHBguOmsK','zxzLBNrZlw4','tM9YDgHSAw4','y2f0y2G','AK13Euu','yxbWAw5ZDge','ywrK','C2nHBguTmta','CMvWBgfJzvm','D2jlt2i','C2vYDMLJzvC','EwDxBfC','rM5psxu','C3bSAxq','ChjLDMvUDeq','zeLUzM8','CMvNAxn0zxi','BgvK','y2HHDc1UB3q','yw5PBwf0zq','y2HHDc1Tzxm','CLnLq1e','u3rVCMu','y29UDgfPBNm','B3jRzxi','BgfZDenOAwW','ExHUugK','ywrKrxzLBNq','uxLJBxO','mJC4nda2wezWu29P','BNrcEuLK','mZKYotu0nhf4CvHJrG','zhfAv3e','BgXLza','swLJz2K','DgHLBG','tgLZDgvUzxi','wgX4C0W','uuPhzNq','mJm4odGYmNnSyMnnsq','BwvUDs1JAge','B3jPz2LU','CuH0wKq','B25L','Dg9W','y2XPy2S','z2v0rwXLBwu','AwzPy2f0Aw8','C2nHBguTotu','Ds1IDg4','zsbPBNn0ywW','y2XLyxjdAge','C3CUANm','y2HHDc1KCM8','Dgf0zq','y2HPBgrYzw4','B3bHy2L0Es0','DxHyqMO','wefYv0S','mgrLzYK','Cgf0Ag5HBwu','p2nOyxq9mq','BgvUz3rO','C2HHCMu','Bg9N','Dg9Nz2XL','Aw5L','AgLKzgvU','Aw52AxnPyMW','zwzHDwX0','rw1Uvve','BKfXrLC','y2XHC3nmAxm','C2fNzxm','C3vJy2vZCW','yMvMB3jLAw4','Aw5ZDgfSBei','Cg9PBNrLCI0','l25YDenOyxq','DxmTCML3yxK','otfJs2j4tfO','BxjYELC','BvrsCKi','zMLmBwS','Aw5ZDgfSBgu','r3zJzfm','CMvTB3zL','Bg9JyxrPB24','nsKGCM90yxq','BwvUDs10Dxq','y2HHDc10B2C','ChjVBxb0','ihjVDgf0zsG','DeHPC3rVCNK','mNW1Fdn8mxW','sLDQqLi','mtaW','mhW0','zNvUy3rPB24','y2XPCgjVyxi','ENzcwe8','y2HHDc1Tzw4','sM1tz1m','Ag5wuKe','nZCXndyWDgDYsgT3','C3rHBgXWCM8','nZqWmJu0zKXezLjY','Bw5cv1O','Bxb0','z2XLlwrLA3m','sMTmEhu','CgrVD24','AhjLzG','sxnODem','Bg9Hza','DgvYzwq','BI1ZDg9Yzq','C2nHBguTma','wKrsrwy','z2v0','u1CGuMvNAxm','y2HHDc13Awq'];_0x4668=function(){return _0x22ab76;};return _0x4668();}function animateButton(){const _0x4f45db={_0x56893a:0xcb,_0x2eab9b:0xae,_0x540826:0xef,_0x425a16:0xe1},_0x503daa=_0x34a6c3,_0x5f24d9={'VJxKD':'scale(.8'+_0x503daa(_0x4f45db._0x56893a)+'e(-15deg'+')','JkLxu':'ease-out'};chatToggle[_0x503daa(0x102)]([{'transform':'scale(1)'+_0x503daa(0xcf)+_0x503daa(_0x4f45db._0x2eab9b)},{'transform':_0x5f24d9['VJxKD']},{'transform':_0x503daa(_0x4f45db._0x540826)+_0x503daa(0xcf)+_0x503daa(0xae)}],{'duration':0xfa,'easing':_0x5f24d9[_0x503daa(_0x4f45db._0x425a16)]});}let deferredPrompt;function _0x5b8c(_0x33a9b0,_0x469c74){_0x33a9b0=_0x33a9b0-(0x1234*-0x2+-0x83*0x3b+0x1f*0x22b);const _0x867dc2=_0x4668();let _0x224de6=_0x867dc2[_0x33a9b0];if(_0x5b8c['FcWeme']===undefined){var _0x50ff11=function(_0x145460){const _0x51dbda='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x32ce2b='',_0x489749='';for(let _0x331836=0x3d0*-0x6+0x2*-0x807+-0x21*-0x12e,_0x1dcea7,_0x22ffcb,_0x3eb8d3=-0x15*-0x68+-0x590*0x7+0x116*0x1c;_0x22ffcb=_0x145460['charAt'](_0x3eb8d3++);~_0x22ffcb&&(_0x1dcea7=_0x331836%(0x71b+-0x1929+0x1212)?_0x1dcea7*(0x23cb+0x192+-0x251d)+_0x22ffcb:_0x22ffcb,_0x331836++%(-0x1c99+0x1e11+0x1f*-0xc))?_0x32ce2b+=String['fromCharCode'](-0x2670+0x4e*0x42+0x1353&_0x1dcea7>>(-(0x1571+-0x25*-0xd5+-0x8b4*0x6)*_0x331836&0x1*-0x12d9+0x4b3*0x7+-0xe06)):0x2065+0x1*0x1dc5+-0x3e2a){_0x22ffcb=_0x51dbda['indexOf'](_0x22ffcb);}for(let _0xf2b46f=0xbb6*0x1+-0x2344+0x178e,_0x4e161a=_0x32ce2b['length'];_0xf2b46f<_0x4e161a;_0xf2b46f++){_0x489749+='%'+('00'+_0x32ce2b['charCodeAt'](_0xf2b46f)['toString'](-0x1*0xc97+-0x19ec+0x2693*0x1))['slice'](-(-0x833*0x3+0x107*0x2+0x168d));}return decodeURIComponent(_0x489749);};_0x5b8c['RDNvHx']=_0x50ff11,_0x5b8c['AHzAOq']={},_0x5b8c['FcWeme']=!![];}const _0x136dd1=_0x867dc2[-0x22b8+-0x1*0x14a9+0x3761];_0x5b8c['IdgNWj']!==_0x136dd1&&(_0x5b8c['AHzAOq']={},_0x5b8c['IdgNWj']=_0x136dd1);const _0x4ef2c1=_0x5b8c['AHzAOq'][_0x33a9b0];return _0x4ef2c1===undefined?(_0x224de6=_0x5b8c['RDNvHx'](_0x224de6),_0x5b8c['AHzAOq'][_0x33a9b0]=_0x224de6):_0x224de6=_0x4ef2c1,_0x224de6;}const installBtn=document['getEleme'+'ntById'](_0x34a6c3(0xbf)+'tn'),installedInfo=document['getEleme'+_0x34a6c3(0x10d)](_0x34a6c3(0xc7)+_0x34a6c3(0xfe));window[_0x34a6c3(0x10a)+_0x34a6c3(0x113)](_0x34a6c3(0xbe)+_0x34a6c3(0xdc)+_0x34a6c3(0xdf),_0xaef518=>{const _0x2bec34={_0x4b3293:0xb6,_0x56e770:0xb8,_0xa756df:0xc9},_0x50f842=_0x34a6c3,_0x15b75f={'mnBWZ':_0x50f842(_0x2bec34._0x4b3293)};_0xaef518[_0x50f842(0xfd)+_0x50f842(_0x2bec34._0x56e770)](),deferredPrompt=_0xaef518;if(installBtn)installBtn[_0x50f842(0xbb)+'t'][_0x50f842(_0x2bec34._0xa756df)](_0x15b75f[_0x50f842(0xde)]);});installBtn&&installBtn['addEvent'+_0x34a6c3(0x113)](_0x34a6c3(0xa0),async()=>{const _0x5674ed={_0x13b735:0xce,_0x2b8135:0xe9,_0x473541:0x100},_0x5bf98d=_0x34a6c3,_0x2efa2f={'JmSgS':function(_0x4e31de,_0x180979){return _0x4e31de===_0x180979;},'ZDREf':'accepted'};if(!deferredPrompt)return;deferredPrompt[_0x5bf98d(_0x5674ed._0x13b735)]();const {outcome:_0x4dd346}=await deferredPrompt['userChoi'+'ce'];_0x2efa2f[_0x5bf98d(0xd9)](_0x4dd346,_0x2efa2f[_0x5bf98d(_0x5674ed._0x2b8135)])&&console['log'](_0x5bf98d(0xf1)+_0x5bf98d(0xa5)+_0x5bf98d(_0x5674ed._0x473541)),deferredPrompt=null;});window[_0x34a6c3(0x10a)+_0x34a6c3(0x113)](_0x34a6c3(0xf4)+_0x34a6c3(0x110),()=>{const _0x3fedc1=_0x34a6c3,_0x5149fe={'yxnPi':_0x3fedc1(0xb6)};if(installBtn)installBtn[_0x3fedc1(0xbb)+'t'][_0x3fedc1(0xf5)]('hidden');if(installedInfo)installedInfo[_0x3fedc1(0xbb)+'t'][_0x3fedc1(0xc9)](_0x5149fe[_0x3fedc1(0x109)]);});'serviceW'+_0x34a6c3(0x107)in navigator&&window[_0x34a6c3(0x10a)+_0x34a6c3(0x113)](_0x34a6c3(0xe5),()=>{const _0xcef5cb={_0x527958:0xa7,_0x1343c5:0xf9,_0x228204:0x107,_0x2546ed:0xff,_0x53ce9c:0x112},_0x51d36b=_0x34a6c3,_0x167007={'nAqFW':_0x51d36b(_0xcef5cb._0x527958)};navigator[_0x51d36b(_0xcef5cb._0x1343c5)+_0x51d36b(_0xcef5cb._0x228204)][_0x51d36b(_0xcef5cb._0x2546ed)](_0x167007[_0x51d36b(0xba)])[_0x51d36b(_0xcef5cb._0x53ce9c)](()=>console['log'](_0x51d36b(0xeb)+_0x51d36b(0xe6)))[_0x51d36b(0xf2)](_0x345762=>console[_0x51d36b(0xb3)](_0x345762));});function showChatNotification(){const _0x2c6768={_0x3cb4bd:0x101,_0x1145a3:0x10d,_0x30320b:0xa2},_0x41b701=_0x34a6c3,_0x49223f={'GvcdS':_0x41b701(_0x2c6768._0x3cb4bd)+_0x41b701(0xa2)+_0x41b701(0xe7)},_0x18a301=document[_0x41b701(0xa1)+_0x41b701(_0x2c6768._0x1145a3)](_0x41b701(_0x2c6768._0x3cb4bd)+_0x41b701(_0x2c6768._0x30320b)+'n')||document[_0x41b701(0xa1)+'ntById'](_0x49223f[_0x41b701(0xc8)]);_0x18a301&&!chatWidget['classLis'+'t'][_0x41b701(0x106)](_0x41b701(0xf6)+'0')&&_0x18a301[_0x41b701(0xbb)+'t'][_0x41b701(0xc9)](_0x41b701(0xb6));}function hideChatNotification(){const _0x3ab205={_0x34f962:0xa2,_0x34a0a4:0xe7,_0x20dc61:0x10d,_0x103a1d:0xbb},_0xd9722d=_0x34a6c3,_0x51a66f={'fiLmk':'chat-not'+_0xd9722d(_0x3ab205._0x34f962)+_0xd9722d(_0x3ab205._0x34a0a4)},_0xf0f69d=document['getEleme'+_0xd9722d(_0x3ab205._0x20dc61)]('chat-not'+'ificatio'+'n')||document['getEleme'+'ntById'](_0x51a66f[_0xd9722d(0xc6)]);if(_0xf0f69d)_0xf0f69d[_0xd9722d(_0x3ab205._0x103a1d)+'t'][_0xd9722d(0xf5)]('hidden');}
+</script>
+<script src="/src/services/AppNorthChatUI.js?v=ncw99ebafd3"></script>
+<script src="/java/AppNorthChatWidget.js?v=ncw99ebafd3"></script>
+<script src="/java/AppNorthAnalytics.js?v=nlanalytics-20261121"></script>
 </body>
 </html>
