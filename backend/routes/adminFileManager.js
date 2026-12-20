@@ -164,7 +164,7 @@ function getFileInfo(filePath, baseDir) {
         const isDir = stat.isDirectory();
         let type = 'file';
         if (isDir) type = 'folder';
-        else if (['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.ico'].includes(ext)) type = 'image';
+        else if (['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.ico', '.bmp', '.avif', '.tif', '.tiff'].includes(ext)) type = 'image';
         else if (['.mp4', '.webm', '.avi', '.mkv'].includes(ext)) type = 'video';
         else if (['.mp3', '.wav', '.ogg', '.flac'].includes(ext)) type = 'audio';
         else if (['.pdf'].includes(ext)) type = 'pdf';
@@ -596,7 +596,8 @@ router.get('/preview', async (req, res) => {
         const mimeTypes = {
             '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
             '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml',
-            '.ico': 'image/x-icon', '.pdf': 'application/pdf',
+            '.ico': 'image/x-icon', '.bmp': 'image/bmp', '.avif': 'image/avif',
+            '.tif': 'image/tiff', '.tiff': 'image/tiff', '.pdf': 'application/pdf',
             '.mp4': 'video/mp4', '.webm': 'video/webm',
             '.mp3': 'audio/mpeg', '.wav': 'audio/wav'
         };

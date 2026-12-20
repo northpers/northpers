@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Northpers NPanel Gitcorn service.
+ * Northpers nPanel Gitcorn service.
  *
  * GitHub account integration (Personal Access Token), SSH deploy keys,
  * repository clone, pull/push, post-deploy scripts, webhook auto-deploy,

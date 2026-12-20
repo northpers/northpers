@@ -1,4 +1,4 @@
--- This migration runs after the Northpers NPanel foundation creates domains.
+-- This migration runs after the Northpers nPanel foundation creates domains.
 CREATE TABLE IF NOT EXISTS dns_records (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   domain_id BIGINT UNSIGNED NOT NULL,

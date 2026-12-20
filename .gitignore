@@ -34,6 +34,11 @@ yarn-error.log*
 !backend/migrations/20261205_northpers_npanel_foundation.sql
 !backend/migrations/20261205_northpers_npanel_z_dns.sql
 !backend/migrations/20261205_northpers_npanel_zz_subdomains.sql
+!backend/migrations/20261208_npanel_system_settings.sql
+
+# NPanel vault key and generated access info
+backend/data/npanel-vault.key
+backend/data/access-info.json
 
 # Aider
 .aider*
@@ -43,6 +48,9 @@ private/
 backups/
 *.bak
 *.orig
+
+# NPanel File Manager trash
+.npanel_trash/
 
 # Bulk seller uploads
 frontend/public/image/CatalogUploads/

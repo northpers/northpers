@@ -247,7 +247,7 @@
     html += '<div class="npwm" id="npwm-root">';
     html += '  <div class="npwm-header">';
     html += '    <div>';
-    html += '      <div class="npwm-breadcrumb">NPanel <span>/</span> Websites</div>';
+    html += '      <div class="npwm-breadcrumb">nPanel <span>/</span> Websites</div>';
     html += '      <h1 class="npwm-title">Website Management</h1>';
     html += '      <div class="npwm-subtitle">Kelola website, domain, hosting, SSL, Cloudflare, dan resource dalam satu panel.</div>';
     html += '    </div>';

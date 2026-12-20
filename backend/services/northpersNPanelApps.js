@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Northpers NPanel Application Hub Service.
+ * Northpers nPanel Application Hub Service.
  *
  * Provides system runtime scanning, non-destructive multi-version runtime
  * installation, 1-click framework scaffolding, port allocation, and PM2
@@ -586,7 +586,7 @@ async function scaffoldFrameworkFiles(fw, appName, dir, port) {
     await fsp.writeFile(path.join(dir, 'go.mod'), `module ${appName}\n\ngo 1.22\n`, 'utf8');
     await fsp.writeFile(path.join(dir, 'main.go'), `package main\n\nimport (\n\t"fmt"\n\t"net/http"\n)\n\nfunc main() {\n\thttp.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintf(w, "{\\"ok\\":true,\\"app\\":\\"${appName}\\"}")\n\t})\n\thttp.ListenAndServe(":${port}", nil)\n}\n`, 'utf8');
   } else {
-    await fsp.writeFile(path.join(dir, 'README.md'), `# ${appName}\n\nScaffolded by NPanel Application Hub (${fw.name}) on port ${port}.\n`, 'utf8');
+    await fsp.writeFile(path.join(dir, 'README.md'), `# ${appName}\n\nScaffolded by nPanel Application Hub (${fw.name}) on port ${port}.\n`, 'utf8');
   }
 }
 

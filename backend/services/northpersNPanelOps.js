@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Northpers NPanel operations service.
+ * Northpers nPanel operations service.
  *
  * Every operation in this module uses fixed executables and validated
  * arguments. No user supplied value is ever passed to a shell.
@@ -23,13 +23,15 @@ const {
 } = require('./northpersNPanel');
 const { inspectCloudflared, parseTunnelConfig } = require('./northpersNPanelTunnel');
 
-const ROOT_DIR = path.join(__dirname, '..', '..');
+const npanelEnv = require('../utils/npanelEnv');
+const ROOT_DIR = npanelEnv.projectRoot();
 const BACKUP_DIR = path.join(ROOT_DIR, 'backups', 'npanel');
 const SCRIPTS_DIR = path.join(ROOT_DIR, 'backups', 'scripts');
-const NGINX_CONFIG = '/etc/nginx/sites-available/northline';
-const NGINX_FALLBACK = '/etc/nginx/sites-available/default';
-const CLOUDFLARED_CONFIG = path.join(os.homedir(), '.cloudflared', 'config.yml');
-const APP_PORT = 9000;
+// Resolved from the live host, never hardcoded (PRD zero-hardcode rule).
+const NGINX_CONFIG = npanelEnv.nginxConfigPath();
+const NGINX_FALLBACK = npanelEnv.nginxFallbackPath();
+const CLOUDFLARED_CONFIG = npanelEnv.cloudflaredConfigPath();
+const APP_PORT = npanelEnv.appPort();
 const BACKUP_NAME_PATTERN = /^(?:db-\d{8}-\d{6}\.sql\.gz|config-\d{8}-\d{6}\.tar\.gz)$/;
 const MAX_LOG_LINES = 500;
 
@@ -303,6 +305,145 @@ async function getOverview() {
   };
 }
 
+async function getOperationsSummary() {
+  const [{ ports }, backups] = await Promise.all([
+    Promise.resolve(getListeningPortInfo()),
+    listBackups().catch(() => []),
+  ]);
+  const npm = commandResult('npm', ['--version'], { timeout: 3000 });
+  const latestBackup = backups[0] || null;
+  return {
+    generatedAt: new Date().toISOString(),
+    runtime: {
+      node: process.version,
+      npm: npm.success ? npm.output : null,
+      pid: process.pid,
+      environment: process.env.NODE_ENV || 'development',
+    },
+    network: {
+      listeningPorts: ports,
+      count: ports.length,
+    },
+    backups: {
+      count: backups.length,
+      latest: latestBackup ? {
+        name: latestBackup.name,
+        type: latestBackup.type,
+        size: latestBackup.size,
+        modifiedAt: latestBackup.modifiedAt,
+      } : null,
+    },
+    scheduler: {
+      cronReadable: Boolean(commandResult('crontab', ['-l'], { timeout: 3000 }).success),
+    },
+  };
+}
+
+async function getHealthCheck() {
+  const [overview, operations] = await Promise.all([getOverview(), getOperationsSummary()]);
+  const serviceCheck = (label, value) => ({
+    key: label.toLowerCase().replace(/\s+/g, '-'),
+    label,
+    status: value === 'active' || value === 'configured' ? 'ok' : (value === 'unknown' ? 'warn' : 'info'),
+    detail: value || 'unknown',
+  });
+  const checks = [
+    serviceCheck('Nginx', overview.services.nginx),
+    serviceCheck('MySQL', overview.services.mysql),
+    serviceCheck('Cloudflare Tunnel', overview.services.cloudflared),
+    {
+      key: 'disk', label: 'Disk capacity',
+      status: !overview.resources.disk || overview.resources.disk.percent >= 90 ? 'warn' : 'ok',
+      detail: overview.resources.disk ? `${overview.resources.disk.percent}% used` : 'unavailable',
+    },
+    {
+      key: 'memory', label: 'Memory capacity',
+      status: overview.resources.memory.percent >= 90 ? 'warn' : 'ok',
+      detail: `${overview.resources.memory.percent}% used`,
+    },
+    {
+      key: 'backup', label: 'Backup availability',
+      status: operations.backups.count > 0 ? 'ok' : 'warn',
+      detail: operations.backups.count > 0 ? `${operations.backups.count} archive(s)` : 'No backup archive found',
+    },
+  ];
+  return {
+    generatedAt: new Date().toISOString(),
+    summary: {
+      ok: checks.filter((item) => item.status === 'ok').length,
+      warn: checks.filter((item) => item.status === 'warn').length,
+      total: checks.length,
+    },
+    checks,
+  };
+}
+
+async function getStorageSummary() {
+  const disk = getDiskUsage();
+  let directories = [];
+  try {
+    const entries = await fsp.readdir(ROOT_DIR, { withFileTypes: true });
+    directories = await Promise.all(entries.filter((entry) => entry.isDirectory()).slice(0, 40).map(async (entry) => {
+      const target = path.join(ROOT_DIR, entry.name);
+      const result = commandResult('du', ['-sb', target], { timeout: 5000 });
+      const size = result.success ? Number(String(result.output).split(/\s+/)[0]) : 0;
+      return { name: entry.name, path: target, size: Number.isFinite(size) ? size : 0 };
+    }));
+    directories.sort((a, b) => b.size - a.size);
+  } catch {
+    directories = [];
+  }
+  return {
+    generatedAt: new Date().toISOString(),
+    mount: { path: '/', ...(disk || {}) },
+    projectRoot: ROOT_DIR,
+    directories: directories.slice(0, 12),
+  };
+}
+
+function getServerUpdates() {
+  const managers = [
+    { name: 'apt', command: 'apt', args: ['list', '--upgradable'] },
+    { name: 'dnf', command: 'dnf', args: ['check-update', '--quiet'] },
+    { name: 'yum', command: 'yum', args: ['check-update', '--quiet'] },
+  ];
+  const manager = managers.find((item) => commandResult(item.command, ['--version'], { timeout: 2500 }).available) || null;
+  let output = '';
+  let available = false;
+  if (manager) {
+    const result = commandResult(manager.command, manager.args, { timeout: 15000, maxBuffer: 2 * 1024 * 1024 });
+    output = result.output || '';
+    available = result.available;
+  }
+  const lines = output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const updates = manager?.name === 'apt'
+    ? lines.filter((line) => line.includes('/') && !line.toLowerCase().startsWith('listing')).length
+    : lines.filter((line) => !line.toLowerCase().startsWith('last metadata')).length;
+  return {
+    generatedAt: new Date().toISOString(),
+    packageManager: manager?.name || null,
+    available,
+    updates,
+    rebootRequired: fs.existsSync('/var/run/reboot-required'),
+    note: manager ? 'Package inventory is read-only. nPanel never installs updates automatically.' : 'No supported package manager detected.',
+  };
+}
+
+function getMailStatus() {
+  const postfix = serviceStatus('postfix');
+  const dovecot = serviceStatus('dovecot');
+  const postfixInstalled = commandResult('postconf', ['mail_version'], { timeout: 3000 });
+  const dovecotInstalled = commandResult('dovecot', ['--version'], { timeout: 3000 });
+  return {
+    generatedAt: new Date().toISOString(),
+    installed: postfixInstalled.available || dovecotInstalled.available,
+    postfix: { installed: postfixInstalled.available, service: postfix },
+    dovecot: { installed: dovecotInstalled.available, service: dovecot },
+    management: 'read-only',
+    note: 'Mail accounts and delivery rules are not modified by nPanel. Configure the mail stack at OS level first.',
+  };
+}
+
 function probeTcpPort(host, port, timeoutMs = 750) {
   return new Promise((resolve) => {
     const targetPort = Number(port);
@@ -474,7 +615,7 @@ function getCronStatus() {
     user: os.userInfo().username,
     readable: result.success,
     entries: crontabEntries,
-    note: 'Only the current administrator crontab is shown. Arbitrary shell commands are never created by NPanel.',
+    note: 'Only the current administrator crontab is shown. Arbitrary shell commands are never created by nPanel.',
   };
 }
 
@@ -951,13 +1092,14 @@ async function getLogs(lines = 100) {
     `SELECT id, admin_username, action, target, details, ip, created_at
      FROM admin_action_logs ORDER BY id DESC LIMIT 25`,
   );
+  const logPaths = npanelEnv.nginxLogPaths();
   return {
-    access: readTail('/var/log/nginx/northline_access.log', lines),
-    error: readTail('/var/log/nginx/northline_error.log', lines),
+    access: readTail(logPaths.access, lines),
+    error: readTail(logPaths.error, lines),
     actionLogs,
     paths: {
-      access: '/var/log/nginx/northline_access.log',
-      error: '/var/log/nginx/northline_error.log',
+      access: logPaths.access,
+      error: logPaths.error,
     },
   };
 }
@@ -1043,7 +1185,7 @@ async function getWebsiteMetrics(domainId, period = '24h') {
     return target && (name === target || name.includes(target) || target.includes(name));
   }) || pm2List[0] || null;
 
-  const rawAccess = readTail('/var/log/nginx/northline_access.log', 500);
+  const rawAccess = readTail(npanelEnv.nginxLogPaths().access, 500);
   const parsedLines = rawAccess ? rawAccess.split('\n').map(parseNginxAccessLine).filter(Boolean) : [];
   const now = Date.now();
   const windowMs = period === '30d' ? 30 * 86400000 : (period === '7d' ? 7 * 86400000 : 86400000);
@@ -1388,7 +1530,7 @@ function readRootEnv() {
     if (eqIdx <= 0) continue;
     const key = trimmed.slice(0, eqIdx).trim();
     const value = trimmed.slice(eqIdx + 1);
-    entries.push({ key, value });
+    entries.push({ key, value: '', hasValue: value.length > 0, preserve: true });
   }
   return { path: envPath, entries };
 }
@@ -1400,6 +1542,14 @@ async function writeRootEnv(entries) {
     throw err;
   }
   const envPath = path.join(ROOT_DIR, '.env');
+  const existing = readTextFile(envPath) || '';
+  const currentValues = new Map();
+  for (const line of existing.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    const separator = trimmed.indexOf('=');
+    if (!trimmed || trimmed.startsWith('#') || separator <= 0) continue;
+    currentValues.set(trimmed.slice(0, separator).trim(), trimmed.slice(separator + 1));
+  }
   const lines = [];
   const seen = new Set();
   for (const item of entries) {
@@ -1412,13 +1562,12 @@ async function writeRootEnv(entries) {
     }
     if (seen.has(key)) continue;
     seen.add(key);
-    const val = String(item?.value ?? '').replace(/\r?\n/g, '');
+    const val = item?.preserve === true && String(item?.value ?? '') === ''
+      ? (currentValues.get(key) ?? '')
+      : String(item?.value ?? '').replace(/\r?\n/g, '');
     lines.push(`${key}=${val}`);
   }
-  const existing = readTextFile(envPath);
-  if (existing !== null) {
-    await writeScriptFile('env-backup', existing);
-  }
+  if (existing) await writeScriptFile('env-backup', existing);
   await fsp.writeFile(envPath, lines.join('\n') + '\n', { mode: 0o600 });
   return { success: true, count: lines.length, message: '.env saved. Restart PM2 processes to apply changes.' };
 }
@@ -1479,6 +1628,11 @@ module.exports = {
   getLocalCertificate,
   getLogs,
   getOverview,
+  getOperationsSummary,
+  getHealthCheck,
+  getMailStatus,
+  getStorageSummary,
+  getServerUpdates,
   getSslOverview,
   getWebsiteMetrics,
   listBackups,

@@ -5,57 +5,342 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="shortcut icon" href="https://nl.hostinesia.my.id/public/icons/Favicon.png?v=2" type="image/x-icon">
 <title>MySQL Manager | Northpers Admin</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<style>*{font-family:'DM Sans',sans-serif;margin:0;padding:0;box-sizing:border-box}body{background:#f3f4f6;color:#111;overflow:hidden}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px}::-webkit-scrollbar-track{background:#f9fafb}.mm-wrap{display:flex;height:100vh}.mm-side{width:280px;min-width:280px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;box-shadow:0 0 0 1px #e5e7eb}.mm-side-head{padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:10px}.mm-side-head .logo{height:28px}.mm-side-head .t{font-size:15px;font-weight:700;color:#111}.mm-conn{margin:12px;background:#f3f4f6;border:1px solid #e5e7eb;padding:12px;border-radius:8px}.mm-conn h4{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;margin-bottom:8px}.mm-conn input,.mm-conn select{width:100%;height:34px;border:1px solid #d1d5db;background:#fff;color:#111;padding:0 10px;font-size:12px;margin-bottom:8px;outline:none;border-radius:6px}.mm-conn input:focus,.mm-conn select:focus{border-color:#DF414F;box-shadow:0 0 0 3px rgba(223,65,79,.15)}.mm-tree{flex:1;overflow-y:auto;padding:0 8px 12px}.mm-tree-search{width:100%;height:32px;border:1px solid #e5e7eb;background:#f3f4f6;color:#111;padding:0 10px;font-size:12px;margin:8px 0;outline:none;border-radius:6px}.mm-tree-search:focus{border-color:#DF414F;box-shadow:0 0 0 3px rgba(223,65,79,.15)}.mm-node{user-select:none}.mm-node-row{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12.5px;cursor:pointer;border-radius:6px;color:#4b5563;transition:background .15s}.mm-node-row:hover{background:#f9fafb}.mm-node-row.active{background:#fdecee;color:#DF414F;font-weight:600}.mm-node-row .caret{width:14px;text-align:center;color:#9ca3af;flex-shrink:0;transition:transform .15s}.mm-caret-icon{width:14px;height:14px;display:block;margin:0 auto;object-fit:contain;transition:transform .15s}.mm-caret-icon.is-open{transform:rotate(90deg)}.mm-node-row .ico{width:15px;flex-shrink:0;text-align:center}.mm-node-row .icon{display:inline-flex;align-items:center;justify-content:center;width:15px;flex-shrink:0}.mm-tree-icon{width:15px;height:15px;display:block;object-fit:contain}.mm-children{margin-left:14px;border-left:1px solid #e5e7eb;padding-left:4px}.mm-loading{color:#9ca3af;font-size:12px;padding:8px}.mm-main{flex:1;display:flex;flex-direction:column;min-width:0}.mm-topbar{height:52px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px;box-shadow:0 1px 2px rgba(223,65,79,.03)}.mm-topbar .crumb{font-size:13px;color:#6b7280;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mm-topbar .crumb b{color:#111}.mm-status{display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280}.mm-dot{width:8px;height:8px;border-radius:50%;background:#ef4444}.mm-dot.on{background:#22c55e}.mm-tabs{display:flex;gap:0;background:#fff;border-bottom:1px solid #e5e7eb;padding:0 16px}.mm-tab{padding:10px 18px;font-size:12.5px;font-weight:600;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}.mm-tab:hover{color:#111;background:#f3f4f6}.mm-tab.active{color:#DF414F;border-bottom-color:#DF414F;background:#fff}.mm-tab:disabled{opacity:.35;cursor:not-allowed}.mm-content{flex:1;overflow:auto;padding:20px;background:#f3f4f6}.mm-btn{padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #d1d5db;background:#fff;color:#4b5563;transition:all .15s;border-radius:6px}.mm-btn:hover{background:#f3f4f6;border-color:#DF414F;color:#DF414F}.mm-btn.primary{background:#DF414F;border-color:#DF414F;color:#fff}.mm-btn.primary:hover{background:#c93643;border-color:#c93643;color:#fff}.mm-btn.danger{background:#ef4444;border-color:#ef4444;color:#fff}.mm-btn.danger:hover{background:#dc2626;border-color:#dc2626;color:#fff}.mm-btn.sm{padding:4px 10px;font-size:11px}.mm-card{background:#fff;border:1px solid #e5e7eb;padding:16px;border-radius:8px;box-shadow:0 1px 2px rgba(223,65,79,.03)}.mm-grid{border-collapse:collapse;width:100%;font-size:12px}.mm-grid th{background:#f3f4f6;color:#6b7280;text-align:left;padding:9px 10px;font-weight:600;border-bottom:1px solid #e5e7eb;white-space:nowrap;position:sticky;top:0;z-index:1}.mm-grid td{padding:8px 10px;border-bottom:1px solid #f9fafb;color:#4b5563;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mm-grid tr:nth-child(even) td{background:#f9fafb}.mm-grid tr:hover td{background:#f9fafb}.mm-grid .null{color:#9ca3af;font-style:italic}.mm-sql{width:100%;min-height:160px;border:1px solid #d1d5db;background:#fff;color:#111;padding:12px;font-family:'Consolas',monospace;font-size:13px;resize:vertical;outline:none;border-radius:6px}.mm-sql:focus{border-color:#DF414F;box-shadow:0 0 0 3px rgba(223,65,79,.15)}.mm-badge{display:inline-block;padding:2px 8px;font-size:10.5px;font-weight:600;border-radius:3px}.mm-badge.ok{background:#dcfce7;color:#166534}.mm-badge.warn{background:#fef3c7;color:#92400e}.mm-badge.err{background:#fee2e2;color:#991b1b}.mm-badge.info{background:#dbeafe;color:#1e40af}.mm-msg{padding:10px 12px;font-size:12px;border-radius:6px;margin-bottom:12px}.mm-msg.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}.mm-msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.mm-msg.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.mm-pager{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12px;color:#6b7280}.mm-pager button{padding:5px 12px;font-size:11px;border:1px solid #d1d5db;background:#fff;color:#4b5563;cursor:pointer;border-radius:4px}.mm-pager button:disabled{opacity:.4;cursor:not-allowed}.mm-pager button:hover:not(:disabled){border-color:#DF414F;color:#DF414F}.mm-modal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}.mm-modal.show{display:flex}.mm-modal-box{background:#fff;border:1px solid #e5e7eb;width:100%;max-width:620px;max-height:85vh;overflow:auto;padding:20px;border-radius:12px;box-shadow:0 20px 40px rgba(223,65,79,.15)}.mm-modal-box h3{font-size:15px;font-weight:700;color:#111;margin-bottom:14px}.mm-field{margin-bottom:10px}.mm-field label{display:block;font-size:11px;color:#6b7280;margin-bottom:4px}.mm-field input,.mm-field select,.mm-field textarea{width:100%;height:36px;border:1px solid #d1d5db;background:#fff;color:#111;padding:0 10px;font-size:12px;outline:none;border-radius:6px}.mm-field input:focus,.mm-field select:focus,.mm-field textarea:focus{border-color:#DF414F;box-shadow:0 0 0 3px rgba(223,65,79,.15)}.mm-field textarea{height:90px;padding:8px 10px;font-family:'Consolas',monospace;resize:vertical}.mm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:820px){.mm-side{width:100%;position:absolute;z-index:40;box-shadow:0 10px 30px rgba(223,65,79,.15)}.mm-main{margin-left:0}.mm-grid2{grid-template-columns:1fr}}.mm-sec-title{font-size:12px;font-weight:700;color:#111;border-bottom:2px solid #DF414F;display:inline-block;padding-bottom:3px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}/* NPanel embed: flat, squared UI (no rounded corners) */body *{border-radius:0!important}.mm-dot{border-radius:50%!important}.mm-side,.mm-topbar,.mm-card,.mm-modal-box{box-shadow:none!important}::-webkit-scrollbar-thumb{border-radius:0!important}.mm-win-controls{display:none;align-items:center;gap:8px;flex:0 0 auto;margin-right:2px}body.mm-embedded .mm-win-controls{display:flex}.mm-topbar .crumb{flex:1;min-width:0}.mm-ios-dot{position:relative;box-sizing:border-box;width:12px;height:12px;min-width:12px;min-height:12px;padding:0;border:0;border-radius:50%!important;cursor:pointer;line-height:0;font-size:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:filter .1s}.mm-ios-dot:hover{filter:brightness(.92)}.mm-ios-dot:active{filter:brightness(.8)}.mm-ios-close{background:#ff5f57!important}.mm-ios-min{background:#febc2e!important}.mm-ios-max{background:#28c840!important}.mm-ios-glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;line-height:1;font-weight:700;color:rgba(0,0,0,.55);opacity:0;transition:opacity .1s;pointer-events:none}.mm-win-controls:hover .mm-ios-glyph,.mm-ios-dot:hover .mm-ios-glyph{opacity:1}</style>
+<style>
+:root{
+  --mm-title:#ececec;--mm-title-alt:#f0f0f0;--mm-border:#dcdcdc;
+  --mm-side:#f5f5f5;--mm-editor:#ffffff;--mm-header:#f3f3f3;
+  --mm-text:#1f2329;--mm-muted:#5f6b76;--mm-blue:#0b66c3;
+  --mm-green:#0f6b5f;--mm-string:#a31515;--mm-red:#c4272f;
+  --mm-side-w:264px;--mm-editor-h:38%;--mm-overview-h:26%;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+html,body{height:100%;overflow:hidden}
+body{background:var(--mm-editor);color:var(--mm-text);font:11.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0!important;outline:0}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid rgba(11,102,195,.65);outline-offset:1px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#c7c7c7;border:2px solid var(--mm-editor)}
+::-webkit-scrollbar-thumb:hover{background:#a9a9a9}
+::-webkit-scrollbar-track{background:var(--mm-editor)}
+.mm-wrap{display:flex;flex-direction:column;height:100vh;min-height:0;background:var(--mm-editor)}
+
+/* title bar */
+.mm-titlebar{height:38px;flex:0 0 38px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--mm-title);border-bottom:1px solid var(--mm-border)}
+.mm-win-controls{display:none;align-items:center;gap:8px;flex:0 0 auto;margin-right:4px}
+body.mm-embedded .mm-win-controls{display:flex}
+.mm-ios-dot{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;min-width:11px;min-height:11px;padding:0;border:0;border-radius:50%!important;cursor:pointer;line-height:0;font-size:0;vertical-align:middle}
+.mm-ios-dot:hover{filter:brightness(.9)}
+.mm-ios-close{background:#ff5f57}.mm-ios-min{background:#febc2e}.mm-ios-max{background:#28c840}
+.mm-ios-glyph{display:block;width:6px;height:6px;flex:0 0 6px;fill:none;stroke:rgba(0,0,0,.55);stroke-width:1.4;stroke-linecap:round;opacity:0;pointer-events:none}
+.mm-win-controls:hover .mm-ios-glyph,.mm-ios-dot:hover .mm-ios-glyph{opacity:1}
+.mm-tb-btn{height:24px;padding:0 10px;background:#fff;border:1px solid #cfcfcf;color:#2b3138;font-size:11px;font-weight:600;white-space:nowrap}
+.mm-tb-btn:hover{background:#f2f2f2;border-color:#b4b4b4}
+.mm-tb-btn.primary{background:var(--mm-blue);border-color:#0a57a6;color:#fff}
+.mm-tb-btn.primary:hover{background:#0a5cb0;border-color:#0a4e93}
+.mm-title{flex:1;min-width:0;text-align:center;color:#5f6b76;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-title b{color:#111820;font-weight:600}
+.mm-tb-toggles{display:flex;gap:4px;flex:0 0 auto}
+.mm-toggle{width:24px;height:24px;background:#fff;border:1px solid #cfcfcf;color:#4e5a66;font-size:11px;line-height:1}
+.mm-toggle:hover{background:#f0f0f0;border-color:#b4b4b4;color:#1f2329}
+.mm-toggle.on{background:#e8f1fb;border-color:#a9c9e6;color:var(--mm-blue)}
+
+/* workspace */
+.mm-workarea{flex:1;display:flex;min-height:0}
+.mm-side{width:var(--mm-side-w);flex:0 0 var(--mm-side-w);display:flex;flex-direction:column;min-height:0;background:var(--mm-side);border-right:1px solid var(--mm-border)}
+body.mm-side-hidden .mm-side{display:none}
+.mm-side-head{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:7px;padding:0 10px;background:var(--mm-title-alt);border-bottom:1px solid var(--mm-border)}
+.mm-side-head img{width:15px;height:15px;object-fit:contain}
+.mm-side-head .t{flex:0 0 auto;font-size:11px;font-weight:700;color:#111820;white-space:nowrap}
+.mm-side-head .conn{margin-left:auto;display:flex;align-items:center;gap:5px;min-width:0;font-size:9.5px;color:var(--mm-muted);white-space:nowrap}
+.mm-side-head .conn #mm-conn-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mm-side-head .conn .mm-dot{display:none}
+.mm-dot{display:none;width:8px;height:8px;flex:0 0 8px;background:#dc2626;border-radius:50%!important}
+.mm-dot.on{background:#16a34a}
+.mm-search-wrap{position:relative;padding:6px 8px;border-bottom:1px solid var(--mm-border)}
+.mm-search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:12px;height:12px;pointer-events:none;opacity:1}
+.mm-tree-search{width:100%;height:24px;background:#eeeeee;border:0;color:var(--mm-text);padding:0 8px 0 27px;font-size:11px}
+.mm-tree-search:hover{border:0}
+.mm-tree-search:focus,.mm-tree-search:focus-visible{outline:none;border:0;background:#fff}
+.mm-tree-search::placeholder{color:#6b7683}
+.mm-tree{flex:1;overflow:auto;padding:4px 0 12px}
+.mm-loading{color:var(--mm-muted);font-size:11px;padding:10px 12px}
+.mm-tree-db{display:flex;align-items:center;gap:5px;height:24px;padding:0 9px;color:#111820;font-weight:700;font-size:11.5px;background:#e8e8e8;border-top:1px solid var(--mm-border);border-bottom:1px solid var(--mm-border);cursor:pointer}
+.mm-tree-group{display:flex;align-items:center;gap:6px;height:22px;padding:0 9px;color:#4e5a66;font-size:11px;cursor:pointer;user-select:none}
+.mm-tree-group:hover{background:#e8e8e8;color:#111820}
+.mm-tree-group .caret{width:12px;height:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--mm-muted)}
+.mm-tree-group .caret img,.mm-tree-group .mm-caret-icon{width:9px;height:9px;display:block;object-fit:contain}
+.mm-tree-group:hover .caret img{filter:brightness(.75)}
+.mm-tree-group.active{color:#0a4e93;background:#e6effa;border-left:0;box-shadow:none}
+.mm-node-row{display:flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 10px;color:#2b3138;font-size:11.5px;cursor:pointer;border-left:2px solid transparent;white-space:nowrap}
+.mm-node-row:hover{background:#e8e8e8;color:#111820}
+.mm-node-row.active{background:#dce9f7;color:#0a4e93}
+.mm-node-row .caret{width:12px;text-align:center;color:#8a939d;flex:0 0 12px}
+.mm-node-row .icon{width:15px;display:inline-flex;justify-content:center;flex:0 0 15px}
+.mm-node-row .icon img,.mm-caret-icon{width:10px;height:10px;display:block;object-fit:contain}
+.mm-node-row .icon img{width:12px;height:12px}
+.mm-caret-icon.is-open{transform:rotate(90deg)}
+.mm-children{margin-left:14px;border-left:1px solid #dcdcdc;padding-left:3px}
+.mm-split-v{position:relative;flex:0 0 4px;width:4px;cursor:col-resize;background:var(--mm-border)}
+.mm-split-v:before{content:"";position:absolute;left:1px;top:0;bottom:0;width:1px;background:#cccccc}
+.mm-split-v:hover:before{background:var(--mm-blue)}
+.mm-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--mm-editor)}
+.mm-topbar{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#f7f7f7;border-bottom:1px solid var(--mm-border)}
+.mm-topbar .crumb{flex:1;min-width:0;font-size:11px;color:var(--mm-muted);display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mm-topbar .crumb b{color:#111820}
+.mm-topbar-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.mm-fav-wrap{position:relative;display:flex}
+.mm-topbar-link{height:22px;min-width:92px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid #d5d5d5;color:#4e5a66;font-size:10.5px;white-space:nowrap}
+.mm-topbar-link:hover{background:#efefef;color:#111820;border-color:#bfbfbf}
+.mm-topbar-link .mm-topbar-ico{width:11px;height:11px;flex:0 0 11px;display:block;object-fit:contain}
+.mm-topbar-link .mm-topbar-caret{width:9px;height:9px;flex:0 0 9px;opacity:.8}
+.mm-topbar-link.on,.mm-topbar-link.primary{color:var(--mm-blue);background:#eef5fd;border-color:#a9c9e6}
+.mm-actions-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:40;min-width:208px;max-height:260px;overflow:auto;padding:3px 0;background:#fff;border:1px solid #d5d5d5;box-shadow:0 8px 20px rgba(15,23,32,.14);display:none}
+.mm-actions-menu.show{display:block}
+.mm-actions-item{display:flex;align-items:center;gap:8px;width:100%;height:26px;padding:0 10px;background:#fff;border:0;color:#2b3138;font-size:11px;text-align:left;white-space:nowrap}
+.mm-actions-item:hover{background:#eef4fb;color:#111820}
+.mm-actions-item:focus-visible{outline:2px solid rgba(11,102,195,.65);outline-offset:-2px;background:#eef4fb;color:#111820}
+.mm-actions-item.on{color:var(--mm-blue)}
+.mm-actions-item .mm-actions-ico{width:13px;height:13px;flex:0 0 13px;display:block;object-fit:contain}
+.mm-fav-row{display:flex;align-items:center}
+.mm-fav-row .mm-actions-item{flex:1 1 auto;min-width:0}
+.mm-fav-row .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mm-fav-db{margin-left:auto;padding-left:10px;color:#5a6470;font-size:10px}
+.mm-fav-del{flex:0 0 24px;width:24px;height:26px;border:0;background:transparent;color:#6b7683;font-size:13px;line-height:1}
+.mm-fav-del:hover{background:#fdecec;color:#9b1c22}
+.mm-fav-del:focus-visible{outline:2px solid rgba(11,102,195,.65);outline-offset:-2px}
+.mm-actions-sep{height:1px;margin:3px 0;background:#e6e6e6}
+.mm-actions-empty{padding:7px 10px;color:#5f6b76;font-size:11px}
+
+/* document tabs */
+.mm-tabs{height:28px;flex:0 0 28px;display:flex;align-items:stretch;gap:0;padding:0 6px;background:#efefef;border-bottom:1px solid var(--mm-border);overflow-x:auto;overflow-y:hidden}
+.mm-tab{height:28px;padding:0 11px;display:inline-flex;align-items:center;border:0;border-right:1px solid var(--mm-border);background:transparent;color:#4e5a66;font-size:11px;white-space:nowrap}
+.mm-tab:hover:not(:disabled){background:#e4e4e4;color:#111820}
+.mm-tab.active{background:#fff;color:#111820;box-shadow:inset 0 -2px 0 var(--mm-blue)}
+.mm-tab:disabled{opacity:.35;cursor:not-allowed}
+.mm-tabs-add{position:sticky;right:0;flex:0 0 26px;width:26px;height:28px;border:0;border-left:1px solid var(--mm-border);background:#efefef;box-shadow:-6px 0 6px -6px rgba(0,0,0,.18);color:#4e5a66;font-size:14px}
+.mm-tabs-add:hover{background:#e4e4e4;color:#111820}
+
+/* content */
+.mm-content{flex:1;min-height:0;overflow:auto;padding:12px;background:var(--mm-editor);color:var(--mm-text)}
+.mm-content:has(#mm-sql-area){display:flex;flex-direction:column;overflow:hidden;padding:0}
+.mm-content:has(#mm-sql-area)>div:first-child{flex:1 1 auto;height:auto!important;min-height:0;display:flex;flex-direction:column;border-bottom:0;overflow:hidden;background:var(--mm-editor)}
+.mm-content:has(#mm-sql-area)>div:first-child>div:first-child{flex:0 0 30px;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--mm-header);border-bottom:1px solid var(--mm-border)}
+.mm-split-h{position:relative;flex:0 0 4px;height:4px;cursor:row-resize;background:var(--mm-border)}
+.mm-split-h:before{content:"";position:absolute;left:0;right:0;top:1px;height:1px;background:#cccccc}
+.mm-split-h:hover:before{background:var(--mm-blue)}
+.mm-sql-editor{display:flex;flex:0 0 var(--mm-editor-h,38%);min-height:100px;background:var(--mm-editor)}
+.mm-gutter{flex:0 0 38px;width:38px;overflow:hidden;padding:8px 6px 8px 0;text-align:right;background:#f7f7f7;border-right:1px solid #e4e4e4;color:#5f6b76;font:12px/1.5 Consolas,"JetBrains Mono",monospace;user-select:none;white-space:pre}
+.mm-code{position:relative;flex:1 1 auto;min-width:0;min-height:0}
+.mm-hl{position:absolute;inset:0;margin:0;padding:8px 12px;font:12px/1.5 Consolas,"JetBrains Mono",monospace;white-space:pre;overflow:hidden;pointer-events:none;color:#1f2329}
+.mm-hl .kw{color:#0b57b0}.mm-hl .st{color:#a31515}.mm-hl .id{color:#0f6b5f}
+textarea.mm-sql,textarea#mm-sql-area{flex:1 1 auto;min-height:0!important;height:auto!important;width:100%;border:0;background:var(--mm-editor);color:#1f2329;padding:8px 12px;font:12px/1.5 Consolas,"JetBrains Mono",monospace;resize:none!important;outline:0;tab-size:2;white-space:pre;overflow:auto}
+.mm-code textarea{position:relative;background:transparent!important;color:transparent!important;caret-color:#111820}
+.mm-code textarea:focus-visible{outline:2px solid rgba(11,102,195,.65)!important;outline-offset:-2px!important}
+#mm-sql-msg{font-size:10.5px;color:var(--mm-muted)}
+#mm-sql-result{flex:1 1 auto!important;min-height:0;height:auto!important;margin:0!important;padding:10px 12px;overflow:auto;background:#fafafa;border-top:1px solid #e4e4e4}
+.mm-ac{position:fixed;z-index:60;width:312px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:#fff;border:1px solid #b8b8b8;box-shadow:none;color:#1f2329;font:11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0;display:none}
+.mm-ac.show{display:block}
+.mm-ac-head{padding:4px 10px;background:#efefef;border-bottom:1px solid #dcdcdc;color:#4e5a66;font-size:10px;font-weight:600}
+.mm-ac-list{margin:0;padding:2px 0;list-style:none;max-height:168px;overflow:auto}
+.mm-ac-item{display:flex;align-items:baseline;gap:8px;width:100%;padding:3px 10px;background:#fff;border:0;text-align:left;cursor:pointer;white-space:nowrap;font:inherit}
+.mm-ac-item:hover,.mm-ac-item.active{background:#e6effa}
+.mm-ac-item.active{box-shadow:inset 2px 0 0 var(--mm-blue)}
+.mm-ac-item .mm-ac-kw{flex:0 0 auto;color:#0b57b0;font:600 11px Consolas,"JetBrains Mono",monospace}
+.mm-ac-item .mm-ac-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#4e5a66;font-size:10px}
+.mm-ac-detail{padding:6px 10px;border-top:1px solid #e4e4e4;background:#fafafa}
+.mm-ac-detail-label{font-size:9.5px;color:#5f6b76;margin-bottom:3px}
+.mm-ac-syntax{display:block;font:11px/1.45 Consolas,"JetBrains Mono",monospace;color:#111820;white-space:pre-wrap;word-break:break-word}
+.mm-ac-desc{margin-top:4px;color:#4e5a66;font-size:10.5px}
+.mm-ac-foot{padding:3px 10px;border-top:1px solid #e4e4e4;background:#fff;color:#5f6b76;font-size:10px}
+
+/* generic panels, tables, controls */
+.mm-sec-title{font-size:11px;font-weight:700;color:#111820;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--mm-border);padding-bottom:5px;margin:0 0 10px}
+.mm-card{background:#fafafa;border:1px solid #e1e1e1;padding:12px}
+.mm-card h3{font-size:19px;color:#111820;line-height:1.1}
+.mm-card p{font-size:10px;color:var(--mm-muted);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.mm-grid{border-collapse:collapse;width:100%;font-size:11.5px;background:var(--mm-editor)}
+.mm-grid th{position:sticky;top:0;z-index:2;background:#f2f2f2;color:#3c4650;text-align:left;padding:4px 8px;font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;border-right:1px solid #e2e2e2;border-bottom:1px solid var(--mm-border);white-space:nowrap}
+.mm-grid td{height:22px;padding:2px 8px;border-right:1px solid #efefef;border-bottom:1px solid #f0f0f0;color:#1f2329;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-grid tbody tr:nth-child(even) td{background:#fafafa}
+.mm-grid tbody tr:hover td{background:#eef4fb}
+.mm-grid tbody tr{content-visibility:auto;contain-intrinsic-size:22px}
+.mm-grid th:first-child,.mm-grid td:first-child{color:#55616c;text-align:center;width:34px}
+.mm-grid .null{color:#6b7683;font-style:italic}
+.mm-btn{height:24px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:600;background:#fff;border:1px solid #cfcfcf;color:#2b3138;white-space:nowrap}
+.mm-btn .mm-btn-ico{width:12px;height:12px;flex:0 0 12px;display:block;object-fit:contain}
+.mm-btn:hover{background:#f0f0f0;border-color:#b5b5b5;color:#111820}
+.mm-btn.primary{background:var(--mm-blue);border-color:#0a57a6;color:#fff}
+.mm-btn.primary:hover{background:#0a5cb0;border-color:#0a4e93}
+.mm-btn.danger{background:#c4272f;border-color:#a71f26;color:#fff}
+.mm-btn.danger:hover{background:#ad1f26}
+.mm-btn.sm{height:20px;padding:0 7px;font-size:10px}
+#mm-search{height:20px!important;font-size:11px!important;line-height:18px!important;padding:0 8px 0 25px!important;background-color:#fff!important;background-image:url("https://img.icons8.com/?size=100&id=TQPOC8XaUqZ0&format=png&color=6b7683")!important;background-repeat:no-repeat!important;background-position:7px center!important;background-size:12px 12px!important}
+#mm-search::placeholder{color:#6b7683;opacity:1}
+.mm-badge{display:inline-block;padding:1px 6px;font-size:10px;font-weight:700;border:0}
+.mm-badge.ok{background:#e7f6ec;color:#146c33}.mm-badge.warn{background:#fdf3d8;color:#7a5300}
+.mm-badge.err{background:#fdecec;color:#9b1c22}.mm-badge.info{background:#e8f1fb;color:#0b4e8f}
+.mm-msg{padding:7px 10px;font-size:11px;border:1px solid #e1e1e1;margin-bottom:10px;background:#fafafa;color:#1f2329}
+.mm-msg.ok{border-color:#bfe3cb;background:#eaf7ef;color:#146c33}
+.mm-msg.err{border-color:#f3c2c2;background:#fdecec;color:#9b1c22}
+.mm-msg.warn{border-color:#ecd9a5;background:#fdf6e3;color:#7a5300}
+.mm-pager{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11px;color:var(--mm-muted)}
+.mm-pager button{height:24px;padding:0 10px;font-size:10.5px;border:1px solid #cfcfcf;background:#fff;color:#2b3138}
+.mm-pager button:hover:not(:disabled){border-color:var(--mm-blue);color:var(--mm-blue)}
+.mm-pager button:disabled{opacity:.45;cursor:not-allowed}
+.mm-field{margin-bottom:10px}
+.mm-field label{display:block;font-size:10px;color:var(--mm-muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.mm-field input,.mm-field select,.mm-field textarea{width:100%;height:28px;background:#fff;border:1px solid #cfcfcf;color:var(--mm-text);padding:0 8px;font-size:11.5px}
+.mm-field textarea{height:80px;padding:7px 8px;font-family:Consolas,monospace;resize:vertical}
+.mm-field input:focus,.mm-field select:focus,.mm-field textarea:focus{border-color:var(--mm-blue)}
+.mm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* modals */
+.mm-modal{position:fixed;inset:0;background:rgba(15,23,32,.32);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.mm-modal.show{display:flex}
+.mm-modal-box{background:#fff;border:1px solid var(--mm-border);width:100%;max-width:620px;max-height:85vh;overflow:auto;padding:18px}
+.mm-modal-box h3{font-size:13px;font-weight:700;color:#111820;margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em}
+.mm-modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* bottom panel: tables in the northline database */
+#mm-content.mm-has-overview{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.mm-data-main{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 12px}
+.mm-data-overview{flex:0 0 var(--mm-overview-h,26%);height:var(--mm-overview-h,26%);min-height:96px;display:flex;flex-direction:column;overflow:hidden;padding:8px 12px;background:#f7f7f7;border-top:1px solid var(--mm-border)}
+.mm-ov-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mm-data-overview .mm-sec-title{margin-bottom:0}
+.mm-ov-meta{color:var(--mm-muted);font-size:10.5px}
+.mm-ov-actions{margin-left:auto;display:flex;gap:6px}
+.mm-ov-body{flex:1 1 auto;min-height:0;overflow:auto}
+.mm-ov-table{width:100%;min-width:760px;border-collapse:collapse;font-size:11px;background:#fff;border:1px solid #e4e4e4}
+.mm-ov-table th{position:sticky;top:0;z-index:1;background:#efefef;color:#4e5a66;font-weight:600;text-align:left;padding:4px 8px;border-bottom:1px solid var(--mm-border);white-space:nowrap;font-size:10px}
+.mm-ov-table td{padding:3px 8px;border-bottom:1px solid #ececec;white-space:nowrap;color:var(--mm-text)}
+.mm-ov-table tbody tr:last-child td{border-bottom:0}
+.mm-ov-table tbody tr:hover td{background:#eef4fb}
+.mm-ov-table tbody tr.is-active td{background:#e6effa}
+.mm-ov-table .mm-ov-num{text-align:right;font-variant-numeric:tabular-nums}
+.mm-ov-name{background:none;border:0;padding:0;color:var(--mm-blue);font-weight:600;text-align:left;cursor:pointer}
+.mm-ov-name:hover{text-decoration:underline}
+.mm-ov-name[aria-current="true"]{color:#0a4e93}
+.mm-ov-state{padding:10px 2px;color:var(--mm-muted);font-size:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mm-ov-error{color:#8a1c23}
+
+/* the bundled renderer emits light inline styles; keep its muted labels at AA contrast */
+#mm-content [style*="color:#94a3b8"]{color:#5f6b76!important}
+#mm-content [style*="color:#8d97a3"]{color:#5f6b76!important}
+#mm-content [style*="dashed"],#mm-modal-body [style*="dashed"]{border-style:solid!important}
+
+@media(max-width:820px){
+  :root{--mm-side-w:220px}
+  .mm-title{font-size:10px}
+  .mm-grid2{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
 <div class="mm-wrap">
-<div class="mm-side">
-<div class="mm-side-head">
-<img class="logo" src="/public/image/Perspective.png" alt="Northpers">
-<span class="t">MySQL Manager</span>
+  <div class="mm-titlebar">
+    <div class="mm-win-controls" id="mm-win-controls" role="group" aria-label="Window controls">
+      <button type="button" class="mm-ios-dot mm-ios-close" title="Close" aria-label="Close" onclick="mmNpanelWinAction('close')"><svg class="mm-ios-glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.4 2.4 7.6 7.6M7.6 2.4 2.4 7.6"/></svg></button>
+      <button type="button" class="mm-ios-dot mm-ios-min" title="Minimize" aria-label="Minimize" onclick="mmNpanelWinAction('minimize')"><svg class="mm-ios-glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.4 5h5.2"/></svg></button>
+      <button type="button" class="mm-ios-dot mm-ios-max" title="Maximize" aria-label="Maximize" onclick="mmNpanelWinAction('maximize')"><svg class="mm-ios-glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.4 5h5.2M5 2.4v5.2"/></svg></button>
+    </div>
+    <button type="button" class="mm-tb-btn" onclick="mmOpenConnectModal()">Connect</button>
+    <button type="button" class="mm-tb-btn" onclick="mmConnectApp()">App DB</button>
+    <button type="button" class="mm-tb-btn primary" onclick="mmSetTab('sql')">New Query</button>
+    <span class="mm-title" id="mm-title">server</span>
+    <div class="mm-tb-toggles" role="group" aria-label="Panel toggles">
+      <button type="button" class="mm-toggle on" title="Toggle sidebar" onclick="mmToggleSidebar(this)">☰</button>
+      <button type="button" class="mm-toggle on" title="Toggle result panel" onclick="mmToggleResult(this)">▤</button>
+      <button type="button" class="mm-toggle" title="Toggle tree details" onclick="mmToggleInspector(this)">⌸</button>
+    </div>
+  </div>
+
+  <div class="mm-workarea">
+    <div class="mm-side">
+      <div class="mm-side-head"><img src="/public/image/Perspective.png" alt=""><span class="t">Pers Database</span><span class="conn"><span class="mm-dot" id="mm-dot"></span><span id="mm-conn-label">disconnected</span></span></div>
+      <div class="mm-search-wrap"><img class="mm-search-icon" src="https://img.icons8.com/?size=100&amp;id=TQPOC8XaUqZ0&amp;format=png&amp;color=8d97a3" alt=""><input class="mm-tree-search" id="mm-tree-search" placeholder="Search tables…" oninput="mmFilterTree()"></div>
+      <div class="mm-tree-groups">
+        <div class="mm-tree-group" data-tab="overview" onclick="mmSetTab('overview')"><span class="caret"><img class="mm-caret-icon" src="https://img.icons8.com/?size=100&amp;id=61&amp;format=png&amp;color=8d97a3" alt=""></span>Tables</div>
+        <div class="mm-tree-group" data-tab="views" onclick="mmSetTab('views')"><span class="caret"><img class="mm-caret-icon" src="https://img.icons8.com/?size=100&amp;id=61&amp;format=png&amp;color=8d97a3" alt=""></span>Views</div>
+        <div class="mm-tree-group" data-tab="routines" onclick="mmSetTab('routines')"><span class="caret"><img class="mm-caret-icon" src="https://img.icons8.com/?size=100&amp;id=61&amp;format=png&amp;color=8d97a3" alt=""></span>Routines</div>
+        <div class="mm-tree-group" data-tab="triggers" onclick="mmSetTab('triggers')"><span class="caret"><img class="mm-caret-icon" src="https://img.icons8.com/?size=100&amp;id=61&amp;format=png&amp;color=8d97a3" alt=""></span>Triggers</div>
+        <div class="mm-tree-group" data-tab="events" onclick="mmSetTab('events')"><span class="caret"><img class="mm-caret-icon" src="https://img.icons8.com/?size=100&amp;id=61&amp;format=png&amp;color=8d97a3" alt=""></span>Events</div>
+      </div>
+      <div class="mm-tree" id="mm-tree"><div class="mm-loading">Memuat database...</div></div>
+    </div>
+
+    <div class="mm-main">
+      <div class="mm-topbar">
+        <div class="crumb" id="mm-crumb"><span style="color:#5f6b76">server</span></div>
+        <div class="mm-topbar-actions">
+          <div class="mm-fav-wrap">
+            <button type="button" class="mm-topbar-link" id="mm-fav-btn" aria-haspopup="true" aria-expanded="false" aria-controls="mm-fav-menu" onclick="mmToggleFav(this, event)">
+              <img class="mm-topbar-ico" src="https://img.icons8.com/?size=100&amp;id=8ggStxqyboK5&amp;format=png&amp;color=e0a90c" alt="" width="11" height="11">
+              <span>Favorite</span>
+              <img class="mm-topbar-ico mm-topbar-caret" src="https://img.icons8.com/?size=100&amp;id=40021&amp;format=png&amp;color=4e5a66" alt="" width="11" height="11">
+            </button>
+            <div class="mm-actions-menu" id="mm-fav-menu" role="menu" aria-labelledby="mm-fav-btn"></div>
+          </div>
+          <button type="button" class="mm-topbar-link" onclick="mmShowHistory()">
+            <img class="mm-topbar-ico" src="https://img.icons8.com/material-outlined/24/4e5a66/clock.png" alt="" width="11" height="11">
+            <span>Histori</span>
+          </button>
+          <button type="button" class="mm-topbar-link" onclick="mmSetTab('sql')">
+            <img class="mm-topbar-ico" src="https://img.icons8.com/material-outlined/24/4e5a66/play.png" alt="" width="11" height="11">
+            <span>Run All</span>
+          </button>
+        </div>
+      </div>
+      <div class="mm-tabs" id="mm-tabs" style="display:none">
+        <div class="mm-tab active" data-tab="overview" onclick="mmSetTab('overview')">Overview</div>
+        <div class="mm-tab" data-tab="structure" onclick="mmSetTab('structure')">Struktur</div>
+        <div class="mm-tab" data-tab="data" onclick="mmSetTab('data')">Data</div>
+        <div class="mm-tab" data-tab="views" onclick="mmSetTab('views')">Views</div>
+        <div class="mm-tab" data-tab="routines" onclick="mmSetTab('routines')">Routines</div>
+        <div class="mm-tab" data-tab="triggers" onclick="mmSetTab('triggers')">Triggers</div>
+        <div class="mm-tab" data-tab="events" onclick="mmSetTab('events')">Events</div>
+        <div class="mm-tab" data-tab="users" onclick="mmSetTab('users')">Users</div>
+        <div class="mm-tab" data-tab="stats" onclick="mmSetTab('stats')">Statistik</div>
+        <div class="mm-tab" data-tab="processes" onclick="mmSetTab('processes')">Proses</div>
+        <div class="mm-tab" data-tab="search" onclick="mmSetTab('search')">Cari</div>
+        <div class="mm-tab" data-tab="sql" onclick="mmSetTab('sql')">SQL Console</div>
+        <div class="mm-tab" data-tab="operations" onclick="mmSetTab('operations')">Operasi</div>
+        <div class="mm-tab" data-tab="server" onclick="mmSetTab('server')">Server</div>
+        <button type="button" class="mm-tabs-add" title="New query tab" onclick="mmSetTab('sql')">+</button>
+      </div>
+      <div class="mm-content" id="mm-content">
+        <div style="text-align:center;padding:60px 0;color:#5f6b76;font-size:12px">
+          MySQL Database Manager<br><span style="font-size:11px">Connect to a server to start managing databases.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
-<input class="mm-tree-search" id="mm-tree-search" placeholder="Cari tabel..." oninput="mmFilterTree()">
-<div class="mm-tree" id="mm-tree"><div class="mm-loading">Memuat database...</div></div>
+
+<div class="mm-modal" id="mm-connect-modal" onclick="if(event.target===this)mmCloseConnectModal()">
+  <div class="mm-modal-box">
+    <h3>Connect to MySQL</h3>
+    <div class="mm-grid2">
+      <div class="mm-field"><label>Host</label><input id="mm-host" value="localhost"></div>
+      <div class="mm-field"><label>Port</label><input id="mm-port" value="3306"></div>
+      <div class="mm-field"><label>User</label><input id="mm-user" placeholder="username"></div>
+      <div class="mm-field"><label>Password</label><input id="mm-pass" type="password" placeholder="password"></div>
+    </div>
+    <div class="mm-field"><label>Database (opsional)</label><input id="mm-db" placeholder="nama_database"></div>
+    <label style="font-size:11px;color:#2b3138"><input type="checkbox" id="mm-ssl" value="1"> Use SSL</label>
+    <div class="mm-modal-actions">
+      <button type="button" class="mm-btn" onclick="mmCloseConnectModal()">Cancel</button>
+      <button type="button" class="mm-btn primary" id="mm-connect-btn" onclick="mmConnect()">Connect</button>
+    </div>
+  </div>
 </div>
-<div class="mm-main">
-<div class="mm-topbar">
-<div class="mm-win-controls" id="mm-win-controls" role="group" aria-label="Window controls">
-<button type="button" class="mm-ios-dot mm-ios-close" title="Close" aria-label="Close" onclick="mmNpanelWinAction('close')"><span class="mm-ios-glyph" aria-hidden="true">&times;</span></button>
-<button type="button" class="mm-ios-dot mm-ios-min" title="Minimize" aria-label="Minimize" onclick="mmNpanelWinAction('minimize')"><span class="mm-ios-glyph" aria-hidden="true">&minus;</span></button>
-<button type="button" class="mm-ios-dot mm-ios-max" title="Maximize" aria-label="Maximize" onclick="mmNpanelWinAction('maximize')"><span class="mm-ios-glyph" aria-hidden="true">+</span></button>
-</div>
-<div class="crumb" id="mm-crumb"><span style="color:#9ca3af">Silakan hubungkan ke server MySQL.</span></div>
-<div class="mm-status"><span class="mm-dot" id="mm-dot"></span><span id="mm-conn-label">Disconnected</span></div>
-</div>
-<div class="mm-tabs" id="mm-tabs" style="display:none">
-<div class="mm-tab active" data-tab="overview" onclick="mmSetTab('overview')">Overview</div>
-<div class="mm-tab" data-tab="structure" onclick="mmSetTab('structure')">Struktur</div>
-<div class="mm-tab" data-tab="data" onclick="mmSetTab('data')">Data</div>
-<div class="mm-tab" data-tab="views" onclick="mmSetTab('views')">Views</div>
-<div class="mm-tab" data-tab="routines" onclick="mmSetTab('routines')">Routines</div>
-<div class="mm-tab" data-tab="triggers" onclick="mmSetTab('triggers')">Triggers</div>
-<div class="mm-tab" data-tab="events" onclick="mmSetTab('events')">Events</div>
-<div class="mm-tab" data-tab="users" onclick="mmSetTab('users')">Users</div>
-<div class="mm-tab" data-tab="stats" onclick="mmSetTab('stats')">Statistik</div>
-<div class="mm-tab" data-tab="processes" onclick="mmSetTab('processes')">Proses</div>
-<div class="mm-tab" data-tab="search" onclick="mmSetTab('search')">Cari</div>
-<div class="mm-tab" data-tab="sql" onclick="mmSetTab('sql')">SQL Console</div>
-<div class="mm-tab" data-tab="operations" onclick="mmSetTab('operations')">Operasi</div>
-<div class="mm-tab" data-tab="server" onclick="mmSetTab('server')">Server</div>
-</div>
-<div class="mm-content" id="mm-content">
-<div style="text-align:center;padding:80px 0;color:#9ca3af;font-size:14px">
-<div style="font-size:40px;margin-bottom:10px"></div>
-MySQL Database Manager<br><span style="font-size:12px">Hubungkan ke server untuk mulai mengelola database.</span>
-</div>
-</div>
-</div>
-</div>
+
 <div class="mm-modal" id="mm-modal" onclick="if(event.target===this)mmCloseModal()">
-<div class="mm-modal-box" id="mm-modal-body"></div>
+  <div class="mm-modal-box" id="mm-modal-body"></div>
 </div>
+
 <script src="/java/AppNorthDbManager.js?v=mysql-icons-20261207c"></script>
 <script>
 (function () {
@@ -68,15 +353,751 @@ MySQL Database Manager<br><span style="font-size:12px">Hubungkan ke server untuk
   };
   var embedded = false;
   try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
-  if (!embedded) return;
-  document.documentElement.classList.add('mm-in-npanel');
-  function showControls() {
-    document.body.classList.add('mm-embedded');
-    var c = document.getElementById('mm-win-controls');
-    if (c) c.style.display = 'flex';
+  if (embedded) {
+    document.documentElement.classList.add('mm-in-npanel');
+    function showControls() {
+      document.body.classList.add('mm-embedded');
+      var c = document.getElementById('mm-win-controls');
+      if (c) c.style.display = 'flex';
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showControls);
+    else showControls();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showControls);
-  else showControls();
+
+  var $ = function (s) { return document.querySelector(s); };
+  window.mmOpenConnectModal = function () { var m = $('#mm-connect-modal'); if (m) m.classList.add('show'); };
+  window.mmCloseConnectModal = function () { var m = $('#mm-connect-modal'); if (m) m.classList.remove('show'); };
+
+  window.mmToggleSidebar = function (btn) {
+    var hidden = document.body.classList.toggle('mm-side-hidden');
+    if (btn) btn.classList.toggle('on', !hidden);
+    requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+  };
+  window.mmToggleResult = function (btn) {
+    var hidden = document.body.classList.toggle('mm-result-hidden');
+    if (btn) btn.classList.toggle('on', !hidden);
+    var result = document.getElementById('mm-sql-result');
+    if (result) result.style.display = hidden ? 'none' : '';
+  };
+  window.mmToggleInspector = function (btn) {
+    var on = document.body.classList.toggle('mm-tree-details');
+    if (btn) btn.classList.toggle('on', on);
+  };
+  document.body.classList.toggle('mm-tree-details', false);
+
+  /* vertical resizer between explorer and workspace */
+  var side = $('.mm-side'), work = $('.mm-workarea');
+  if (side && work) {
+    var vsplit = document.createElement('div');
+    vsplit.className = 'mm-split mm-split-v';
+    side.after(vsplit);
+    vsplit.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      vsplit.setPointerCapture(e.pointerId);
+      var startX = e.clientX, startW = side.getBoundingClientRect().width;
+      var move = function (ev) {
+        var w = Math.max(190, Math.min(window.innerWidth - 320, startW + ev.clientX - startX));
+        document.documentElement.style.setProperty('--mm-side-w', w + 'px');
+      };
+      var up = function () { vsplit.removeEventListener('pointermove', move); vsplit.removeEventListener('pointerup', up); };
+      vsplit.addEventListener('pointermove', move);
+      vsplit.addEventListener('pointerup', up);
+    });
+  }
+
+  /* SQL editor gutter, horizontal splitter, line numbers and autocomplete */
+  var SQL_HELP = {
+    SELECT: { syntax: 'SELECT [DISTINCT] kolom\nFROM tabel\n[WHERE kondisi]\n[ORDER BY kolom ASC|DESC]\n[LIMIT jumlah];', hint: 'Mengambil kolom dari satu atau beberapa tabel.' },
+    FROM: { syntax: 'FROM tabel [AS alias]\n[JOIN tabel_lain ON kondisi]', hint: 'Menentukan tabel sumber data.' },
+    WHERE: { syntax: 'WHERE kondisi [AND|OR kondisi]\n[LIKE pola] [IN (nilai)]', hint: 'Menyaring baris sebelum dikelompokkan.' },
+    INSERT: { syntax: 'INSERT INTO tabel (kolom1, kolom2)\nVALUES (nilai1, nilai2);', hint: 'Menambah baris baru ke tabel.' },
+    INTO: { syntax: 'INSERT INTO tabel (...) VALUES (...);', hint: 'Tabel tujuan untuk INSERT atau SELECT.' },
+    VALUES: { syntax: 'VALUES (nilai1, nilai2), (nilai3, nilai4);', hint: 'Daftar nilai untuk baris yang ditambahkan.' },
+    UPDATE: { syntax: 'UPDATE tabel\nSET kolom = nilai\nWHERE kondisi;', hint: 'Mengubah data pada baris yang cocok.' },
+    SET: { syntax: 'SET kolom1 = nilai1, kolom2 = nilai2', hint: 'Menetapkan kolom ke nilai baru.' },
+    DELETE: { syntax: 'DELETE FROM tabel\nWHERE kondisi;', hint: 'Menghapus baris yang cocok dengan kondisi.' },
+    CREATE: { syntax: 'CREATE TABLE nama_tabel (\n  id INT PRIMARY KEY AUTO_INCREMENT,\n  kolom VARCHAR(255) NOT NULL\n);', hint: 'Membuat tabel, database, atau index baru.' },
+    TABLE: { syntax: 'CREATE TABLE nama_tabel (\n  kolom TIPE [NULL|NOT NULL]\n);', hint: 'Objek tabel untuk operasi skema.' },
+    ALTER: { syntax: 'ALTER TABLE tabel\nADD COLUMN kolom TIPE;\nALTER TABLE tabel\nMODIFY COLUMN kolom TIPE;', hint: 'Mengubah struktur tabel.' },
+    DROP: { syntax: 'DROP TABLE [IF EXISTS] nama_tabel;', hint: 'Menghapus tabel, database, atau index.' },
+    TRUNCATE: { syntax: 'TRUNCATE TABLE nama_tabel;', hint: 'Mengosongkan semua baris tabel.' },
+    RENAME: { syntax: 'RENAME TABLE tabel_lama TO tabel_baru;', hint: 'Mengganti nama tabel.' },
+    JOIN: { syntax: 'tabel_a\n[INNER|LEFT|RIGHT] JOIN tabel_b\nON tabel_a.id = tabel_b.id', hint: 'Menggabungkan baris dari dua tabel.' },
+    LEFT: { syntax: 'LEFT JOIN tabel_b ON kondisi', hint: 'JOIN yang mempertahankan semua baris tabel kiri.' },
+    RIGHT: { syntax: 'RIGHT JOIN tabel_b ON kondisi', hint: 'JOIN yang mempertahankan semua baris tabel kanan.' },
+    INNER: { syntax: 'INNER JOIN tabel_b ON kondisi', hint: 'JOIN yang hanya menghasilkan baris yang cocok.' },
+    OUTER: { syntax: 'LEFT OUTER JOIN tabel_b ON kondisi', hint: 'JOIN luar; kata OUTER opsional di MySQL.' },
+    ON: { syntax: 'ON tabel_a.id = tabel_b.id', hint: 'Kondisi penggabungan untuk JOIN.' },
+    USING: { syntax: 'USING (kolom)', hint: 'Kolom yang sama untuk menggabungkan tabel.' },
+    AS: { syntax: 'kolom AS alias', hint: 'Memberi nama alias pada kolom atau tabel.' },
+    AND: { syntax: 'kondisi1 AND kondisi2', hint: 'Semua kondisi harus benar.' },
+    OR: { syntax: 'kondisi1 OR kondisi2', hint: 'Salah satu kondisi harus benar.' },
+    NOT: { syntax: 'NOT kondisi', hint: 'Membalik hasil kondisi logika.' },
+    IS: { syntax: 'kolom IS [NOT] NULL', hint: 'Memeriksa nilai NULL atau boolean.' },
+    NULL: { syntax: 'kolom IS NULL\nkolom IS NOT NULL', hint: 'Nilai kosong yang belum terisi.' },
+    LIKE: { syntax: "kolom LIKE 'pola%'\nkolom LIKE '%pola%'\nkolom LIKE '_pola'", hint: 'Mencocokkan teks dengan wildcard % dan _.' },
+    IN: { syntax: 'kolom IN (nilai1, nilai2, nilai3)', hint: 'Mencocokkan nilai dengan daftar atau subquery.' },
+    BETWEEN: { syntax: 'kolom BETWEEN nilai_awal AND nilai_akhir', hint: 'Memeriksa nilai dalam rentang inklusif.' },
+    ORDER: { syntax: 'ORDER BY kolom1 ASC, kolom2 DESC', hint: 'Mengurutkan hasil query.' },
+    BY: { syntax: 'ORDER BY kolom [ASC|DESC]\nGROUP BY kolom', hint: 'Bagian dari ORDER BY atau GROUP BY.' },
+    GROUP: { syntax: 'GROUP BY kolom1, kolom2', hint: 'Mengelompokkan baris untuk agregasi.' },
+    HAVING: { syntax: 'HAVING COUNT(*) > 1', hint: 'Menyaring hasil setelah GROUP BY.' },
+    LIMIT: { syntax: 'LIMIT jumlah [OFFSET mulai]', hint: 'Membatasi jumlah baris hasil.' },
+    OFFSET: { syntax: 'LIMIT jumlah OFFSET mulai', hint: 'Melewati sejumlah baris awal.' },
+    DISTINCT: { syntax: 'SELECT DISTINCT kolom FROM tabel;', hint: 'Menghapus baris duplikat dari hasil.' },
+    UNION: { syntax: 'SELECT ... FROM tabel_a\nUNION [ALL]\nSELECT ... FROM tabel_b;', hint: 'Menggabungkan hasil dua query.' },
+    SHOW: { syntax: 'SHOW DATABASES;\nSHOW TABLES;\nSHOW CREATE TABLE nama_tabel;', hint: 'Menampilkan database, tabel, atau definisi objek.' },
+    DESCRIBE: { syntax: 'DESCRIBE nama_tabel;', hint: 'Menampilkan struktur kolom tabel.' },
+    EXPLAIN: { syntax: 'EXPLAIN SELECT ...;', hint: 'Menampilkan rencana eksekusi query.' },
+    COUNT: { syntax: 'COUNT(*)\nCOUNT(kolom)\nCOUNT(DISTINCT kolom)', hint: 'Menghitung jumlah baris atau nilai unik.' },
+    SUM: { syntax: 'SUM(kolom)', hint: 'Menjumlahkan nilai numerik.' },
+    AVG: { syntax: 'AVG(kolom)', hint: 'Menghitung rata-rata nilai numerik.' },
+    MIN: { syntax: 'MIN(kolom)', hint: 'Mengambil nilai terkecil.' },
+    MAX: { syntax: 'MAX(kolom)', hint: 'Mengambil nilai terbesar.' },
+    NOW: { syntax: 'NOW()', hint: 'Waktu dan tanggal saat query dijalankan.' },
+    CONCAT: { syntax: "CONCAT(kolom1, ' ', kolom2)", hint: 'Menggabungkan beberapa string.' },
+    CASE: { syntax: 'CASE WHEN kondisi THEN hasil\n     ELSE hasil_lain END', hint: 'Ekspresi kondisi bersyarat.' },
+    WHEN: { syntax: 'WHEN kondisi THEN hasil', hint: 'Cabang kondisi di dalam CASE.' },
+    THEN: { syntax: 'WHEN kondisi THEN hasil', hint: 'Hasil jika kondisi CASE benar.' },
+    ELSE: { syntax: 'CASE WHEN ... THEN ... ELSE ... END', hint: 'Hasil cadangan jika tidak ada kondisi CASE yang cocok.' },
+    END: { syntax: 'CASE ... END [AS alias]', hint: 'Menutup ekspresi CASE.' },
+    ASC: { syntax: 'ORDER BY kolom ASC', hint: 'Urutan menaik (default).' },
+    DESC: { syntax: 'ORDER BY kolom DESC', hint: 'Urutan menurun.' },
+    PRIMARY: { syntax: 'PRIMARY KEY (kolom)', hint: 'Menentukan primary key tabel.' },
+    KEY: { syntax: 'PRIMARY KEY (kolom)\nFOREIGN KEY (kolom) REFERENCES tabel(id)', hint: 'Definisi kunci pada tabel.' },
+    UNIQUE: { syntax: 'UNIQUE (kolom)', hint: 'Nilai kolom harus unik.' },
+    INDEX: { syntax: 'CREATE INDEX nama_index ON tabel (kolom);', hint: 'Mempercepat pencarian pada kolom.' },
+    FOREIGN: { syntax: 'FOREIGN KEY (kolom) REFERENCES tabel(id)', hint: 'Relasi ke primary key tabel lain.' },
+    REFERENCES: { syntax: 'REFERENCES tabel_induk (kolom)', hint: 'Tabel dan kolom tujuan foreign key.' },
+    DEFAULT: { syntax: 'kolom TIPE DEFAULT nilai', hint: 'Nilai bawaan jika kolom tidak diisi.' },
+    AUTO_INCREMENT: { syntax: 'id INT AUTO_INCREMENT PRIMARY KEY', hint: 'Nomor otomatis bertambah untuk kolom.' },
+    IF: { syntax: 'DROP TABLE IF EXISTS nama_tabel;', hint: 'Menjalankan operasi hanya jika kondisi terpenuhi.' },
+    EXISTS: { syntax: 'IF EXISTS\nWHERE EXISTS (SELECT ...)', hint: 'Memeriksa keberadaan objek atau baris.' },
+    DATABASE: { syntax: 'CREATE DATABASE nama_database;\nUSE nama_database;', hint: 'Operasi pada database.' },
+    DATABASES: { syntax: 'SHOW DATABASES;', hint: 'Menampilkan semua database.' },
+    TABLES: { syntax: 'SHOW TABLES;', hint: 'Menampilkan semua tabel di database aktif.' },
+    USE: { syntax: 'USE nama_database;', hint: 'Memilih database aktif.' },
+    CASCADE: { syntax: 'ON DELETE CASCADE\nON UPDATE CASCADE', hint: 'Ikut mengubah atau menghapus baris relasi.' }
+  };
+  var keywords = Object.keys(SQL_HELP);
+  var sqlKeywords = keywords.slice();
+  var ac = document.createElement('div');
+  ac.className = 'mm-ac';
+  ac.setAttribute('role', 'listbox');
+  ac.setAttribute('aria-label', 'Saran sintaks SQL');
+  document.body.appendChild(ac);
+  function highlightSql(src) {
+    var out = String(src || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    out = out.replace(/('(?:[^']|'')*'|"(?:[^"]|"")*")/g, '<span class="st">$1</span>');
+    out = out.replace(new RegExp('\\b(' + sqlKeywords.join('|') + ')\\b', 'gi'), '<span class="kw">$1</span>');
+    return out + '\n';
+  }
+  function editorSync(textarea, gutter, highlight) {
+    var lines = (textarea.value || '').split('\n').length;
+    var out = '';
+    for (var i = 1; i <= lines; i++) out += i + '\n';
+    gutter.textContent = out;
+    gutter.scrollTop = textarea.scrollTop;
+    if (highlight) {
+      highlight.innerHTML = highlightSql(textarea.value);
+      highlight.scrollTop = textarea.scrollTop;
+      highlight.scrollLeft = textarea.scrollLeft;
+    }
+  }
+  function decorateSql() {
+    var content = document.getElementById('mm-content');
+    var area = document.getElementById('mm-sql-area');
+    if (!content || !area || area._mmDecorated) return;
+    area._mmDecorated = true;
+    var outer = area.parentNode;
+    var row = document.createElement('div');
+    row.className = 'mm-sql-editor';
+    var gutter = document.createElement('div');
+    gutter.className = 'mm-gutter';
+    var code = document.createElement('div');
+    code.className = 'mm-code';
+    var highlight = document.createElement('pre');
+    highlight.className = 'mm-hl';
+    row.appendChild(gutter);
+    row.appendChild(code);
+    outer.insertBefore(row, area);
+    code.appendChild(highlight);
+    code.appendChild(area);
+    editorSync(area, gutter, highlight);
+    area.addEventListener('input', function () { editorSync(area, gutter, highlight); mmAutocomplete(area); });
+    area.addEventListener('scroll', function () { gutter.scrollTop = area.scrollTop; highlight.scrollTop = area.scrollTop; highlight.scrollLeft = area.scrollLeft; hideAc(); });
+    area.addEventListener('blur', function () { setTimeout(hideAc, 120); });
+    area.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { hideAc(); return; }
+      if (!acVisible()) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setAcActive((ac._index + 1) % ac._matches.length);
+        ac._nav = true;
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setAcActive((ac._index - 1 + ac._matches.length) % ac._matches.length);
+        ac._nav = true;
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        acInsert(area, ac._matches[ac._index]);
+        return;
+      }
+      if (e.key === 'Enter' && ac._nav) {
+        e.preventDefault();
+        acInsert(area, ac._matches[ac._index]);
+      }
+    });
+
+    var result = document.getElementById('mm-sql-result');
+    var prev = result ? result.previousElementSibling : null;
+    if (result && !(prev && prev.classList.contains('mm-split-h'))) {
+      var hsplit = document.createElement('div');
+      hsplit.className = 'mm-split mm-split-h';
+      result.parentNode.insertBefore(hsplit, result);
+      hsplit.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        hsplit.setPointerCapture(e.pointerId);
+        var startY = e.clientY, startH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mm-editor-h')) || 38;
+        var root = result.parentElement || content;
+        var rect = root.getBoundingClientRect();
+        var move = function (ev) {
+          var px = Math.max(90, Math.min(rect.height - 60, (startH / 100) * rect.height + ev.clientY - startY));
+          document.documentElement.style.setProperty('--mm-editor-h', (px / rect.height * 100) + '%');
+        };
+        var up = function () { hsplit.removeEventListener('pointermove', move); hsplit.removeEventListener('pointerup', up); };
+        hsplit.addEventListener('pointermove', move);
+        hsplit.addEventListener('pointerup', up);
+      });
+    }
+    if (document.body.classList.contains('mm-result-hidden') && result) result.style.display = 'none';
+  }
+
+  function hideAc() {
+    ac.classList.remove('show');
+    ac._matches = null;
+    ac._index = 0;
+    ac._nav = false;
+  }
+  function acVisible() {
+    return ac.classList.contains('show') && !!(ac._matches && ac._matches.length);
+  }
+  var caretMirror = null;
+  function caretPoint(textarea, pos) {
+    if (!caretMirror) {
+      caretMirror = document.createElement('div');
+      caretMirror.setAttribute('aria-hidden', 'true');
+      caretMirror.style.cssText = 'position:fixed;top:0;left:-99999px;visibility:hidden;pointer-events:none;border:0;margin:0;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;';
+      document.body.appendChild(caretMirror);
+    }
+    var cs = getComputedStyle(textarea);
+    ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'textIndent', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'tabSize'].forEach(function (p) {
+      try { caretMirror.style[p] = cs[p]; } catch (e) {}
+    });
+    caretMirror.style.boxSizing = 'border-box';
+    caretMirror.style.width = textarea.clientWidth + 'px';
+    caretMirror.style.height = 'auto';
+    caretMirror.textContent = textarea.value.slice(0, pos);
+    var marker = document.createElement('span');
+    marker.textContent = '\u200b';
+    caretMirror.appendChild(marker);
+    var mr = caretMirror.getBoundingClientRect();
+    var sr = marker.getBoundingClientRect();
+    var tr = textarea.getBoundingClientRect();
+    var bl = parseFloat(cs.borderLeftWidth) || 0;
+    var bt = parseFloat(cs.borderTopWidth) || 0;
+    var lineH = sr.height || parseFloat(cs.lineHeight) || 18;
+    var x = tr.left + bl + (sr.left - mr.left) - textarea.scrollLeft;
+    var y = tr.top + bt + (sr.top - mr.top) - textarea.scrollTop;
+    return { left: x, top: y, bottom: y + lineH, height: lineH };
+  }
+  function setAcActive(i) {
+    var items = ac.querySelectorAll('.mm-ac-item');
+    if (!items.length) return;
+    ac._index = Math.max(0, Math.min(items.length - 1, i));
+    for (var j = 0; j < items.length; j++) {
+      var on = j === ac._index;
+      items[j].classList.toggle('active', on);
+      items[j].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var k = ac._matches[ac._index];
+    var info = SQL_HELP[k] || { syntax: k, hint: '' };
+    var syn = ac.querySelector('.mm-ac-syntax');
+    var desc = ac.querySelector('.mm-ac-desc');
+    if (syn) syn.textContent = info.syntax;
+    if (desc) desc.textContent = info.hint;
+    if (items[ac._index] && items[ac._index].scrollIntoView) {
+      try { items[ac._index].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+  }
+  function positionAc(textarea, pos) {
+    var pt = caretPoint(textarea, pos);
+    var w = ac.offsetWidth || 312;
+    var h = ac.offsetHeight || 180;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(8, Math.min(vw - w - 8, pt.left + 14));
+    var top = pt.top - 6;
+    if (top + h > vh - 8) top = vh - h - 8;
+    if (top < 8) top = 8;
+    ac.style.left = Math.round(left) + 'px';
+    ac.style.top = Math.round(top) + 'px';
+  }
+  function acInsert(textarea, value) {
+    if (!value) return;
+    var pos = textarea.selectionStart, before = textarea.value.slice(0, pos);
+    var m = before.match(/([A-Za-z_][\w]*)$/);
+    if (m) {
+      textarea.value = before.slice(0, pos - m[1].length) + value + textarea.value.slice(pos);
+      textarea.selectionStart = textarea.selectionEnd = pos - m[1].length + value.length;
+    } else {
+      textarea.value = before + value + textarea.value.slice(pos);
+      textarea.selectionStart = textarea.selectionEnd = pos + value.length;
+    }
+    textarea.dispatchEvent(new Event('input'));
+    hideAc();
+    textarea.focus();
+  }
+  function mmAutocomplete(textarea) {
+    var pos = textarea.selectionStart, before = textarea.value.slice(0, pos);
+    var m = before.match(/([A-Za-z_][\w]*)$/);
+    if (!m || m[1].length < 1) { hideAc(); return; }
+    var prefix = m[1].toUpperCase();
+    var matches = keywords.filter(function (k) { return k.indexOf(prefix) === 0; }).slice(0, 9);
+    if (!matches.length) { hideAc(); return; }
+    ac._matches = matches;
+    ac._index = 0;
+    ac._nav = false;
+    ac.innerHTML = '<div class="mm-ac-head">Saran sintaks SQL</div>'
+      + '<ul class="mm-ac-list">'
+      + matches.map(function (k, i) {
+        var info = SQL_HELP[k] || {};
+        return '<li role="presentation"><button type="button" role="option" class="mm-ac-item' + (i === 0 ? ' active' : '') + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" data-value="' + escHtml(k) + '">'
+          + '<span class="mm-ac-kw">' + escHtml(k) + '</span>'
+          + '<span class="mm-ac-hint">' + escHtml(info.hint || '') + '</span>'
+          + '</button></li>';
+      }).join('')
+      + '</ul>'
+      + '<div class="mm-ac-detail"><div class="mm-ac-detail-label">Sintaks lengkap</div>'
+      + '<code class="mm-ac-syntax"></code>'
+      + '<div class="mm-ac-desc"></div></div>'
+      + '<div class="mm-ac-foot">Tab atau klik memasukkan, panah atas bawah memilih, Esc menutup</div>';
+    ac.classList.add('show');
+    setAcActive(0);
+    positionAc(textarea, pos);
+  }
+  ac.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    var item = e.target.closest('.mm-ac-item');
+    if (!item) return;
+    var area = document.getElementById('mm-sql-area');
+    if (area) acInsert(area, item.getAttribute('data-value'));
+  });
+  ac.addEventListener('mouseover', function (e) {
+    var item = e.target.closest('.mm-ac-item');
+    if (!item || !ac._matches) return;
+    var items = ac.querySelectorAll('.mm-ac-item');
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] === item) { if (i !== ac._index) setAcActive(i); break; }
+    }
+  });
+  window.addEventListener('resize', hideAc);
+
+  var OVERVIEW_DB = 'northline';
+  var overviewCache = {};
+  function overviewProfileId() {
+    if (typeof mm === 'undefined' || mm.profileId == null || mm.profileId === '') return '';
+    return String(mm.profileId);
+  }
+  function overviewKey() { return overviewProfileId() + ':' + OVERVIEW_DB; }
+  function overviewStateFor() {
+    var key = overviewKey();
+    if (!overviewCache[key]) overviewCache[key] = { key: key, status: 'idle', rows: [], error: '', version: 0, requestId: 0 };
+    return overviewCache[key];
+  }
+  function fmtRows(v) {
+    var n = Number(v || 0);
+    if (!isFinite(n)) n = 0;
+    try { return n.toLocaleString('id-ID'); } catch (e) { return String(n); }
+  }
+  function fmtBytes(v) {
+    var n = Number(v || 0);
+    if (!isFinite(n) || n <= 0) return '0 B';
+    var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    var i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    var out = i === 0 ? String(Math.round(n)) : n.toFixed(n >= 100 ? 0 : 1);
+    return out.replace('.', ',') + ' ' + units[i];
+  }
+  function fmtDate(v) {
+    if (!v) return '-';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function overviewHtml(state) {
+    var head = '<div class="mm-ov-head">'
+      + '<div class="mm-sec-title">Tabel database ' + OVERVIEW_DB + '</div>'
+      + (state.status === 'ready' ? '<span class="mm-ov-meta">' + state.rows.length + ' tabel</span>' : '')
+      + '<div class="mm-ov-actions"><button type="button" class="mm-btn sm" data-mm-ov-refresh="1">Muat ulang</button></div>'
+      + '</div>';
+    var body = '';
+    if (state.status === 'loading') {
+      body = '<div class="mm-ov-state">Memuat daftar tabel...</div>';
+    } else if (state.status === 'error') {
+      body = '<div class="mm-ov-state mm-ov-error"><span>Gagal memuat tabel: ' + escHtml(state.error || 'kesalahan tidak diketahui') + '</span>'
+        + '<button type="button" class="mm-btn sm" data-mm-ov-retry="1">Coba lagi</button></div>';
+    } else if (!state.rows.length) {
+      body = '<div class="mm-ov-state">Belum ada tabel di database ' + OVERVIEW_DB + '.</div>';
+    } else {
+      var curDb = typeof mm !== 'undefined' ? String(mm.selectedDb || '').toLowerCase() : '';
+      var curTable = typeof mm !== 'undefined' ? String(mm.selectedTable || '') : '';
+      body = '<table class="mm-ov-table"><thead><tr>'
+        + '<th>Tabel</th><th>Engine</th><th class="mm-ov-num">Baris</th><th class="mm-ov-num">Data</th><th class="mm-ov-num">Index</th><th class="mm-ov-num">Total</th><th>Collation</th><th>Dibuat</th><th>Diperbarui</th>'
+        + '</tr></thead><tbody>'
+        + state.rows.map(function (r) {
+          var name = String(r && r.name != null ? r.name : '');
+          var active = curTable === name && (curDb === OVERVIEW_DB || !curDb);
+          return '<tr' + (active ? ' class="is-active"' : '') + '>'
+            + '<td><button type="button" class="mm-ov-name" data-mm-ov-table="' + escHtml(name) + '" aria-current="' + (active ? 'true' : 'false') + '">' + escHtml(name) + '</button></td>'
+            + '<td>' + escHtml(r && r.engine ? r.engine : '-') + '</td>'
+            + '<td class="mm-ov-num">' + fmtRows(r && r.rows) + '</td>'
+            + '<td class="mm-ov-num">' + fmtBytes(r && r.dataSize) + '</td>'
+            + '<td class="mm-ov-num">' + fmtBytes(r && r.indexSize) + '</td>'
+            + '<td class="mm-ov-num">' + fmtBytes(r && r.totalSize) + '</td>'
+            + '<td>' + escHtml(r && r.collation ? r.collation : '-') + '</td>'
+            + '<td>' + escHtml(fmtDate(r && r.created)) + '</td>'
+            + '<td>' + escHtml(fmtDate(r && r.updated)) + '</td>'
+            + '</tr>';
+        }).join('')
+        + '</tbody></table>';
+    }
+    return head + '<div class="mm-ov-body">' + body + '</div>';
+  }
+  function paintOverview(panel, state) {
+    var curDb = typeof mm !== 'undefined' ? String(mm.selectedDb || '') : '';
+    var curTable = typeof mm !== 'undefined' ? String(mm.selectedTable || '') : '';
+    var sig = state.key + '|' + state.status + '|' + state.version + '|' + curDb + '|' + curTable;
+    if (panel._mmOvSig === sig) return;
+    panel._mmOvSig = sig;
+    panel.innerHTML = overviewHtml(state);
+  }
+  function renderAllOverview() {
+    var content = document.getElementById('mm-content');
+    if (!content) return;
+    var panel = content.querySelector('.mm-data-overview');
+    if (!panel) return;
+    paintOverview(panel, overviewStateFor());
+  }
+  function loadOverview(state, force) {
+    if (state.status === 'loading') return;
+    if (!force && state.status === 'ready') return;
+    var pid = overviewProfileId();
+    if (!pid) {
+      state.status = 'error';
+      state.error = 'Profil koneksi belum aktif.';
+      state.version++;
+      renderAllOverview();
+      return;
+    }
+    var rid = ++state.requestId;
+    state.status = 'loading';
+    state.error = '';
+    state.version++;
+    renderAllOverview();
+    var api = window.mmApi || (typeof mmApi !== 'undefined' ? mmApi : null);
+    if (typeof api !== 'function') {
+      state.status = 'error';
+      state.error = 'Fungsi mmApi tidak tersedia.';
+      state.version++;
+      renderAllOverview();
+      return;
+    }
+    Promise.resolve(api('/api/mysql-manager/tables/' + encodeURIComponent(pid) + '/' + encodeURIComponent(OVERVIEW_DB))).then(function (res) {
+      if (rid !== state.requestId) return;
+      if (!res || res.success === false) throw new Error((res && res.message) || 'Gagal memuat daftar tabel.');
+      state.rows = Array.isArray(res.data) ? res.data : (Array.isArray(res.tables) ? res.tables : []);
+      state.status = 'ready';
+      state.error = '';
+      state.version++;
+      renderAllOverview();
+    }).catch(function (err) {
+      if (rid !== state.requestId) return;
+      state.status = 'error';
+      state.error = err && err.message ? err.message : String(err);
+      state.version++;
+      renderAllOverview();
+    });
+  }
+  function ensureOverviewPanel(content) {
+    var panel = content.querySelector('.mm-data-overview');
+    if (!panel) {
+      var split = document.createElement('div');
+      split.className = 'mm-split mm-split-h';
+      split.setAttribute('data-mm-ov-split', '1');
+      panel = document.createElement('div');
+      panel.className = 'mm-data-overview';
+      content.appendChild(split);
+      content.appendChild(panel);
+      split.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        split.setPointerCapture(e.pointerId);
+        var startY = e.clientY, startH = panel.getBoundingClientRect().height;
+        var rect = content.getBoundingClientRect();
+        var move = function (ev) {
+          var px = Math.max(96, Math.min(rect.height - 90, startH - (ev.clientY - startY)));
+          document.documentElement.style.setProperty('--mm-overview-h', (px / rect.height * 100) + '%');
+        };
+        var up = function () { split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); };
+        split.addEventListener('pointermove', move);
+        split.addEventListener('pointerup', up);
+      });
+    }
+    content.classList.add('mm-has-overview');
+    if (!panel._mmOvInit) {
+      panel._mmOvInit = true;
+      panel.addEventListener('click', function (e) {
+        var link = e.target.closest ? e.target.closest('[data-mm-ov-table]') : null;
+        if (link) {
+          var name = link.getAttribute('data-mm-ov-table');
+          if (name && typeof window.mmSelectTable === 'function') window.mmSelectTable(OVERVIEW_DB, name);
+          return;
+        }
+        if (e.target.closest && (e.target.closest('[data-mm-ov-refresh]') || e.target.closest('[data-mm-ov-retry]'))) {
+          loadOverview(overviewStateFor(), true);
+        }
+      });
+    }
+    var state = overviewStateFor();
+    if (state.status === 'idle') { loadOverview(state, false); return; }
+    paintOverview(panel, state);
+  }
+  function decorateData() {
+    var content = document.getElementById('mm-content');
+    if (!content) return;
+    var isSql = !!(content.querySelector('#mm-sql-area') || content.querySelector('#mm-sql-result'));
+    if (isSql) {
+      ensureOverviewPanel(content);
+      return;
+    }
+    if (!content.querySelector('.mm-pager')) { content.classList.remove('mm-has-overview'); return; }
+    if (!content.querySelector('.mm-data-main')) {
+      var main = document.createElement('div');
+      main.className = 'mm-data-main';
+      while (content.firstChild) main.appendChild(content.firstChild);
+      content.appendChild(main);
+    }
+    ensureOverviewPanel(content);
+  }
+
+  function recolorCarets(root) {
+    (root || document).querySelectorAll('img.mm-caret-icon').forEach(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (src.indexOf('color=000000') !== -1) img.setAttribute('src', src.replace('color=000000', 'color=8d97a3'));
+    });
+  }
+
+  var MM_PRIMARY_ICONS = {
+    '+': 'https://img.icons8.com/material-outlined/24/ffffff/plus-math.png',
+    '\u25B6': 'https://img.icons8.com/material-outlined/24/ffffff/play.png'
+  };
+  function decoratePrimary(root) {
+    (root || document).querySelectorAll('.mm-btn.primary').forEach(function (btn) {
+      if (btn.dataset.mmIco === '1') return;
+      var first = btn.firstChild;
+      if (!first || first.nodeType !== 3) return;
+      var m = first.textContent.match(/^\s*([+\u25B6])\s*/);
+      if (!m || !MM_PRIMARY_ICONS[m[1]]) return;
+      first.textContent = first.textContent.slice(m[0].length);
+      var img = document.createElement('img');
+      img.className = 'mm-btn-ico';
+      img.src = MM_PRIMARY_ICONS[m[1]];
+      img.alt = '';
+      img.width = 12;
+      img.height = 12;
+      btn.insertBefore(img, btn.firstChild);
+      btn.dataset.mmIco = '1';
+    });
+  }
+
+  var observer = new MutationObserver(function () {
+    decorateSql();
+    decorateData();
+    decoratePrimary();
+    recolorCarets();
+    syncFavState();
+    var result = document.getElementById('mm-sql-result');
+    if (result && document.body.classList.contains('mm-result-hidden')) result.style.display = 'none';
+  });
+  var contentEl = document.getElementById('mm-content');
+  if (contentEl) observer.observe(contentEl, { childList: true, subtree: true });
+  var treeEl = document.getElementById('mm-tree');
+  if (treeEl) new MutationObserver(function () { recolorCarets(treeEl); }).observe(treeEl, { childList: true, subtree: true });
+  recolorCarets();
+  decoratePrimary();
+
+  /* title mirror + connection dot */
+  var crumb = document.getElementById('mm-crumb');
+  var title = document.getElementById('mm-title');
+  var connDot = document.getElementById('mm-dot');
+  var connLabel = document.getElementById('mm-conn-label');
+  function mirrorStatus() {
+    if (title && crumb) title.innerHTML = crumb.textContent.replace(/\s*›\s*/g, ' · ').trim() || 'Pers Database';
+    var on = connLabel && /^(terhubung|connected)/i.test(connLabel.textContent.trim()) && !/disconnected|terputus/i.test(connLabel.textContent);
+    if (connDot) connDot.classList.toggle('on', !!on);
+  }
+  ['mm-crumb', 'mm-conn-label'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) new MutationObserver(mirrorStatus).observe(el, { childList: true, subtree: true, characterData: true });
+  });
+  mirrorStatus();
+
+  /* favorites dropdown */
+  var FAV_KEY = 'mm-favorites';
+  var favBtn = document.getElementById('mm-fav-btn');
+  var favMenu = document.getElementById('mm-fav-menu');
+  var STAR_ICO = 'https://img.icons8.com/?size=100&id=8ggStxqyboK5&format=png&color=e0a90c';
+  var PLUS_ICO = 'https://img.icons8.com/material-outlined/24/4e5a66/plus-math.png';
+  var DEL_ICO = 'https://img.icons8.com/material-outlined/24/9b1c22/delete-sign.png';
+
+  function escHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function readFavs() {
+    try {
+      var raw = localStorage.getItem(FAV_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function writeFavs(list) {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function currentTarget() {
+    if (typeof mm === 'undefined' || !mm.selectedTable) return null;
+    return { db: mm.selectedDb || '', table: mm.selectedTable };
+  }
+  function favIndex(t, list) {
+    if (!t) return -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].table === t.table && (list[i].db || '') === (t.db || '')) return i;
+    }
+    return -1;
+  }
+  function syncFavState() {
+    if (favBtn) favBtn.classList.toggle('on', favIndex(currentTarget(), readFavs()) >= 0);
+  }
+  function renderFavMenu() {
+    if (!favMenu) return;
+    var favs = readFavs();
+    var cur = currentTarget();
+    var html = '';
+    if (!favs.length) {
+      html = '<div class="mm-actions-empty">Belum ada favorite.</div>';
+    } else {
+      html = favs.map(function (f, i) {
+        return '<div class="mm-fav-row">'
+          + '<button type="button" class="mm-actions-item" role="menuitem" onclick="mmOpenFavorite(' + i + ')" title="' + escHtml((f.db ? f.db + '.' : '') + f.table) + '">'
+          + '<img class="mm-actions-ico" src="' + STAR_ICO + '" alt="" width="13" height="13">'
+          + '<span class="lbl">' + escHtml(f.table) + '</span>'
+          + (f.db ? '<span class="mm-fav-db">' + escHtml(f.db) + '</span>' : '')
+          + '</button>'
+          + '<button type="button" class="mm-fav-del" aria-label="Hapus ' + escHtml(f.table) + ' dari favorite" onclick="mmRemoveFavorite(' + i + ')">&times;</button>'
+          + '</div>';
+      }).join('');
+    }
+    if (cur) {
+      var isOn = favIndex(cur, favs) >= 0;
+      html += '<div class="mm-actions-sep"></div>'
+        + '<button type="button" class="mm-actions-item" role="menuitem" onclick="mmToggleFavoriteCurrent()">'
+        + '<img class="mm-actions-ico" src="' + (isOn ? DEL_ICO : PLUS_ICO) + '" alt="" width="13" height="13">'
+        + '<span class="lbl">' + (isOn ? 'Hapus tabel ini' : 'Tambah tabel ini') + '</span>'
+        + '</button>';
+    }
+    favMenu.innerHTML = html;
+  }
+  window.mmCloseActions = function () {
+    if (favMenu) favMenu.classList.remove('show');
+    if (favBtn) favBtn.setAttribute('aria-expanded', 'false');
+  };
+  window.mmToggleFav = function (btn, ev) {
+    if (!favMenu) return;
+    var open = favMenu.classList.toggle('show');
+    (btn || favBtn).setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open) return;
+    renderFavMenu();
+    if (!ev || ev.detail === 0) {
+      var first = favMenu.querySelector('.mm-actions-item');
+      if (first) first.focus();
+    }
+  };
+  window.mmOpenFavorite = function (i) {
+    var f = readFavs()[i];
+    if (!f) return;
+    window.mmCloseActions();
+    if (typeof window.mmSelectTable === 'function') window.mmSelectTable(f.db, f.table);
+    syncFavState();
+  };
+  window.mmRemoveFavorite = function (i) {
+    var list = readFavs();
+    list.splice(i, 1);
+    writeFavs(list);
+    renderFavMenu();
+    syncFavState();
+  };
+  window.mmToggleFavoriteCurrent = function () {
+    var cur = currentTarget();
+    if (!cur) return;
+    var list = readFavs();
+    var idx = favIndex(cur, list);
+    if (idx >= 0) list.splice(idx, 1); else list.push(cur);
+    writeFavs(list);
+    renderFavMenu();
+    syncFavState();
+  };
+  document.addEventListener('mousedown', function (e) {
+    if (!favMenu || !favMenu.classList.contains('show')) return;
+    if (e.target.closest && e.target.closest('.mm-fav-wrap')) return;
+    window.mmCloseActions();
+  });
+  syncFavState();
+
+  /* keep sidebar folder highlight in sync with document tabs */
+  var baseSetTab = window.mmSetTab;
+  if (typeof baseSetTab === 'function') {
+    window.mmSetTab = function (tab) {
+      document.querySelectorAll('.mm-tree-group').forEach(function (group) {
+        group.classList.toggle('active', group.getAttribute('data-tab') === tab);
+      });
+      return baseSetTab.apply(this, arguments);
+    };
+  }
+
+  /* keyboard first navigation */
+  document.addEventListener('keydown', function (e) {
+    var mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key === 'Enter') {
+      e.preventDefault();
+      if (typeof window.mmExecSql === 'function') window.mmExecSql();
+      return;
+    }
+    if (mod && e.key.toLowerCase() === 't') {
+      e.preventDefault();
+      if (typeof window.mmSetTab === 'function') window.mmSetTab('sql');
+      return;
+    }
+    if (e.key === 'Escape') {
+      ac.classList.remove('show');
+      mmCloseConnectModal();
+      if (typeof window.mmCloseActions === 'function') window.mmCloseActions();
+    }
+  });
 })();
 </script>
 </body>

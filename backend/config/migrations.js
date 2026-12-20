@@ -19,8 +19,10 @@ const TRACKER_TABLE = 'db_migrations';
 let migrationPool = null;
 function getMigrationPool() {
   if (!migrationPool) {
+    const defaultSocket = '/run/mysqld/mysqld.sock';
+    const socketPath = process.env.DB_SOCKET || (fs.existsSync(defaultSocket) ? defaultSocket : '');
     migrationPool = mysql.createPool({
-      socketPath: '/run/mysqld/mysqld.sock',
+      ...(socketPath ? { socketPath } : { host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT) || 3306 }),
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,

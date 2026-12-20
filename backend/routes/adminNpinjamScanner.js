@@ -722,7 +722,7 @@ function buildShareMessage(scan, mapsUrl) {
     }
   }
 
-  lines.push("", "Dikirim dari NPanel Northline.");
+  lines.push("", "Dikirim dari nPanel Northline.");
   return lines.join("\n");
 }
 

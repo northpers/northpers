@@ -4,15 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      /* Adaptive theme boot: follows the browser/OS color scheme in real time.
-         Runs before any CSS so there is no flash of the wrong theme (zero FOUC). */
+      /* Restore the saved theme before CSS loads to avoid a flash of the wrong theme. */
       (function () {
         var KEY = 'npanel-theme';
         var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
         var readMode = function () {
           try {
             var value = localStorage.getItem(KEY);
-            return value === 'light' || value === 'dark' ? value : 'system';
+            if (value === 'light' || value === 'dark') return value;
+          } catch (error) {}
+          try {
+            var match = document.cookie.match(/(?:^|; )npanel-theme=(light|dark)(?:;|$)/);
+            return match ? match[1] : 'system';
           } catch (error) { return 'system'; }
         };
         var apply = function (isDark, mode) {
@@ -87,8 +90,6 @@
       html[data-theme="dark"] #npanel-screen [style*="color:#374151"] { color: #A1A1AA !important; }
       html[data-theme="dark"] #npanel-screen [style*="border:1px solid #E5E7EB"],
       html[data-theme="dark"] #npanel-screen [style*="border-color:#E5E7EB"] { border-color: #27272A !important; }
-      /* Sidebar module icons turn white in dark mode (brand logo untouched). */
-      html[data-theme="dark"] .np-sidebar .np-nav-icon { filter: brightness(0) invert(1); }
       html[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
       html[data-theme="dark"] ::-webkit-scrollbar-track { background: #0A0A0A; }
       html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #27272A; }
@@ -98,7 +99,7 @@
       href="https://nl.hostinesia.my.id/public/image/Perspective.png?v=2"
       type="image/x-icon"
     />
-    <title>NPanel</title>
+    <title>nPanel</title>
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css"
@@ -1703,7 +1704,7 @@
           src="https://nl.hostinesia.my.id/public/image/Perspective.png"
           style="height: 30px"
         />
-        <span>Npanel</span>
+        <span>nPanel</span>
         <button
           class="sidebar-close"
           id="sidebar-close"
@@ -1956,7 +1957,7 @@
             <a href="#" data-page="domain-manager"
               ><img
                 src="https://img.icons8.com/?size=100&id=guteo8_ARDB_&format=png&color=DF414F"
-              /><span>Npanel</span></a
+              /><span>nPanel</span></a
             >
             <a href="#" data-page="domain"
               ><img
@@ -2170,6 +2171,6 @@
     />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/java/AppNorthAdmin.js?v=nladmin-npanel-loading-20261207f"></script>
+    <script src="/java/AppNorthAdmin.js?v=nladmin-pranala-npanel-tab-20261220"></script>
   </body>
 </html>

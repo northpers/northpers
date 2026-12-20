@@ -50,6 +50,7 @@ function attach(io) {
       if (sess) {
         sess.emitter.off('data', listeners.onData);
         sess.emitter.off('exit', listeners.onExit);
+        sess.emitter.off('label', listeners.onLabel);
       }
       attached.delete(key);
     }
@@ -62,9 +63,11 @@ function attach(io) {
         socket.emit('pty-session-exit', { sessionId: key, code });
         attached.delete(key);
       };
+      const onLabel = (label) => socket.emit('pty-session-label', { sessionId: key, label });
       sess.emitter.on('data', onData);
       sess.emitter.on('exit', onExit);
-      attached.set(key, { onData, onExit });
+      sess.emitter.on('label', onLabel);
+      attached.set(key, { onData, onExit, onLabel });
       if (replayHistory && sess.buf) {
         socket.emit('pty-session-history', { sessionId: key, data: sess.buf });
       }
@@ -75,14 +78,15 @@ function attach(io) {
     });
 
     socket.on('pty-create', (payload = {}) => {
-      const { cwd, cols, rows, label, multi } = payload || {};
+      const { cwd, cols, rows, label, labelManual, multi, shell, shellArgs, env } = payload || {};
       if (multi) {
-        const sess = pty.createSession({ cwd, cols, rows, label, persistent: true });
+        const sess = pty.createSession({ cwd, cols, rows, label, labelManual, shell, shellArgs, env, persistent: true });
         attachSession(sess, { replayHistory: false });
         socket.emit('pty-session-created', {
           session: {
             id: sess.id,
             label: sess.label,
+            labelManual: sess.labelManual,
             shell: sess.shell || 'bash',
             cwd: sess.cwd,
             pid: sess.proc.pid || null,
@@ -148,6 +152,12 @@ function attach(io) {
       socket.emit('pty-session-list', { sessions: pty.listSessions() });
     });
 
+    socket.on('pty-rename', ({ sessionId, label, manual = true } = {}) => {
+      const cleanLabel = String(label || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!sessionId || !cleanLabel) return;
+      pty.renameSession(sessionId, cleanLabel, manual === true);
+    });
+
     socket.on('disconnect', () => {
       for (const key of [...attached.keys()]) {
         if (key.startsWith('legacy:')) {
@@ -157,6 +167,7 @@ function attach(io) {
           if (sess && l) {
             sess.emitter.off('data', l.onData);
             sess.emitter.off('exit', l.onExit);
+            sess.emitter.off('label', l.onLabel);
           }
           attached.delete(key);
         } else {

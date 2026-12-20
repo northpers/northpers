@@ -230,7 +230,96 @@ function inspectCloudflared() {
   };
 }
 
+/**
+ * Install the official cloudflared binary when it is missing.
+ *
+ * The binary is downloaded from Cloudflare's GitHub release into a writable
+ * bin directory. No shell is involved and no service is registered: running
+ * the connector as a systemd service still needs root and is documented to
+ * the admin in the result.
+ */
+async function installCloudflared() {
+  const existing = commandResult('cloudflared', ['--version']);
+  if (existing.available && existing.output) {
+    return { installed: true, alreadyInstalled: true, version: existing.output, path: 'cloudflared' };
+  }
+  // The panel process may run with a narrower PATH than an SSH shell, so also
+  // probe the standard install locations before downloading anything.
+  for (const candidate of [
+    '/usr/local/bin/cloudflared',
+    '/usr/bin/cloudflared',
+    path.join(os.homedir(), '.local', 'bin', 'cloudflared'),
+  ]) {
+    try {
+      if (!fs.statSync(candidate).isFile()) continue;
+    } catch {
+      continue;
+    }
+    const probe = commandResult(candidate, ['--version']);
+    if (probe.available && probe.output) {
+      return { installed: true, alreadyInstalled: true, version: probe.output, path: candidate };
+    }
+  }
+
+  const archMap = { x64: 'amd64', arm64: 'arm64', arm: 'arm' };
+  const arch = archMap[process.arch];
+  if (!arch) {
+    const error = new Error(`Unsupported CPU architecture for cloudflared: ${process.arch}`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const candidates = [
+    process.env.NPANEL_BIN_DIR,
+    '/usr/local/bin',
+    path.join(os.homedir(), '.local', 'bin'),
+  ].filter(Boolean);
+  let targetDir = null;
+  for (const candidate of candidates) {
+    try {
+      fs.accessSync(candidate, fs.constants.W_OK);
+      targetDir = candidate;
+      break;
+    } catch {
+      /* try the next writable directory */
+    }
+  }
+  if (!targetDir) {
+    targetDir = path.join(os.homedir(), '.local', 'bin');
+    fs.mkdirSync(targetDir, { recursive: true });
+  }
+
+  const url = `https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${arch}`;
+  const response = await fetch(url, { redirect: 'follow' });
+  if (!response.ok) {
+    const error = new Error(`cloudflared download failed with HTTP ${response.status}`);
+    error.statusCode = 502;
+    throw error;
+  }
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (buffer.length < 1024 * 1024 || buffer.length > 200 * 1024 * 1024) {
+    const error = new Error('Downloaded cloudflared binary has an unexpected size');
+    error.statusCode = 502;
+    throw error;
+  }
+
+  const target = path.join(targetDir, 'cloudflared');
+  const tmp = `${target}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, buffer, { mode: 0o755 });
+  fs.renameSync(tmp, target);
+
+  const version = commandResult(target, ['--version']);
+  return {
+    installed: true,
+    alreadyInstalled: false,
+    path: target,
+    version: version.output || null,
+    serviceHint: 'To run it on boot: sudo cloudflared service install <tunnel-token> (requires root).',
+  };
+}
+
 module.exports = {
   parseTunnelConfig,
   inspectCloudflared,
+  installCloudflared,
 };

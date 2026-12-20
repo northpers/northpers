@@ -127,6 +127,13 @@ const adminFileManagerRoutes = require("./routes/adminFileManager");
 const adminTechStackRoutes = require("./routes/adminTechStack");
 const adminSecurityRoutes = require("./routes/adminSecurity");
 const adminNPanelRoutes = require("./routes/adminNPanel");
+const adminDiscoveryRoutes = require("./routes/adminDiscovery");
+const npanelSettingsService = require("./services/npanelSettings");
+const adminDockerRoutes = require("./routes/adminDocker");
+const adminBackupsRoutes = require("./routes/adminBackups");
+const adminFilesRoutes = require("./routes/adminFiles");
+const adminAgentsRoutes = require("./routes/adminAgents");
+const adminHermesRoutes = require("./routes/adminHermes");
 const npanelGitcorn = require("./services/northpersNPanelGitcorn");
 const { isPrivateIpAddress, isPrivateHostName } = require("./utils/network");
 const adminNpinjamScannerRoutes = require("./routes/adminNpinjamScanner");
@@ -158,7 +165,7 @@ const redisConnectOptions = {
     port: Number(process.env.REDIS_PORT) || 6379,
     reconnectStrategy: redisReconnectStrategy,
   },
-  password: process.env.REDIS_PASSWORD || 'Ue7f5kQz2TbN9mXw4RvY8HsC3LgP6JdA',
+  ...(process.env.REDIS_PASSWORD ? { password: process.env.REDIS_PASSWORD } : {}),
 };
 try {
   const pubClient = createClient(redisConnectOptions);
@@ -176,8 +183,9 @@ try {
   console.warn('[Socket.IO] Redis adapter gagal diinisialisasi:', e.message);
 }
 
-// Restore original IPs when behind Cloudflare proxy
-app.set("trust proxy", 1);
+// Trust only local reverse proxies by default. Configure TRUST_PROXY explicitly
+// when a deployment uses a different, controlled proxy address or subnet.
+app.set("trust proxy", process.env.TRUST_PROXY || 'loopback');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -196,6 +204,62 @@ function getCookie(req, name) {
   }
   return null;
 }
+
+function socketToken(socket) {
+  const authToken = socket.handshake.auth && socket.handshake.auth.token;
+  if (typeof authToken === 'string' && authToken.trim()) return authToken.trim();
+  const cookieHeader = socket.handshake.headers.cookie || '';
+  for (const cookie of cookieHeader.split(';')) {
+    const separator = cookie.indexOf('=');
+    if (separator < 0) continue;
+    if (cookie.slice(0, separator).trim() === 'nl_jwt') {
+      return cookie.slice(separator + 1).trim();
+    }
+  }
+  return null;
+}
+
+function isAllowedSocketOrigin(origin) {
+  if (!origin) return true; // Native clients do not send Origin; JWT is still required for rooms.
+  const allowedOrigins = [
+    'https://nl.hostinesia.my.id',
+    'http://localhost:9000',
+    'https://localhost:9000',
+    'http://127.0.0.1:9000',
+    ...(process.env.APP_ORIGIN || '').split(',').map((value) => value.trim()).filter(Boolean),
+  ];
+  if (allowedOrigins.includes(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return /^https?:$/.test(parsed.protocol) && isPrivateHostName(parsed.hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
+io.use(async (socket, next) => {
+  const origin = socket.handshake.headers.origin;
+  if (!isAllowedSocketOrigin(origin)) return next(new Error('Origin tidak diizinkan'));
+  const token = socketToken(socket);
+  if (!token) return next(); // Public broadcast clients may connect, but cannot join protected rooms.
+  try {
+    const authData = jwt.verify(token, JWT_SECRET);
+    const id = Number(authData.id);
+    if (!Number.isSafeInteger(id) || id < 1) return next(new Error('Sesi tidak valid'));
+    const [users] = await db.execute(
+      'SELECT id, role, auth_version FROM user_northline WHERE id = ?',
+      [id],
+    );
+    const user = users[0];
+    if (!user || Number(authData.authVersion || 0) !== Number(user.auth_version || 0)) {
+      return next(new Error('Sesi berakhir, silakan login ulang'));
+    }
+    socket.data.user = { id: Number(user.id), role: user.role };
+    return next();
+  } catch (error) {
+    return next(new Error('Sesi tidak valid'));
+  }
+});
 
 async function verifyToken(req, res, next) {
   let token = null;
@@ -223,13 +287,16 @@ async function verifyToken(req, res, next) {
 
 io.on("connection", (socket) => {
     socket.on("join", (userId) => {
-        socket.join(`chat_${userId}`);
-        console.log(
-            `User ${userId} joined room chat_${userId}`
-        );
+        const user = socket.data.user;
+        const targetId = Number(userId);
+        if (!user || !Number.isSafeInteger(targetId) || targetId < 1) return;
+        if (targetId !== user.id && user.role !== 'admin') return;
+        socket.join(`chat_${targetId}`);
+        console.log(`User ${user.id} joined room chat_${targetId}`);
     });
 
     socket.on("join_admin", () => {
+        if (socket.data.user?.role !== 'admin') return;
         socket.join("admin_room");
         console.log("Admin joined");
     });
@@ -240,29 +307,9 @@ io.on("connection", (socket) => {
 
 app.use(cors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      const allowedOrigins = [
-        'https://nl.hostinesia.my.id',
-        'http://localhost:9000',
-        'https://localhost:9000',
-        'http://127.0.0.1:9000'
-      ];
-      if (process.env.APP_ORIGIN) {
-        allowedOrigins.push(...String(process.env.APP_ORIGIN).split(',').map((s) => s.trim()).filter(Boolean));
-      }
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      // Loopback dan alamat LAN privat dengan port apa pun tetap boleh, supaya
-      // panel bisa dipakai dari perangkat lain di jaringan yang sama
-      // (mis. http://192.168.1.104:9001). Alamat publik tetap ditolak.
-      try {
-        const parsed = new URL(origin);
-        if (/^https?:$/.test(parsed.protocol) && isPrivateHostName(parsed.hostname)) {
-          return callback(null, true);
-        }
-      } catch (e) { /* origin tidak valid -> tolak di bawah */ }
-      return callback(new Error('Not allowed by CORS'));
+      return isAllowedSocketOrigin(origin)
+        ? callback(null, true)
+        : callback(new Error('Not allowed by CORS'));
     },
     credentials: true
 }));
@@ -397,6 +444,7 @@ const PPN_FEE = 2500; // Pajak PPN tetap per invoice
 const generalLimiter = isLocalDev ? (req, res, next) => next() : rateLimit({
     windowMs: 60 * 1000,
     max: 100,
+    skip: (req) => /^\/(api\/)?admin\/(hermes|agents)\/jobs(\/|$)/.test(req.originalUrl || req.url || ''),
     message: { success: false, message: "Terlalu banyak permintaan, coba lagi nanti." }
 });
 
@@ -424,8 +472,18 @@ const catalogLimiter = isLocalDev ? (req, res, next) => next() : rateLimit({
     message: { success: false, message: "Terlalu banyak permintaan, coba lagi nanti." }
 });
 
+// Job status polling is authenticated and read-only. Give it a dedicated
+// budget so long-running install/doctor jobs do not hit the global 100/min cap.
+const jobPollingLimiter = isLocalDev ? (req, res, next) => next() : rateLimit({
+    windowMs: 60 * 1000,
+    max: 600,
+    message: { success: false, message: "Terlalu banyak permintaan, coba lagi nanti." }
+});
+
 app.use("/api/products/search", searchLimiter);
 app.use("/api/catalog", catalogLimiter);
+app.use("/api/admin/hermes/jobs", jobPollingLimiter);
+app.use("/api/admin/agents/jobs", jobPollingLimiter);
 app.use("/api", generalLimiter);
 app.use("/api/chat/send", strictLimiter);
 app.use("/api/auth/chat", strictLimiter);
@@ -447,6 +505,19 @@ app.post("/api/gitcorn/webhook/:repoId", async (req, res) => {
   }
 });
 
+// Require an exact same-origin check for every state-changing admin API call.
+// Login has no authenticated cookie yet; it remains protected by its limiter.
+const { requireSameOrigin } = require('./utils/sameOrigin');
+app.use('/api/admin', (req, res, next) => {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+  if (req.path === '/login') return next();
+  return requireSameOrigin(req, res, next);
+});
+
+// Discovery, system settings, and first-run onboarding. Mounted before the
+// generic nPanel catch-all so its dedicated routes win.
+app.use("/api/admin/npanel", adminDiscoveryRoutes);
+
 app.use("/api/admin", (req, res, next) => {
   if (!isNpanelApiPath(req.path)) return next();
   return adminNPanelRoutes(req, res, (error) => {
@@ -454,7 +525,7 @@ app.use("/api/admin", (req, res, next) => {
     return res.status(404).json({
       success: false,
       code: "NPANEL_ROUTE_NOT_FOUND",
-      message: `Npanel API route not found: ${req.method} ${req.path}`,
+      message: `nPanel API route not found: ${req.method} ${req.path}`,
     });
   });
 });
@@ -490,6 +561,29 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// Optional aaPanel-style secret entrance. Inactive unless NPANEL_SECURITY_PATH
+// is set by the installer. It exposes the admin entry only under the random
+// prefix and strips the prefix before the normal router sees the request.
+const NPANEL_SECURITY_PATH = String(process.env.NPANEL_SECURITY_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+if (/^[A-Za-z0-9_-]{4,64}$/.test(NPANEL_SECURITY_PATH)) {
+  app.get(`/${NPANEL_SECURITY_PATH}`, (req, res) => res.redirect(302, `/${NPANEL_SECURITY_PATH}/AppNorthAdmin`));
+  app.use((req, res, next) => {
+    const prefix = `/${NPANEL_SECURITY_PATH}`;
+    if (req.url === prefix || req.url.startsWith(`${prefix}/`) || req.url.startsWith(`${prefix}?`)) {
+      req.url = req.url.slice(prefix.length) || '/';
+      req.npanelSecurityUnlocked = true;
+      return next();
+    }
+    next();
+  });
+  app.use((req, res, next) => {
+    if (!req.npanelSecurityUnlocked && ADMIN_PATHS.includes(req.path)) {
+      return res.status(404).type('text/plain').send('Not Found');
+    }
+    next();
+  });
+}
 
 // Security: Block direct exposure of sensitive project files, source maps, configs, and hidden files
 const SENSITIVE_EXTENSIONS = /\.(map|lock|env|ini|git|bak|sql|yml|yaml|ts|jsx|tsx|py|sh|md|txt)$/i;
@@ -2642,6 +2736,11 @@ app.use("/api/admin/filemanager", adminFileManagerRoutes);
 app.use("/api/admin/techstack", adminTechStackRoutes);
 app.use("/api/admin/security", adminSecurityRoutes);
 app.use("/api/admin/analytics", adminAnalyticsRoutes);
+app.use("/api/admin/docker", adminDockerRoutes);
+app.use("/api/admin/backups", adminBackupsRoutes);
+app.use("/api/admin/files", adminFilesRoutes);
+app.use("/api/admin/agents", adminAgentsRoutes);
+app.use("/api/admin/hermes", adminHermesRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin", adminLogsRoutes);
 app.use("/api/wishlist", wishlistRoutes);
@@ -2900,6 +2999,7 @@ const PORT = process.env.PORT || 9000;
 const HOST = process.env.NPANEL_HOST || '::1';
 
 startLogCleanupCron();
+try { adminBackupsRoutes && require("./services/npanelBackups").startScheduler(); } catch (error) { console.error("[Backups] Scheduler start failed:", error.message); }
 const migrationReady = runMigrations().then((r) => {
   console.log(`[Migrations] Auto-update: applied=${r.applied.length}, alreadyApplied=${r.alreadyApplied.length}, failed=${r.failed.length}, skipped=${r.skipped.length}`);
   const requiredNpanelMigrations = [
@@ -2909,12 +3009,12 @@ const migrationReady = runMigrations().then((r) => {
   ];
   const npanelFailure = r.failed.find((item) => requiredNpanelMigrations.includes(item.file));
   if (npanelFailure) {
-    throw new Error(`Northpers NPanel schema migration ${npanelFailure.file} failed: ${npanelFailure.error}`);
+    throw new Error(`Northpers nPanel schema migration ${npanelFailure.file} failed: ${npanelFailure.error}`);
   }
   return adminNPanelRoutes.importLegacyDomains();
 }).then((result) => {
   if (result.legacyTable) {
-    console.log(`[Northpers NPanel] Legacy domain import: imported=${result.imported}, skipped=${result.skipped}`);
+    console.log(`[Northpers nPanel] Legacy domain import: imported=${result.imported}, skipped=${result.skipped}`);
   }
 }).catch((e) => {
   console.error("[Migrations] Auto-update error:", e.message);
@@ -2926,6 +3026,9 @@ Promise.all([
   migrationReady,
   productReportRoutes.ensureProductReportsTable(),
   adminRoutes.ensureAdminOperationsTables(),
+  npanelSettingsService.ensureSchema()
+    .then(() => npanelSettingsService.loadSecretsIntoEnv())
+    .catch((error) => console.error("[nPanel Settings] Init warning:", error.message)),
 ])
   .then(() => {
     server.listen(PORT, HOST, () => {

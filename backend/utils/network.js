@@ -8,7 +8,7 @@
 
 function isPrivateIpAddress(value) {
   let ip = String(value || '').trim().toLowerCase();
-  if (!ip) return true; // no address info: keep the previous local-only behavior
+  if (!ip) return false; // unknown address must never pass a local-network check
   ip = ip.replace(/%.*$/, ''); // strip IPv6 zone id
   if (ip.startsWith('::ffff:')) ip = ip.slice(7);
   if (ip === '::1' || ip === '127.0.0.1') return true;

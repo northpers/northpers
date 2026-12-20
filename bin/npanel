@@ -1,0 +1,351 @@
+#!/usr/bin/env bash
+#
+# nPanel management CLI (aaPanel `bt` parity).
+#
+# Installed as /usr/local/bin/npanel. Everything it needs is resolved from its
+# own location, so the same script works in a test prefix or a real install.
+
+set -uo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+BIN_DIR="$(cd "$(dirname "$SELF")" && pwd)"
+NPANEL_HOME="${NPANEL_HOME:-$(dirname "$BIN_DIR")}"
+CORE_DIR="$NPANEL_HOME/core"
+ENV_FILE="$CORE_DIR/.env"
+DATA_DIR="$NPANEL_HOME/data"
+ACCESS_FILE="$DATA_DIR/access-info.json"
+SERVICE_NAME="npanel"
+UNIT_FILE="/etc/systemd/system/npanel.service"
+ACCENT='\033[31m'
+BOLD='\033[1m'
+DIM='\033[2m'
+RESET='\033[0m'
+
+if [[ -x "$NPANEL_HOME/runtime/node/bin/node" ]]; then
+  NODE_BIN="$NPANEL_HOME/runtime/node/bin/node"
+else
+  NODE_BIN="$(command -v node || true)"
+fi
+BOOTSTRAP="$CORE_DIR/backend/scripts/npanel-bootstrap.js"
+
+die() { printf '%s\n' "$*" >&2; exit 1; }
+line() { printf '%s\n' "------------------------------------------------------------"; }
+
+env_get() {
+  local key="$1" fallback="${2:-}"
+  [[ -f "$ENV_FILE" ]] || { printf '%s' "$fallback"; return; }
+  local value
+  value="$(grep -E "^${key}=" "$ENV_FILE" | tail -n 1 | cut -d= -f2-)"
+  value="${value%\"}"; value="${value#\"}"; value="${value%\'}"; value="${value#\'}"
+  [[ -n "$value" ]] && printf '%s' "$value" || printf '%s' "$fallback"
+}
+
+env_set() {
+  local key="$1" value="$2"
+  [[ -f "$ENV_FILE" ]] || touch "$ENV_FILE"
+  local tmp
+  tmp="$(mktemp)"
+  awk -v k="$key" -v v="$value" '
+    BEGIN { done = 0 }
+    $0 ~ "^" k "=" && !done { print k "=" v; done = 1; next }
+    $0 ~ "^" k "=" { next }
+    { print }
+    END { if (!done) print k "=" v }
+  ' "$ENV_FILE" > "$tmp" && cat "$tmp" > "$ENV_FILE"
+  rm -f "$tmp"
+}
+
+require_node() {
+  [[ -n "$NODE_BIN" && -x "$NODE_BIN" ]] || die "Node.js runtime not found. Reinstall nPanel or add node to PATH."
+}
+
+has_systemd() {
+  [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1 && [[ -f "$UNIT_FILE" ]]
+}
+
+panel_port() { env_get PORT 9000; }
+
+panel_running() {
+  if has_systemd; then
+    systemctl is-active --quiet "$SERVICE_NAME"
+  else
+    pgrep -f "$CORE_DIR/backend/server.js" >/dev/null 2>&1
+  fi
+}
+
+service_action() {
+  local action="$1"
+  if has_systemd; then
+    sudo systemctl "$action" "$SERVICE_NAME"
+  else
+    case "$action" in
+      restart|start)
+        if panel_running; then pkill -f "$CORE_DIR/backend/server.js" >/dev/null 2>&1 || true; sleep 1; fi
+        require_node
+        ( cd "$CORE_DIR" && nohup "$NODE_BIN" backend/server.js >> "$NPANEL_HOME/logs/panel.log" 2>&1 & )
+        ;;
+      stop) pkill -f "$CORE_DIR/backend/server.js" >/dev/null 2>&1 || true ;;
+      status) panel_running && echo "nPanel is running" || echo "nPanel is stopped" ;;
+      *) die "Unknown action: $action" ;;
+    esac
+  fi
+}
+
+show_header() {
+  printf "${ACCENT}${BOLD}=============== nPanel CLI Management Toolbox ===============${RESET}\n"
+}
+
+show_menu() {
+  show_header
+  printf ' (1) Restart nPanel Service          (8) Change Panel Port\n'
+  printf ' (2) Stop nPanel Service             (9) Change Security Entrance Path\n'
+  printf ' (3) Start nPanel Service            (10) View Panel Access Info & URL\n'
+  printf ' (4) Check nPanel Status & Logs      (11) Enable/Disable Panel SSL (HTTPS)\n'
+  printf ' (5) Reset Admin Password            (12) Run System Discovery Rescan\n'
+  printf ' (6) Reset Admin Username            (13) Update nPanel to Latest Version\n'
+  printf ' (7) Turn Off Security Entrance      (0) Exit\n'
+  printf '%s\n' '============================================================='
+}
+
+cmd_status() {
+  echo "nPanel home : $NPANEL_HOME"
+  echo "Node runtime: ${NODE_BIN:-not found}"
+  echo "Panel port  : $(panel_port)"
+  if has_systemd; then
+    sudo systemctl status "$SERVICE_NAME" --no-pager -l | head -n 25
+  else
+    local pid
+    pid="$(pgrep -f "$CORE_DIR/backend/server.js" | head -n 1)"
+    if [[ -n "$pid" ]]; then
+      echo "Process     : running (pid $pid)"
+      ps -o pid,etime,rss,cmd -p "$pid" | tail -n 1
+    else
+      echo "Process     : stopped"
+    fi
+  fi
+  line
+  if [[ -f "$NPANEL_HOME/logs/panel.log" ]]; then
+    echo "Last log lines:"
+    tail -n 15 "$NPANEL_HOME/logs/panel.log"
+  fi
+}
+
+cmd_info() {
+  require_node
+  "$NODE_BIN" "$BOOTSTRAP" info
+}
+
+cmd_password() {
+  require_node
+  local password="${1:-}"
+  if [[ -z "$password" ]]; then
+    read -r -s -p "New admin password (empty = generate): " password
+    echo
+  fi
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" password "$password" )
+}
+
+cmd_username() {
+  require_node
+  local username="${1:-}"
+  if [[ -z "$username" ]]; then
+    read -r -p "New admin username: " username
+  fi
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" username "$username" )
+}
+
+cmd_security_off() {
+  env_set NPANEL_SECURITY_PATH ""
+  require_node
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" access-write >/dev/null )
+  service_action restart
+  echo "Security entrance disabled. Panel is reachable at /AppNorthAdmin."
+}
+
+cmd_security_path() {
+  local value="${1:-}"
+  if [[ -z "$value" ]]; then
+    read -r -p "New security entrance path (empty = random 8 chars, 'off' = disable): " value
+  fi
+  if [[ "$value" == "off" ]]; then cmd_security_off; return; fi
+  if [[ -z "$value" ]]; then
+    value="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 8)"
+  fi
+  if ! [[ "$value" =~ ^[A-Za-z0-9_-]{4,64}$ ]]; then
+    die "Security path must be 4-64 characters (letters, numbers, - _)"
+  fi
+  env_set NPANEL_SECURITY_PATH "$value"
+  require_node
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" access-write >/dev/null )
+  service_action restart
+  echo "Security entrance updated: /$value"
+}
+
+cmd_port() {
+  local port="${1:-}"
+  if [[ -z "$port" ]]; then
+    read -r -p "New panel port ($(panel_port)): " port
+  fi
+  [[ "$port" =~ ^[0-9]+$ ]] && (( port >= 1024 && port <= 65535 )) || die "Port must be a number between 1024 and 65535"
+  env_set PORT "$port"
+  if command -v ufw >/dev/null 2>&1 && sudo ufw status 2>/dev/null | grep -qi active; then
+    sudo ufw allow "$port"/tcp >/dev/null 2>&1 || true
+  elif command -v firewall-cmd >/dev/null 2>&1 && sudo firewall-cmd --state >/dev/null 2>&1; then
+    sudo firewall-cmd --permanent --add-port="$port"/tcp >/dev/null 2>&1 || true
+    sudo firewall-cmd --reload >/dev/null 2>&1 || true
+  fi
+  require_node
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" access-write >/dev/null )
+  service_action restart
+  echo "Panel port changed to $port."
+}
+
+cmd_ssl() {
+  local mode="${1:-toggle}"
+  if ! command -v certbot >/dev/null 2>&1; then
+    echo "certbot is not installed. Install it first: sudo apt install certbot python3-certbot-nginx"
+    return 1
+  fi
+  local domain="${2:-}"
+  if [[ -z "$domain" ]]; then
+    read -r -p "Domain for the SSL certificate: " domain
+  fi
+  [[ -n "$domain" ]] || die "A domain is required for SSL"
+  if [[ "$mode" == "off" ]]; then
+    sudo certbot delete --cert-name "$domain" --non-interactive 2>/dev/null || true
+    echo "Certificate for $domain removed."
+    return
+  fi
+  sudo certbot --nginx -d "$domain" --non-interactive --agree-tos --redirect || die "certbot failed"
+}
+
+cmd_rescan() {
+  require_node
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" discovery )
+}
+
+backup_database() {
+  local backup_dir="$NPANEL_HOME/backups" db_name db_user db_socket db_host db_port file
+  command -v mysqldump >/dev/null 2>&1 || { echo "mysqldump not found; skipping database backup."; return 0; }
+  db_name="$(env_get DB_NAME '')"
+  [[ -n "$db_name" ]] || { echo "DB_NAME not configured; skipping database backup."; return 0; }
+  mkdir -p "$backup_dir"
+  file="$backup_dir/pre-update-$(date +%Y%m%d-%H%M%S).sql.gz"
+  db_user="$(env_get DB_USER root)"
+  db_socket="$(env_get DB_SOCKET '')"
+  db_host="$(env_get DB_HOST 127.0.0.1)"
+  db_port="$(env_get DB_PORT 3306)"
+  local args=(--single-transaction --no-tablespaces --user="$db_user")
+  if [[ -n "$db_socket" ]]; then args+=(--socket="$db_socket"); else args+=(--host="$db_host" --port="$db_port"); fi
+  if MYSQL_PWD="$(env_get DB_PASSWORD '')" mysqldump "${args[@]}" "$db_name" | gzip > "$file"; then
+    echo "Database backup: $file"
+  else
+    rm -f "$file"
+    echo "Database backup failed; aborting update." >&2
+    return 1
+  fi
+}
+
+cmd_update() {
+  backup_database || return 1
+  if [[ -d "$CORE_DIR/.git" ]]; then
+    git -C "$CORE_DIR" pull --ff-only || die "git pull failed"
+  else
+    echo "No git checkout found in $CORE_DIR; update the files manually then re-run."
+  fi
+  ( cd "$CORE_DIR" && npm install --omit=dev --no-audit --no-fund )
+  require_node
+  ( cd "$CORE_DIR" && "$NODE_BIN" "$BOOTSTRAP" migrate )
+  service_action restart
+  echo "nPanel updated and restarted."
+}
+
+cmd_uninstall() {
+  read -r -p "Remove nPanel? Website data, Nginx, databases, and Docker are kept. [y/N] " answer
+  [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled."; return; }
+  if has_systemd; then
+    sudo systemctl disable --now "$SERVICE_NAME" >/dev/null 2>&1 || true
+    sudo rm -f "$UNIT_FILE"
+    sudo systemctl daemon-reload >/dev/null 2>&1 || true
+  else
+    service_action stop
+  fi
+  read -r -p "Also delete panel data and backups ($DATA_DIR)? [y/N] " purge
+  if [[ "$purge" =~ ^[Yy]$ ]]; then
+    rm -rf "$DATA_DIR" "$NPANEL_HOME/backups" "$NPANEL_HOME/logs"
+  fi
+  rm -rf "$CORE_DIR" "$NPANEL_HOME/public" "$NPANEL_HOME/runtime"
+  sudo rm -f /usr/local/bin/npanel 2>/dev/null || rm -f "$BIN_DIR/npanel"
+  echo "nPanel removed."
+  exit 0
+}
+
+dispatch() {
+  local command="$1"; shift || true
+  case "$command" in
+    status) cmd_status ;;
+    info) cmd_info ;;
+    password) cmd_password "${1:-}" ;;
+    username) cmd_username "${1:-}" ;;
+    port) cmd_port "${1:-}" ;;
+    security-path|entrance) cmd_security_path "${1:-}" ;;
+    ssl) cmd_ssl "${1:-toggle}" "${2:-}" ;;
+    rescan|discovery) cmd_rescan ;;
+    update) cmd_update ;;
+    restart|start|stop) service_action "$command" ;;
+    logs) tail -n 100 -f "$NPANEL_HOME/logs/panel.log" 2>/dev/null || sudo journalctl -u "$SERVICE_NAME" -n 100 -f ;;
+    uninstall) cmd_uninstall ;;
+    menu|'') interactive_menu ;;
+    help|-h|--help)
+      cat <<EOF
+nPanel CLI
+
+Usage: npanel [command]
+
+  (no command)     Interactive management menu
+  status           Service status, port, and recent logs
+  info             Panel URLs, security entrance, and admin username
+  password [new]   Reset the admin password (generated when omitted)
+  username [new]   Reset the admin username
+  port [new]       Change the panel port and open it in the firewall
+  security-path    Change or disable the security entrance path
+  ssl [on|off]     Enable or remove panel HTTPS via certbot
+  rescan           Re-run system discovery
+  update           Pull the latest version, migrate, and restart
+  restart|start|stop
+  logs             Follow the panel log
+  uninstall        Remove the panel (keeps websites and databases)
+EOF
+      ;;
+    *) die "Unknown command: $command (try: npanel help)" ;;
+  esac
+}
+
+interactive_menu() {
+  while true; do
+    show_menu
+    read -r -p "Enter command number: " choice
+    case "$choice" in
+      1) service_action restart; echo "nPanel restarted." ;;
+      2) service_action stop; echo "nPanel stopped." ;;
+      3) service_action start; echo "nPanel started." ;;
+      4) cmd_status ;;
+      5) cmd_password ;;
+      6) cmd_username ;;
+      7) cmd_security_off ;;
+      8) cmd_port ;;
+      9) cmd_security_path ;;
+      10) cmd_info ;;
+      11) cmd_ssl ;;
+      12) cmd_rescan ;;
+      13) cmd_update ;;
+      0) exit 0 ;;
+      *) echo "Invalid choice." ;;
+    esac
+    echo
+    read -r -p "Press Enter to return to the menu..." _ || exit 0
+    clear 2>/dev/null || true
+  done
+}
+
+dispatch "$@"
