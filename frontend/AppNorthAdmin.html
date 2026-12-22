@@ -350,6 +350,87 @@
         width: 18px;
         height: 18px;
       }
+      .sidebar-collapse {
+        margin-left: auto;
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #f3f4f6;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .sidebar-collapse:hover {
+        background: #e5e7eb;
+      }
+      .sidebar-collapse img {
+        width: 14px;
+        height: 14px;
+        transition: transform 0.2s ease;
+      }
+      .sidebar.is-collapsed {
+        width: 64px;
+      }
+      .sidebar.is-collapsed .logo {
+        padding: 0;
+        gap: 4px;
+        justify-content: center;
+      }
+      .sidebar.is-collapsed .logo img {
+        height: 24px;
+      }
+      .sidebar.is-collapsed .logo span {
+        display: none;
+      }
+      .sidebar.is-collapsed .sidebar-collapse {
+        margin-left: 0;
+      }
+      .sidebar.is-collapsed .sidebar-collapse img {
+        transform: rotate(180deg);
+      }
+      .sidebar.is-collapsed .nav-group-toggle {
+        display: none;
+      }
+      .sidebar.is-collapsed .nav-group-content {
+        display: block !important;
+      }
+      .sidebar.is-collapsed .nav-group {
+        padding: 2px 0;
+      }
+      .sidebar.is-collapsed nav a {
+        justify-content: center;
+        gap: 0;
+        padding: 10px 0 !important;
+      }
+      .sidebar.is-collapsed nav a span {
+        display: none;
+      }
+      body.sidebar-collapsed .main {
+        margin-left: 64px;
+      }
+      @media (max-width: 768px) {
+        .sidebar-collapse {
+          display: none;
+        }
+        .sidebar.is-collapsed {
+          width: 260px;
+        }
+        .sidebar.is-collapsed .logo {
+          padding: 0 16px;
+          justify-content: flex-start;
+        }
+        .sidebar.is-collapsed .logo span,
+        .sidebar.is-collapsed .nav-group-toggle,
+        .sidebar.is-collapsed nav a span {
+          display: initial;
+        }
+        body.sidebar-collapsed .main {
+          margin-left: 0;
+        }
+      }
       .main {
         margin-left: 240px;
         height: 100vh;
@@ -1706,6 +1787,20 @@
         />
         <span>nPanel</span>
         <button
+          class="sidebar-collapse"
+          id="sidebar-collapse"
+          onclick="toggleSidebarCollapse()"
+          title="Sembunyikan sidebar"
+          aria-label="Sembunyikan sidebar"
+        >
+          <img
+            src="https://img.icons8.com/sf-regular/50/chevron-left.png"
+            alt=""
+            width="14"
+            height="14"
+          />
+        </button>
+        <button
           class="sidebar-close"
           id="sidebar-close"
           onclick="closeSidebar()"
@@ -1719,13 +1814,13 @@
         <div class="nav-group" data-group="summary">
           <button class="nav-group-toggle" onclick="toggleNavGroup('summary')">
             Ringkasan<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="dashboard" class="active"
               ><img
-                src="https://img.icons8.com/?size=100&id=F28yEPaIjm4o&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/home.png"
               /><span>Dashboard</span></a
             >
           </div>
@@ -1736,33 +1831,33 @@
             onclick="toggleNavGroup('transactions')"
           >
             Transaksi<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="orders"
               ><img
-                src="https://img.icons8.com/?size=100&id=9671&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/shopping-cart.png"
               /><span>Orders</span></a
             >
             <a href="#" data-page="northpay"
               ><img
-                src="https://img.icons8.com/?size=100&id=22126&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/money.png"
               /><span>NorthPay</span></a
             >
             <a href="#" data-page="affiliate"
               ><img
-                src="https://img.icons8.com/?size=100&id=123478&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/link.png"
               /><span>Affiliate</span></a
             >
             <a href="#" data-page="seller-earnings"
               ><img
-                src="https://img.icons8.com/?size=100&id=202&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/money.png"
               /><span>Penghasilan Seller</span></a
             >
             <a href="#" data-page="reports"
               ><img
-                src="https://img.icons8.com/?size=100&id=4720&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/graph.png"
               /><span>Laporan</span></a
             >
           </div>
@@ -1770,23 +1865,23 @@
         <div class="nav-group" data-group="products">
           <button class="nav-group-toggle" onclick="toggleNavGroup('products')">
             Produk &amp; Toko<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="products"
               ><img
-                src="https://img.icons8.com/?size=100&id=1846&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/price-tag.png"
               /><span>Products</span></a
             >
             <a href="#" data-page="reviews"
               ><img
-                src="https://img.icons8.com/?size=100&id=52209&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/star.png"
               /><span>Reviews</span></a
             >
             <a href="#" data-page="sellers"
               ><img
-                src="https://img.icons8.com/?size=100&id=idm9lNFle9TG&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/shop.png"
               /><span>Sellers</span></a
             >
           </div>
@@ -1797,18 +1892,18 @@
             onclick="toggleNavGroup('customers')"
           >
             Pelanggan<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="users"
               ><img
-                src="https://img.icons8.com/?size=100&id=7820&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/user.png"
               /><span>Users</span></a
             >
             <a href="#" data-page="chat"
               ><img
-                src="https://img.icons8.com/?size=100&id=d7iUgF8ZrDaO&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/chat.png"
               /><span>Chat</span></a
             >
           </div>
@@ -1816,13 +1911,13 @@
         <div class="nav-group" data-group="promo">
           <button class="nav-group-toggle" onclick="toggleNavGroup('promo')">
             Promo<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="flash-discount"
               ><img
-                src="https://img.icons8.com/?size=100&id=12089&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/price-tag.png"
               /><span>Setting Price</span></a
             >
           </div>
@@ -1830,33 +1925,33 @@
         <div class="nav-group" data-group="platform">
           <button class="nav-group-toggle" onclick="toggleNavGroup('platform')">
             Platform<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="notifications"
               ><img
-                src="https://img.icons8.com/?size=100&id=11642&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/bell.png"
               /><span>Notifikasi</span></a
             >
             <a href="#" data-page="whatsapp"
               ><img
-                src="https://img.icons8.com/?size=100&id=16712&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/phone.png"
               /><span>WA Notifikasi</span></a
             >
             <a href="#" data-page="npinjam"
               ><img
-                src="https://img.icons8.com/?size=100&id=215&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/bank.png"
               /><span>NPinjam</span></a
             >
             <a href="#" data-page="npinjam-scanner"
               ><img
-                src="https://img.icons8.com/?size=100&id=10481&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/qr-code.png"
               /><span>NPinjam Scanner</span></a
             >
             <a href="#" data-page="ai-models"
               ><img
-                src="https://img.icons8.com/?size=100&id=Imv4VIewVo4o&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/brain.png"
               /><span>Model AI</span></a
             >
           </div>
@@ -1864,7 +1959,7 @@
         <div class="nav-group" data-group="database">
           <button class="nav-group-toggle" onclick="toggleNavGroup('database')">
             SQL Database Manager<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
@@ -1888,7 +1983,7 @@
             >
             <a href="#" data-page="migrations"
               ><img
-                src="https://img.icons8.com/?size=100&id=215&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/chevron-right.png"
               /><span>Migrasi &amp; Data Updates</span></a
             >
           </div>
@@ -1899,18 +1994,18 @@
             onclick="toggleNavGroup('analytics')"
           >
             Analytics<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="analytics"
               ><img
-                src="https://img.icons8.com/?size=100&id=5bNLU6ys1X6y&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/pie-chart.png"
               /><span>Website Analytics</span></a
             >
             <a href="#" data-page="product-analytics"
               ><img
-                src="https://img.icons8.com/?size=100&id=1846&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/bar-chart.png"
               /><span>Product Analytics</span></a
             >
           </div>
@@ -1921,18 +2016,18 @@
             onclick="toggleNavGroup('monitoring')"
           >
             Monitoring<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="logs"
               ><img
-                src="https://img.icons8.com/?size=100&id=VJlFFoarAfBc&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/document.png"
               /><span>Access Logs</span></a
             >
             <a href="#" data-page="traffic"
               ><img
-                src="https://img.icons8.com/?size=100&id=5bNLU6ys1X6y&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/graph.png"
               /><span>Traffic Analytics</span></a
             >
             <a href="#" data-page="visitors"
@@ -1942,7 +2037,7 @@
             >
             <a href="#" data-page="server"
               ><img
-                src="https://img.icons8.com/?size=100&id=1340&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/server.png"
               /><span>Server Status</span></a
             >
           </div>
@@ -1950,18 +2045,18 @@
         <div class="nav-group" data-group="domain">
           <button class="nav-group-toggle" onclick="toggleNavGroup('domain')">
             Domain<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="domain-manager"
               ><img
-                src="https://img.icons8.com/?size=100&id=guteo8_ARDB_&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/grid.png"
               /><span>nPanel</span></a
             >
             <a href="#" data-page="domain"
               ><img
-                src="https://img.icons8.com/?size=100&id=JEbsATj1ZJZQ&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/globe.png"
               /><span>Domain Status</span></a
             >
           </div>
@@ -1969,7 +2064,7 @@
         <div class="nav-group" data-group="files">
           <button class="nav-group-toggle" onclick="toggleNavGroup('files')">
             Files<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
@@ -1983,18 +2078,18 @@
         <div class="nav-group" data-group="system">
           <button class="nav-group-toggle" onclick="toggleNavGroup('system')">
             System<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
             <a href="#" data-page="techstack"
               ><img
-                src="https://img.icons8.com/?size=100&id=184&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/processor.png"
               /><span>Tech Stack</span></a
             >
             <a href="#" data-page="security"
               ><img
-                src="https://img.icons8.com/?size=100&id=2606&format=png&color=DF414F"
+                src="https://img.icons8.com/sf-regular/50/lock.png"
               /><span>Security</span></a
             >
           </div>
@@ -2008,7 +2103,7 @@
         >
         <a href="#" data-page="login-auth" class="logout-item"
           ><img
-            src="https://img.icons8.com/?size=100&id=2460&format=png&color=DF414F"
+            src="https://img.icons8.com/sf-regular/50/key.png"
           /><span>Login</span></a
         >
       </div>
@@ -2036,7 +2131,7 @@
             onclick="toggleRightNavGroup('settings')"
           >
             Pengaturan<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
@@ -2053,7 +2148,7 @@
             onclick="toggleRightNavGroup('platform')"
           >
             Platform<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
@@ -2090,7 +2185,7 @@
             onclick="toggleRightNavGroup('security')"
           >
             Keamanan<img
-              src="https://img.icons8.com/?size=100&id=2760&format=png&color=DF414F"
+              src="https://img.icons8.com/sf-regular/50/chevron-down.png"
             />
           </button>
           <div class="nav-group-content">
@@ -2171,6 +2266,6 @@
     />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/java/AppNorthAdmin.js?v=nladmin-pranala-npanel-tab-20261220"></script>
+    <script src="/java/AppNorthAdmin.js?v=nladmin-pranala-nav-path-20261220"></script>
   </body>
 </html>

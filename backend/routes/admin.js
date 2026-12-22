@@ -105,7 +105,7 @@ router.post('/login', adminLoginLimiter, async (req, res) => {
     }, JWT_SECRET, { expiresIn: '24h' });
     const cookieOpts = {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: req.secure || String(req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase() === 'https',
       sameSite: 'lax',
       path: '/',
       maxAge: 24 * 60 * 60 * 1000,
@@ -1107,7 +1107,7 @@ router.post('/sellers/:id/approve', async (req, res) => {
         );
         res.cookie('seller_token', sellerToken, {
           httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
+          secure: req.secure || String(req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase() === 'https',
           sameSite: 'lax',
           path: '/',
           maxAge: 30 * 24 * 60 * 60 * 1000

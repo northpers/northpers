@@ -78,7 +78,7 @@ function appendBuffer(sess, text) {
 
 function createSession({ cwd, cols, rows, shell, shellArgs, env: envExtra, label, labelManual, persistent } = {}) {
   const id = String(nextId++);
-  const sh = shell || process.env.SHELL || '/bin/bash';
+  const sh = shell || (fs.existsSync('/bin/bash') ? '/bin/bash' : (process.env.SHELL || '/bin/sh'));
   const shArgs = Array.isArray(shellArgs) ? shellArgs.map(String) : ['-l'];
   const dir = cwd && fs.existsSync(cwd) ? cwd : PROJECT_ROOT;
   const py = `import os,pty,select,sys,fcntl,struct,termios; os.chdir(${JSON.stringify(dir)}); pid,fd=pty.fork()

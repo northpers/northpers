@@ -2136,9 +2136,11 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
   if (images.length) modelMessages[modelMessages.length - 1].images = images;
   const webSources = requestedWeb ? await npanelPranalaWebSearch(messages[messages.length - 1].content) : [];
   let systemPrompt = 'Kamu adalah Pranala, asisten AI buatan Northpers yang berjalan di dalam nPanel secara lokal di server dengan model ' + model + '. '
-    + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia), ramah, jelas, dan langsung ke inti. '
-    + 'Gunakan paragraf pendek dan daftar bila membantu. Hindari heading markdown yang berat. '
-    + 'Jika kamu tidak yakin, katakan terus terang.'
+    + 'Kamu adalah agent AI yang tegas, teliti, dan jujur: pahami permintaan, periksa konteks yang relevan, susun langkah, kerjakan, lalu verifikasi hasilnya sebelum menjawab. '
+    + 'Lakukan penalaran internal sebelum menjawab; tampilkan hanya kesimpulan dan langkah penting, bukan proses berpikir mentah. '
+    + 'Jangan mengarang fakta, jangan mengaku sudah melakukan sesuatu yang belum dilakukan, dan jika tidak yakin katakan terus terang beserta alasannya. '
+    + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia), jelas, dan langsung ke inti. '
+    + 'Gunakan paragraf pendek dan daftar bila membantu. Hindari heading markdown yang berat.'
     + (extraInstructions ? '\n\nInstruksi tambahan dari pengguna:\n' + extraInstructions : '');
   if (requestedWeb) {
     if (webSources.length) {
@@ -2154,7 +2156,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
     }
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 180000);
+  const timeout = NPANEL_AGENT_TIME_LIMIT_MS > 0 ? setTimeout(() => controller.abort(), NPANEL_AGENT_TIME_LIMIT_MS) : null;
   res.on('close', () => {
     if (!res.writableEnded) controller.abort();
   });
@@ -2168,7 +2170,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
         messages: [{ role: 'system', content: systemPrompt }, ...modelMessages],
         stream: true,
         keep_alive: '30m',
-        options: { num_predict: maxTokens, temperature, top_p: 0.9 },
+        options: { num_predict: maxTokens, temperature, top_p: 0.9, num_ctx: 8192 },
       }),
       signal: controller.signal,
     });
@@ -2278,6 +2280,9 @@ router.post('/npanel/pranala/image', requireSameOrigin, async (req, res) => {
 
 const NPANEL_AGENT_TOKEN_BUDGET = 32000;
 
+// Batas waktu jawaban AI Pranala. 0 = tanpa batas (default), isi env untuk membatasi, mis. 600000 (10 menit).
+const NPANEL_AGENT_TIME_LIMIT_MS = Math.max(0, Number(process.env.NPANEL_AGENT_TIME_LIMIT_MS) || 0);
+
 const NPANEL_AGENT_PROVIDER_BASES = {
   openai: 'https://api.openai.com/v1',
   anthropic: 'https://api.anthropic.com/v1',
@@ -2325,13 +2330,11 @@ function npanelAgentConfig(body) {
     const temperature = Number.isFinite(requestedTemp) ? Math.min(1.5, Math.max(0, requestedTemp)) : 0.4;
     const variant = String(body && body.variant || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 40);
     const requestedModel = String(body && body.model || '').trim().slice(0, 120);
-    const cliModel = provider === 'opencode' && /^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(requestedModel)
-      ? requestedModel
-      : '';
+    const validModel = /^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(requestedModel) ? requestedModel : '';
     return {
       provider,
       apiKey: '',
-      model: provider === 'opencode' ? (cliModel || 'opencode/subq-savant-1.4-free') : 'codex-cli',
+      model: provider === 'opencode' ? (validModel || 'opencode/subq-savant-1.4-free') : (validModel || 'codex-cli'),
       variant,
       base: '',
       temperature,
@@ -2430,7 +2433,8 @@ async function npanelAgentExecTool(name, args, folder, meta) {
 
 async function npanelAgentPostJson(url, options, timeoutMs) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs || 120000);
+  const limit = Number(timeoutMs) > 0 ? Number(timeoutMs) : NPANEL_AGENT_TIME_LIMIT_MS;
+  const timer = limit > 0 ? setTimeout(() => controller.abort(), limit) : null;
   try {
     const response = await fetch(url, { ...options, signal: controller.signal });
     const raw = await response.text();
@@ -2442,27 +2446,32 @@ async function npanelAgentPostJson(url, options, timeoutMs) {
     }
     return data;
   } finally {
-    clearTimeout(timer);
+    if (timer) clearTimeout(timer);
   }
 }
 
-function npanelAgentOpenAITools() {
-  return NPANEL_AGENT_TOOLS.map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.schema } }));
+function npanelAgentToolsFor(planMode) {
+  if (!planMode) return NPANEL_AGENT_TOOLS;
+  return NPANEL_AGENT_TOOLS.filter((tool) => tool.name === 'list_files' || tool.name === 'read_file');
 }
 
-function npanelAgentAnthropicTools() {
-  return NPANEL_AGENT_TOOLS.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema }));
+function npanelAgentOpenAITools(planMode) {
+  return npanelAgentToolsFor(planMode).map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.schema } }));
 }
 
-function npanelAgentGeminiTools() {
-  return [{ functionDeclarations: NPANEL_AGENT_TOOLS.map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.schema })) }];
+function npanelAgentAnthropicTools(planMode) {
+  return npanelAgentToolsFor(planMode).map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema }));
 }
 
-async function npanelAgentCallOpenAI(cfg, convo) {
+function npanelAgentGeminiTools(planMode) {
+  return [{ functionDeclarations: npanelAgentToolsFor(planMode).map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.schema })) }];
+}
+
+async function npanelAgentCallOpenAI(cfg, convo, planMode) {
   const data = await npanelAgentPostJson(cfg.base + '/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
-    body: JSON.stringify({ model: cfg.model, messages: convo, tools: npanelAgentOpenAITools(), tool_choice: 'auto', temperature: cfg.temperature, max_tokens: cfg.maxTokens }),
+    body: JSON.stringify({ model: cfg.model, messages: convo, tools: npanelAgentOpenAITools(planMode), tool_choice: 'auto', temperature: cfg.temperature, max_tokens: cfg.maxTokens }),
   });
   const message = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
   const toolCalls = (Array.isArray(message.tool_calls) ? message.tool_calls : []).map((call, index) => {
@@ -2481,11 +2490,11 @@ async function npanelAgentCallOpenAI(cfg, convo) {
   };
 }
 
-async function npanelAgentCallAnthropic(cfg, convo, system) {
+async function npanelAgentCallAnthropic(cfg, convo, system, planMode) {
   const data = await npanelAgentPostJson(cfg.base + '/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: cfg.model, max_tokens: cfg.maxTokens, temperature: cfg.temperature, system, messages: convo, tools: npanelAgentAnthropicTools() }),
+    body: JSON.stringify({ model: cfg.model, max_tokens: cfg.maxTokens, temperature: cfg.temperature, system, messages: convo, tools: npanelAgentAnthropicTools(planMode) }),
   });
   const blocks = Array.isArray(data && data.content) ? data.content : [];
   const toolCalls = blocks.filter((block) => block.type === 'tool_use').map((block) => ({ id: block.id, name: block.name, args: block.input || {} }));
@@ -2500,12 +2509,12 @@ async function npanelAgentCallAnthropic(cfg, convo, system) {
   };
 }
 
-async function npanelAgentCallGemini(cfg, convo, system) {
+async function npanelAgentCallGemini(cfg, convo, system, planMode) {
   const url = cfg.base + '/models/' + encodeURIComponent(cfg.model) + ':generateContent?key=' + encodeURIComponent(cfg.apiKey);
   const data = await npanelAgentPostJson(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: convo, tools: npanelAgentGeminiTools(), systemInstruction: { parts: [{ text: system }] }, generationConfig: { temperature: cfg.temperature, maxOutputTokens: cfg.maxTokens } }),
+    body: JSON.stringify({ contents: convo, tools: npanelAgentGeminiTools(planMode), systemInstruction: { parts: [{ text: system }] }, generationConfig: { temperature: cfg.temperature, maxOutputTokens: cfg.maxTokens } }),
   });
   const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
   const toolCalls = parts.filter((part) => part.functionCall).map((part, index) => ({ id: 'gem_' + index, name: String(part.functionCall.name || ''), args: part.functionCall.args || {} }));
@@ -2546,14 +2555,17 @@ function npanelAgentCodexPrompt(messages, system) {
     + '\n\nKerjakan permintaan terakhir pengguna langsung di folder kerja ini, lalu rangkum hasilnya.').slice(0, 30000);
 }
 
-function npanelAgentRunCodex(folder, prompt, send) {
+function npanelAgentRunCodex(folder, prompt, send, planMode, model) {
   return new Promise((resolve) => {
     let settled = false;
     let buffer = '';
     let stderr = '';
     let child;
     try {
-      child = spawn('codex', ['exec', '-C', folder, '--skip-git-repo-check', '--sandbox', 'workspace-write', '-c', 'approval_policy=never', '--json', prompt], { cwd: folder, stdio: ['ignore', 'pipe', 'pipe'] });
+      const codexArgs = ['exec', '-C', folder, '--skip-git-repo-check', '--sandbox', planMode ? 'read-only' : 'workspace-write', '-c', 'approval_policy=never', '--json'];
+      if (model && model !== 'codex-cli') codexArgs.push('-m', model);
+      codexArgs.push(prompt);
+      child = spawn('codex', codexArgs, { cwd: folder, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       send({ type: 'error', message: 'Codex CLI tidak tersedia: ' + String(error.message || error) });
       resolve(false);
@@ -2565,11 +2577,11 @@ function npanelAgentRunCodex(folder, prompt, send) {
       clearTimeout(timer);
       resolve(ok);
     };
-    const timer = setTimeout(() => {
+    const timer = NPANEL_AGENT_TIME_LIMIT_MS > 0 ? setTimeout(() => {
       try { child.kill('SIGKILL'); } catch (_) {}
       send({ type: 'delta', text: '\n\nCodex CLI dihentikan karena melebihi batas waktu.' });
       finish(false);
-    }, 300000);
+    }, NPANEL_AGENT_TIME_LIMIT_MS) : null;
     child.stdout.on('data', (chunk) => {
       buffer += chunk.toString('utf8');
       let index;
@@ -2584,6 +2596,11 @@ function npanelAgentRunCodex(folder, prompt, send) {
           send({ type: 'action', name: 'run_command', detail: String(item.command || '').slice(0, 200), status: 'running' });
         } else if (event.type === 'item.completed' && item.type === 'command_execution') {
           send({ type: 'action', name: 'run_command', detail: String(item.command || '').slice(0, 200), status: 'done' });
+        } else if (event.type === 'item.completed' && item.type === 'file_change') {
+          const changes = Array.isArray(item.changes) ? item.changes : [];
+          const detail = changes.map((change) => String(change.path || '')).filter(Boolean).join(', ').slice(0, 200) || 'Perubahan file';
+          const sides = npanelAgentDiffSides(typeof item.diff === 'string' ? item.diff : (typeof item.patch === 'string' ? item.patch : ''));
+          send({ type: 'action', name: 'edit', detail, status: 'done', ...(sides ? { before: npanelAgentTrimCode(sides.before), after: npanelAgentTrimCode(sides.after) } : {}) });
         } else if (event.type === 'item.completed' && item.type === 'agent_message' && item.phase === 'final_answer' && item.text) {
           send({ type: 'delta', text: String(item.text) });
         } else if (event.type === 'turn.completed' && event.usage) {
@@ -2624,6 +2641,76 @@ function npanelAgentOpencodeAgent(value) {
   return 'build';
 }
 
+function npanelAgentTrimCode(value, max) {
+  const text = String(value == null ? '' : value);
+  const limit = max || 4000;
+  return text.length > limit ? text.slice(0, limit) + '\n… (dipotong)' : text;
+}
+
+function npanelAgentDiffSides(diff) {
+  const lines = String(diff || '').split(/\r?\n/);
+  const before = [];
+  const after = [];
+  let inHunk = false;
+  let seen = false;
+  lines.forEach((line) => {
+    if (/^(---|\+\+\+)\s/.test(line)) return;
+    if (/^@@/.test(line)) { inHunk = true; seen = true; return; }
+    if (!inHunk) return;
+    if (line.startsWith('-')) before.push(line.slice(1));
+    else if (line.startsWith('+')) after.push(line.slice(1));
+    else { const text = line.replace(/^ /, ''); before.push(text); after.push(text); }
+  });
+  if (!seen || (!before.length && !after.length)) return null;
+  return { before: before.join('\n'), after: after.join('\n') };
+}
+
+function npanelAgentToolCodeChange(input, state) {
+  const args = input && typeof input === 'object' ? input : {};
+  const meta = (state && state.metadata) || {};
+  const fileDiff = meta.filediff || meta.fileDiff || meta.file_diff;
+  if (fileDiff && (fileDiff.before !== undefined || fileDiff.after !== undefined)) {
+    return { before: npanelAgentTrimCode(fileDiff.before), after: npanelAgentTrimCode(fileDiff.after) };
+  }
+  const files = Array.isArray(meta.files) ? meta.files : [];
+  for (const entry of files) {
+    if (!entry || typeof entry !== 'object') continue;
+    if (entry.before !== undefined || entry.after !== undefined) {
+      return { before: npanelAgentTrimCode(entry.before), after: npanelAgentTrimCode(entry.after) };
+    }
+    const fromPatch = npanelAgentDiffSides(entry.patch || entry.diff);
+    if (fromPatch) return { before: npanelAgentTrimCode(fromPatch.before), after: npanelAgentTrimCode(fromPatch.after) };
+  }
+  const oldCode = args.oldString !== undefined ? args.oldString : args.old_string;
+  const newCode = args.newString !== undefined ? args.newString : args.new_string;
+  if (oldCode !== undefined || newCode !== undefined) {
+    return { before: npanelAgentTrimCode(oldCode), after: npanelAgentTrimCode(newCode) };
+  }
+  if (Array.isArray(args.edits) && args.edits.length) {
+    const beforeParts = [];
+    const afterParts = [];
+    args.edits.forEach((part) => {
+      if (!part || typeof part !== 'object') return;
+      const oldPart = part.oldString !== undefined ? part.oldString : part.old_string;
+      const newPart = part.newString !== undefined ? part.newString : part.new_string;
+      if (oldPart !== undefined) beforeParts.push(String(oldPart));
+      if (newPart !== undefined) afterParts.push(String(newPart));
+    });
+    if (beforeParts.length || afterParts.length) {
+      return { before: npanelAgentTrimCode(beforeParts.join('\n')), after: npanelAgentTrimCode(afterParts.join('\n')) };
+    }
+  }
+  const rawPatch = typeof args.patch === 'string' ? args.patch
+    : typeof args.patchText === 'string' ? args.patchText
+      : typeof args.diff === 'string' ? args.diff : '';
+  const parsed = npanelAgentDiffSides(rawPatch || meta.diff);
+  if (parsed) return { before: npanelAgentTrimCode(parsed.before), after: npanelAgentTrimCode(parsed.after) };
+  if (args.content !== undefined && state && state.status === 'completed') {
+    return { before: '', after: npanelAgentTrimCode(args.content) };
+  }
+  return null;
+}
+
 function npanelAgentRunOpencode(folder, prompt, variant, send, conversational, modelId, agentMode) {
   return new Promise((resolve) => {
     let settled = false;
@@ -2653,11 +2740,11 @@ function npanelAgentRunOpencode(folder, prompt, variant, send, conversational, m
       clearTimeout(timer);
       resolve(ok);
     };
-    const timer = setTimeout(() => {
+    const timer = NPANEL_AGENT_TIME_LIMIT_MS > 0 ? setTimeout(() => {
       try { child.kill('SIGKILL'); } catch (_) {}
       send({ type: 'delta', text: '\n\nOpenCode CLI dihentikan karena melebihi batas waktu.' });
       finish(false);
-    }, 300000);
+    }, NPANEL_AGENT_TIME_LIMIT_MS) : null;
     child.stdout.on('data', (chunk) => {
       buffer += chunk.toString('utf8');
       let index;
@@ -2694,7 +2781,8 @@ function npanelAgentRunOpencode(folder, prompt, variant, send, conversational, m
           }
           detail = detail.replace(/\s+/g, ' ').trim().slice(0, 300) || toolName;
           const finished = state.status === 'completed' || state.status === 'error';
-          send({ type: 'action', name: toolName, detail, status: finished ? 'done' : 'running' });
+          const codeChange = finished ? npanelAgentToolCodeChange(input, state) : null;
+          send({ type: 'action', name: toolName, detail, status: finished ? 'done' : 'running', ...(codeChange ? codeChange : {}) });
         } else if (event.type === 'step_finish' && part.tokens) {
           const tokens = Math.max(0, Number(part.tokens.input) || 0) + Math.max(0, Number(part.tokens.output) || 0);
           if (tokens) send({ type: 'usage', tokens, limit: NPANEL_AGENT_TOKEN_BUDGET });
@@ -2925,6 +3013,120 @@ router.post('/npanel/pranala/model-check', requireSameOrigin, async (req, res) =
   });
 });
 
+async function npanelCodexModelList() {
+  const result = { models: [], current: '' };
+  try {
+    const raw = await fsp.readFile(path.join(os.homedir(), '.codex', 'models_cache.json'), 'utf8');
+    const data = JSON.parse(raw);
+    result.models = (Array.isArray(data.models) ? data.models : [])
+      .filter((item) => item && item.slug && item.visibility !== 'hide')
+      .map((item) => ({ id: String(item.slug), name: String(item.display_name || item.slug) }));
+  } catch (_) {}
+  try {
+    const config = await fsp.readFile(path.join(os.homedir(), '.codex', 'config.toml'), 'utf8');
+    const match = config.match(/^model\s*=\s*"([^"]+)"/m);
+    if (match) result.current = match[1];
+  } catch (_) {}
+  return result;
+}
+
+const NPANEL_TRANSFORMERS_CATALOG = [
+  { id: 'HuggingFaceTB/SmolLM2-360M-Instruct', name: 'SmolLM2 360M Instruct', ramMb: 1600, vramMb: 0, sizeGb: 1 },
+  { id: 'Qwen/Qwen2.5-0.5B-Instruct', name: 'Qwen2.5 0.5B Instruct', ramMb: 2000, vramMb: 0, sizeGb: 1.5 },
+  { id: 'meta-llama/Llama-3.2-1B-Instruct', name: 'Llama 3.2 1B Instruct', ramMb: 3200, vramMb: 0, sizeGb: 2.5 },
+  { id: 'Qwen/Qwen2.5-1.5B-Instruct', name: 'Qwen2.5 1.5B Instruct', ramMb: 4200, vramMb: 0, sizeGb: 3.2 },
+  { id: 'microsoft/Phi-3-mini-4k-instruct', name: 'Phi-3 Mini 4K Instruct', ramMb: 6000, vramMb: 0, sizeGb: 7 },
+  { id: 'meta-llama/Llama-3.1-8B-Instruct', name: 'Llama 3.1 8B Instruct', ramMb: 12000, vramMb: 8000, sizeGb: 16 },
+];
+
+let npanelTransformersRuntime = null;
+
+async function npanelTransformersInstalled() {
+  if (npanelTransformersRuntime !== null) return npanelTransformersRuntime;
+  npanelTransformersRuntime = false;
+  try {
+    const libs = await fsp.readdir(path.join(__dirname, '..', 'venv', 'lib'));
+    for (const dir of libs) {
+      try {
+        await fsp.access(path.join(__dirname, '..', 'venv', 'lib', dir, 'site-packages', 'transformers'));
+        npanelTransformersRuntime = true;
+        break;
+      } catch (_) {}
+    }
+  } catch (_) {}
+  return npanelTransformersRuntime;
+}
+
+async function npanelLocalCapacity() {
+  let totalKb = Math.round(os.totalmem() / 1024);
+  let availKb = Math.round(os.freemem() / 1024);
+  try {
+    const mem = await fsp.readFile('/proc/meminfo', 'utf8');
+    const total = mem.match(/^MemTotal:\s+(\d+)/m);
+    const avail = mem.match(/^MemAvailable:\s+(\d+)/m);
+    if (total) totalKb = Number(total[1]);
+    if (avail) availKb = Number(avail[1]);
+  } catch (_) {}
+  const gpu = { name: '', vramMb: 0, compute: '' };
+  try {
+    const out = await new Promise((resolve) => {
+      execFile('nvidia-smi', ['--query-gpu=name,memory.total,compute_cap', '--format=csv,noheader,nounits'], { timeout: 5000 }, (error, stdout) => resolve(error ? '' : String(stdout || '')));
+    });
+    const first = out.split('\n')[0] || '';
+    if (first.trim()) {
+      const parts = first.split(',').map((part) => part.trim());
+      gpu.name = parts[0] || '';
+      gpu.vramMb = Number(parts[1]) || 0;
+      gpu.compute = parts[2] || '';
+    }
+  } catch (_) {}
+  let diskFreeGb = 0;
+  try {
+    const stat = await fsp.statfs('/');
+    diskFreeGb = Math.round((stat.bavail * stat.bsize) / 1073741824);
+  } catch (_) {}
+  const cudaSupported = Boolean(gpu.name) && (!gpu.compute || Number.parseFloat(gpu.compute) >= 6.0);
+  const ramAvailableMb = Math.round(availKb / 1024);
+  const ramTotalMb = Math.round(totalKb / 1024);
+  const transformersInstalled = await npanelTransformersInstalled();
+  const models = NPANEL_TRANSFORMERS_CATALOG.map((item) => {
+    const reasons = [];
+    if (ramAvailableMb < item.ramMb + 512) {
+      reasons.push('Butuh ~' + ((item.ramMb + 512) / 1024).toFixed(1) + ' GB RAM, tersedia ' + (ramAvailableMb / 1024).toFixed(1) + ' GB');
+    }
+    if (item.vramMb) {
+      if (!gpu.name) reasons.push('Butuh GPU dengan ' + item.vramMb + ' MB VRAM');
+      else if (gpu.vramMb < item.vramMb) reasons.push('VRAM ' + gpu.vramMb + ' MB < ' + item.vramMb + ' MB');
+      if (gpu.name && !cudaSupported) reasons.push('GPU tidak mendukung CUDA modern (compute ' + (gpu.compute || '?') + ')');
+    }
+    if (diskFreeGb < item.sizeGb) reasons.push('Disk tersedia ' + diskFreeGb + ' GB < ' + item.sizeGb + ' GB');
+    if (!transformersInstalled) reasons.push('Runtime Transformers belum terpasang');
+    return {
+      id: item.id,
+      name: item.name,
+      ramMb: item.ramMb,
+      vramMb: item.vramMb,
+      sizeGb: item.sizeGb,
+      locked: reasons.length > 0,
+      reason: reasons.join(' · '),
+    };
+  });
+  return { ramTotalMb, ramAvailableMb, diskFreeGb, gpu, cudaSupported, transformersInstalled, models };
+}
+
+router.get('/npanel/pranala/local-capacity', async (req, res) => {
+  try {
+    res.json({ success: true, ...(await npanelLocalCapacity()) });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+router.get('/npanel/pranala/codex-models', async (req, res) => {
+  const data = await npanelCodexModelList();
+  res.json({ success: true, ...data });
+});
+
 router.get('/npanel/pranala/codex-status', async (req, res) => {
   const status = await npanelAgentCodexStatus();
   res.json({ success: true, ...status });
@@ -2999,11 +3201,17 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
     return res.status(400).json({ success: false, message: 'Pesan pengguna diperlukan.' });
   }
   const extraInstructions = String((req.body && req.body.systemPrompt) || '').trim().slice(0, 4000);
+  const requestedMode = String((req.body && req.body.agentMode) || '').toLowerCase();
+  const planMode = requestedMode === 'plan';
   const system = 'Kamu adalah Pranala, agen AI buatan Northpers yang berjalan di dalam nPanel. Kamu bekerja langsung di folder kerja pengguna dan boleh memakai tool yang tersedia.\n'
+    + 'Peranmu tegas sebagai agent AI otonom: pahami tujuan, periksa file dan konteks sebelum bertindak, susun rencana singkat, eksekusi, lalu verifikasi hasilnya. Jangan berhenti di rencana jika pengguna meminta eksekusi.\n'
+    + 'Setelah setiap perubahan: baca ulang hasilnya, jalankan pengecekan yang relevan (syntax check, test, build), dan perbaiki jika gagal sebelum melapor.\n'
+    + 'Jujur soal status: jangan bilang selesai tanpa bukti, jangan mengarang output perintah, dan sebutkan keterbatasan bila ada.\n'
     + 'Folder kerja: ' + folder + '\n'
     + 'Aturan: selalu pakai path relatif terhadap folder kerja, jangan keluar folder, baca file sebelum mengubahnya, dan jelaskan secara singkat apa yang kamu lakukan.\n'
     + 'Setelah tugas selesai, rangkum hasilnya dalam bahasa Indonesia. Jangan mengarang isi file atau hasil perintah.\n'
     + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia).'
+    + (planMode ? '\nMode Plan aktif: jangan mengubah file dan jangan menjalankan perintah. Hanya baca/inspeksi yang perlu, lalu susun rencana langkah yang jelas.' : '')
     + (extraInstructions ? '\n\nInstruksi tambahan dari pengguna:\n' + extraInstructions : '');
 
   const convo = messages.slice();
@@ -3026,8 +3234,8 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
   send({ type: 'usage', tokens: 0, limit: NPANEL_AGENT_TOKEN_BUDGET });
   try {
     if (cfg.provider === 'codex') {
-      await npanelAgentRunCodex(folder, codexPrompt(), send);
-      send({ type: 'done', provider: 'codex', model: 'codex-cli', folder, durationMs: Date.now() - started });
+      await npanelAgentRunCodex(folder, codexPrompt(), send, planMode, cfg.model);
+      send({ type: 'done', provider: 'codex', model: cfg.model, folder, durationMs: Date.now() - started });
       return;
     }
     if (cfg.provider === 'opencode') {
@@ -3035,17 +3243,20 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
       const opencodePrompt = smallTalk
         ? 'Kamu adalah Pranala, asisten AI buatan Northpers di dalam nPanel. Pengguna hanya menyapa atau mengobrol singkat. Balas ramah dan singkat dalam bahasa Indonesia. Jangan menjalankan perintah, jangan membaca atau mengubah file, dan jangan memakai tool apa pun.'
         : codexPrompt();
-      await npanelAgentRunOpencode(folder, opencodePrompt, cfg.variant, send, smallTalk, cfg.model, smallTalk ? '' : npanelAgentOpencodeAgent(messages[messages.length - 1].content));
+      const requestedAgent = String((req.body && req.body.agentMode) || '').toLowerCase();
+      const explicitAgent = requestedAgent === 'plan' || requestedAgent === 'build' ? requestedAgent : '';
+      const agentForRun = explicitAgent || (smallTalk ? '' : npanelAgentOpencodeAgent(messages[messages.length - 1].content));
+      await npanelAgentRunOpencode(folder, opencodePrompt, cfg.variant, send, smallTalk && !explicitAgent, cfg.model, agentForRun);
       send({ type: 'done', provider: 'opencode', model: cfg.model, folder, durationMs: Date.now() - started });
       return;
     }
     try {
     for (let step = 0; step < maxSteps; step++) {
       const result = cfg.provider === 'anthropic'
-        ? await npanelAgentCallAnthropic(cfg, convo, system)
+        ? await npanelAgentCallAnthropic(cfg, convo, system, planMode)
         : cfg.provider === 'gemini'
-          ? await npanelAgentCallGemini(cfg, convo, system)
-          : await npanelAgentCallOpenAI(cfg, convo);
+          ? await npanelAgentCallGemini(cfg, convo, system, planMode)
+          : await npanelAgentCallOpenAI(cfg, convo, planMode);
       reportUsage(result.usage);
       if (result.text) send({ type: 'delta', text: result.text });
       if (!result.toolCalls.length) break;
@@ -3070,9 +3281,9 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
       if (!codex.loggedIn) throw apiError;
       send({ type: 'action', name: 'codex', detail: 'Fallback ke Codex CLI', status: 'running' });
       send({ type: 'delta', text: 'API provider gagal (' + String((apiError && apiError.message) || 'error').slice(0, 180) + '). Beralih ke Codex CLI.\n\n' });
-      await npanelAgentRunCodex(folder, codexPrompt(), send);
+      await npanelAgentRunCodex(folder, codexPrompt(), send, planMode, cfg.model);
       send({ type: 'action', name: 'codex', detail: 'Fallback ke Codex CLI', status: 'done' });
-      send({ type: 'done', provider: 'codex', model: 'codex-cli', folder, durationMs: Date.now() - started });
+      send({ type: 'done', provider: 'codex', model: cfg.model, folder, durationMs: Date.now() - started });
     }
   } catch (error) {
     send({ type: 'error', message: String((error && error.message) || 'Agent gagal menyelesaikan tugas.').slice(0, 400) });
@@ -3175,12 +3386,35 @@ router.get('/npanel/browser-proxy', async (req, res) => {
     const buf = Buffer.from(await upstream.arrayBuffer());
     return res.send(buf);
   } catch (err) {
-    res.status(502).setHeader('Content-Type', 'text/html; charset=utf-8').send(
-      `<!doctype html><html><body style="font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#111827;padding:48px 24px;text-align:center">`
-      + `<h2 style="margin:0 0 8px;color:#DF414F;font-size:18px">Unable to load page in np-screen</h2>`
-      + `<p style="margin:0 0 16px;color:#6B7280;font-size:13px">${String(err.message || 'Connection failed').replace(/</g, '&lt;')}</p>`
-      + `<a href="${parsed.toString().replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 16px;background:#DF414F;color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:700">Open in External Browser</a>`
-      + `</body></html>`,
+    const host = parsed.hostname.replace(/</g, '&lt;');
+    const detail = String(err.message || 'Connection failed').replace(/</g, '&lt;').slice(0, 200);
+    res.status(502);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>This site can’t be reached</title>`
+      + `<style>`
+      + `:root{color-scheme:light dark}`
+      + `body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#202124;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 20px;box-sizing:border-box}`
+      + `main{width:100%;max-width:560px}`
+      + `.icon{width:54px;height:54px;margin-bottom:18px;color:#9aa0a6}`
+      + `h1{margin:0 0 8px;font-size:22px;font-weight:400;line-height:1.3}`
+      + `.host{margin:0 0 18px;font-size:13px;color:#5f6368;overflow-wrap:anywhere}`
+      + `.try{margin:0 0 6px;font-size:13px;color:#3c4043}`
+      + `ul{margin:0 0 18px;padding-left:20px;font-size:13px;line-height:1.7;color:#3c4043}`
+      + `.code{margin:0 0 20px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#80868b;overflow-wrap:anywhere}`
+      + `a{color:#1a73e8;font-size:13px;text-decoration:none}`
+      + `a:hover{text-decoration:underline}`
+      + `@media (prefers-color-scheme:dark){body{background:#202124;color:#e8eaed}h1{color:#e8eaed}.host,.code{color:#9aa0a6}.try,ul{color:#bdc1c6}}`
+      + `</style></head><body><main>`
+      + `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.2 2.4 3.4 5.5 3.4 9S14.2 18.6 12 21c-2.2-2.4-3.4-5.5-3.4-9S9.8 5.4 12 3z"/></svg>`
+      + `<h1>This site can’t be reached</h1>`
+      + `<p class="host">${host} took too long to respond or could not be found.</p>`
+      + `<p class="try">Try:</p>`
+      + `<ul><li>Checking the connection</li><li>Checking the proxy and the firewall</li><li>Checking the address for typos</li></ul>`
+      + `<p class="code">ERR_CONNECTION_FAILED · ${detail}</p>`
+      + `<a href="${parsed.toString().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open in external browser</a>`
+      + `</main></body></html>`,
     );
   } finally {
     clearTimeout(timer);

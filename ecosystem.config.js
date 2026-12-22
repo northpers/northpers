@@ -7,7 +7,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: 9001,
-        NPANEL_HOST: '::1',
+        NPANEL_HOST: '0.0.0.0',
         WHATSAPP_WORKER: '1',
       },
     },
@@ -18,7 +18,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: 9002,
-        NPANEL_HOST: '::1',
+        NPANEL_HOST: '0.0.0.0',
         WHATSAPP_WORKER: '0',
       },
     },
