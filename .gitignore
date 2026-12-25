@@ -61,3 +61,6 @@ NORTHPERS-NPANEL-STATUS.md
 # OS junk
 *:Zone.Identifier
 /typescript
+
+__pycache__/
+*.pyc

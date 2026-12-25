@@ -48,6 +48,7 @@ const AGENTS = [
 ];
 
 const MCP_SERVERS = [
+  { id: 'pranala', name: 'Pranala MCP', description: 'Cari chat, file proyek, dan GitHub dengan hasil ringkas agar hemat token.', command: process.execPath, args: [path.join(__dirname, 'pranalaMcpServer.js')] },
   { id: 'filesystem', name: 'Filesystem MCP', description: 'Read/write files inside an allowed directory.', command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', PROJECT_ROOT] },
   { id: 'github', name: 'GitHub MCP', description: 'Repositories, issues, and pull requests.', command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'], env: ['GITHUB_PERSONAL_ACCESS_TOKEN'] },
   { id: 'database', name: 'MariaDB / PostgreSQL MCP', description: 'Query the application database.', command: 'npx', args: ['-y', '@modelcontextprotocol/server-mysql'] },

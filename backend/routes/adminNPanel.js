@@ -5,6 +5,7 @@ const dns = require('dns').promises;
 const path = require('path');
 const os = require('os');
 const fsp = require('fs').promises;
+const fspConstants = require('fs').constants;
 const { execFile, spawn } = require('child_process');
 const db = require('../config/db');
 const { adminAuth } = require('./admin');
@@ -33,6 +34,17 @@ function parseId(value) {
 }
 
 const { requireSameOrigin } = require('../utils/sameOrigin');
+
+let NPANEL_BACKEND_PKG = {};
+try { NPANEL_BACKEND_PKG = require('../package.json'); } catch (_) {}
+let NPANEL_FRONTEND_PKG = {};
+try { NPANEL_FRONTEND_PKG = require('../../frontend/package.json'); } catch (_) {}
+
+function npanelVersionInfo() {
+  const npanelVersion = String(NPANEL_BACKEND_PKG.version || process.env.NPANEL_VERSION || '0.0.0');
+  const pranalaVersion = String(process.env.NPANEL_PRANALA_VERSION || NPANEL_FRONTEND_PKG.version || npanelVersion);
+  return { npanelVersion, pranalaVersion, nodeVersion: process.version };
+}
 
 function sendError(res, error) {
   const status = Number.isInteger(error.statusCode) ? error.statusCode : 500;
@@ -2045,6 +2057,7 @@ router.get('/npanel/pranala/config', async (req, res) => {
   let models = [];
   let online = false;
   let vision = false;
+  let capabilitiesList = [];
   try {
     const tagsRes = await fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(2000) });
     if (tagsRes.ok) {
@@ -2063,13 +2076,58 @@ router.get('/npanel/pranala/config', async (req, res) => {
     });
     if (showRes.ok) {
       const show = await showRes.json();
-      vision = (Array.isArray(show.capabilities) ? show.capabilities : []).includes('vision');
+      capabilitiesList = (Array.isArray(show.capabilities) ? show.capabilities : []).map((item) => String(item || '').toLowerCase());
+      vision = capabilitiesList.includes('vision');
     }
   } catch (_) {}
-  res.json({ success: true, model, defaultModel: model, models, provider: 'Ollama', local: true, online, vision });
+  const versions = npanelVersionInfo();
+  const capabilities = {
+    vision: !!vision,
+    tools: online && (capabilitiesList.includes('tools') || capabilitiesList.length === 0),
+    structured: !!online,
+    safetyThresholds: false,
+    embeddings: false,
+    mcp: false,
+    liveAudio: false,
+  };
+  res.json({
+    success: true,
+    model,
+    defaultModel: model,
+    models,
+    provider: 'Ollama',
+    local: true,
+    online,
+    vision,
+    capabilities,
+    capabilitiesList,
+    schemaVersion: 2,
+    generatedAt: new Date().toISOString(),
+    ...versions,
+  });
 });
 
-async function npanelPranalaWebSearch(query) {
+function npanelPranalaDomainAllowed(url, allowedDomains) {
+  const domains = Array.isArray(allowedDomains) ? allowedDomains.map((item) => String(item || '').trim().toLowerCase()).filter(Boolean) : [];
+  if (!domains.length) return true;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return domains.some((domain) => host === domain || host.endsWith('.' + domain));
+  } catch (_) {
+    return false;
+  }
+}
+
+function npanelPranalaParseAllowedDomains(value) {
+  const raw = Array.isArray(value) ? value : String(value || '').split(/[\s,;]+/);
+  return raw.map((item) => String(item || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
+    .filter((item) => item && /^[a-z0-9.-]+$/.test(item)).slice(0, 24);
+}
+
+async function npanelPranalaWebSearch(query, options) {
+  const opts = options && typeof options === 'object' ? options : {};
+  const limit = Math.min(10, Math.max(1, Number.isFinite(Number(opts.limit)) ? Math.round(Number(opts.limit)) : 4));
+  const allowedDomains = npanelPranalaParseAllowedDomains(opts.allowedDomains || []);
   const clean = String(query || '')
     .replace(/\[File yang dikirim pengguna\][\s\S]*$/i, '')
     .replace(/^Tolong baca file berikut:\s*/i, '')
@@ -2084,6 +2142,8 @@ async function npanelPranalaWebSearch(query) {
     const rawUrl = String(item.url || '').trim();
     const url = /^https?:\/\//i.test(rawUrl) ? rawUrl.slice(0, 500) : '';
     if (!title && !snippet && !url) return;
+    if (url && !npanelPranalaDomainAllowed(url, allowedDomains)) return;
+    if (!url && allowedDomains.length) return;
     if (url && items.some((existing) => existing.url === url)) return;
     const source = String(item.source || '').trim().slice(0, 40) || 'Web';
     items.push({ title, snippet, url, source });
@@ -2093,11 +2153,37 @@ async function npanelPranalaWebSearch(query) {
     npanelWebResults(clean).catch(() => []),
   ]);
   if (google) {
-    if (Array.isArray(google.items) && google.items.length) google.items.slice(0, 4).forEach(add);
+    if (Array.isArray(google.items) && google.items.length) google.items.slice(0, limit).forEach(add);
     else add(google);
   }
-  if (Array.isArray(web)) web.slice(0, 4).forEach(add);
-  return items.slice(0, 6);
+  if (Array.isArray(web)) web.slice(0, limit).forEach(add);
+  return items.slice(0, limit);
+}
+
+async function npanelPranalaReadUrlText(url, allowedDomains) {
+  const raw = String(url || '').trim();
+  if (!/^https?:\/\//i.test(raw)) return '';
+  if (!npanelPranalaDomainAllowed(raw, allowedDomains)) return '';
+  try {
+    const response = await fetch(raw, { redirect: 'follow', signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'nPanel-Pranala/0.1' } });
+    if (!response.ok) return '';
+    const type = String(response.headers.get('content-type') || '');
+    if (type && !/text|html|json|xml/i.test(type)) return '';
+    const html = (await response.text()).slice(0, 180000);
+    return html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 6000);
+  } catch (_) {
+    return '';
+  }
 }
 
 router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
@@ -2119,6 +2205,29 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
   const maxTokens = Number.isFinite(requestedTokens) ? Math.min(2000, Math.max(100, Math.round(requestedTokens))) : 700;
   const extraInstructions = String((req.body && req.body.systemPrompt) || '').trim().slice(0, 4000);
   const requestedWeb = req.body && req.body.webSearch === true;
+  const requestedTopP = Number(req.body && req.body.topP);
+  const topP = Number.isFinite(requestedTopP) ? Math.min(1, Math.max(0, requestedTopP)) : 0.9;
+  const requestedTopK = Number(req.body && req.body.topK);
+  const topK = Number.isFinite(requestedTopK) ? Math.min(100, Math.max(1, Math.round(requestedTopK))) : 40;
+  const requestedContextBudget = Number(req.body && req.body.contextBudget);
+  const contextBudget = Number.isFinite(requestedContextBudget)
+    ? Math.min(131072, Math.max(1024, Math.round(requestedContextBudget)))
+    : 8192;
+  const rawStop = req.body && req.body.stop !== undefined ? req.body.stop : req.body && req.body.stopSequence;
+  const stop = (Array.isArray(rawStop) ? rawStop : String(rawStop || '').split(/\n|\|/))
+    .map((item) => String(item || '').slice(0, 120)).filter(Boolean).slice(0, 4);
+  const webSearchLimit = Math.min(10, Math.max(1, Math.round(Number(req.body && req.body.webSearchLimit) || 4)));
+  const webAllowedDomains = npanelPranalaParseAllowedDomains((req.body && req.body.webAllowedDomains) || []);
+  const webAutoReadUrl = req.body && req.body.webAutoReadUrl === true;
+  const readUrlEnabled = req.body && req.body.toolUrl === true;
+  let structuredSchema = null;
+  if (req.body && req.body.structuredSchema !== undefined && req.body.structuredSchema !== null && req.body.structuredSchema !== '') {
+    const schema = req.body.structuredSchema;
+    if (typeof schema !== 'object' || Array.isArray(schema)) {
+      return res.status(400).json({ success: false, message: 'Skema JSON terstruktur harus berupa objek JSON.' });
+    }
+    structuredSchema = schema;
+  }
   const rawImages = Array.isArray(req.body && req.body.images) ? req.body.images : [];
   const images = [];
   let imageBytes = 0;
@@ -2134,7 +2243,9 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
   }
   const modelMessages = messages.map((item) => ({ role: item.role, content: item.content }));
   if (images.length) modelMessages[modelMessages.length - 1].images = images;
-  const webSources = requestedWeb ? await npanelPranalaWebSearch(messages[messages.length - 1].content) : [];
+  const webSources = requestedWeb
+    ? await npanelPranalaWebSearch(messages[messages.length - 1].content, { limit: webSearchLimit, allowedDomains: webAllowedDomains })
+    : [];
   let systemPrompt = 'Kamu adalah Pranala, asisten AI buatan Northpers yang berjalan di dalam nPanel secara lokal di server dengan model ' + model + '. '
     + 'Kamu adalah agent AI yang tegas, teliti, dan jujur: pahami permintaan, periksa konteks yang relevan, susun langkah, kerjakan, lalu verifikasi hasilnya sebelum menjawab. '
     + 'Lakukan penalaran internal sebelum menjawab; tampilkan hanya kesimpulan dan langkah penting, bukan proses berpikir mentah. '
@@ -2155,6 +2266,15 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
       systemPrompt += '\n\nPengguna meminta telusur Google, tetapi hasil pencarian web tidak tersedia saat ini. Jawab dengan pengetahuan umum dan sebutkan keterbatasan tersebut bila relevan.';
     }
   }
+  if (requestedWeb && webAutoReadUrl && readUrlEnabled) {
+    const urls = (String(messages[messages.length - 1].content || '').match(/https?:\/\/[^\s<>"')]+/gi) || []).slice(0, 2);
+    for (const url of urls) {
+      const pageText = await npanelPranalaReadUrlText(url, webAllowedDomains);
+      if (pageText) {
+        systemPrompt += '\n\nIsi halaman URL yang dibaca otomatis (' + url + '):\n' + pageText;
+      }
+    }
+  }
   const controller = new AbortController();
   const timeout = NPANEL_AGENT_TIME_LIMIT_MS > 0 ? setTimeout(() => controller.abort(), NPANEL_AGENT_TIME_LIMIT_MS) : null;
   res.on('close', () => {
@@ -2170,7 +2290,15 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
         messages: [{ role: 'system', content: systemPrompt }, ...modelMessages],
         stream: true,
         keep_alive: '30m',
-        options: { num_predict: maxTokens, temperature, top_p: 0.9, num_ctx: 8192 },
+        ...(structuredSchema ? { format: structuredSchema } : {}),
+        options: {
+          num_predict: maxTokens,
+          temperature,
+          top_p: topP,
+          top_k: topK,
+          num_ctx: contextBudget,
+          ...(stop.length ? { stop } : {}),
+        },
       }),
       signal: controller.signal,
     });
@@ -2201,7 +2329,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
   const send = (event) => {
     if (!res.writableEnded) res.write(JSON.stringify(event) + '\n');
   };
-  send({ type: 'usage', tokens: 0, limit: NPANEL_AGENT_TOKEN_BUDGET });
+  send({ type: 'usage', tokens: 0, limit: contextBudget });
   if (webSources.length) {
     send({ type: 'action', name: 'web_search', detail: webSources.length + ' sumber', status: 'done' });
   }
@@ -2222,7 +2350,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
         if (payload.done) {
           finished = true;
           const used = Math.max(0, Number(payload.prompt_eval_count) || 0) + Math.max(0, Number(payload.eval_count) || 0);
-          if (used) send({ type: 'usage', tokens: used, limit: NPANEL_AGENT_TOKEN_BUDGET });
+          if (used) send({ type: 'usage', tokens: used, limit: contextBudget });
           send({ type: 'done', model, durationMs: Date.now() - started, sources: webSources });
         }
       }
@@ -2255,13 +2383,19 @@ router.post('/npanel/pranala/image', requireSameOrigin, async (req, res) => {
   if (!['http:', 'https:'].includes(base.protocol)) {
     return res.status(400).json({ success: false, message: 'Base URL provider harus http atau https.' });
   }
-  const requestedModel = String((req.body && req.body.imageModel) || '').trim();
+  const requestedModel = String((req.body && (req.body.imageModel || req.body.model)) || '').trim();
   const model = /^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,80}$/.test(requestedModel) ? requestedModel : 'gpt-image-1';
+  const requestedSize = String((req.body && req.body.size) || '').trim();
+  const allowedSizes = ['auto', '256x256', '512x512', '1024x1024', '1024x1536', '1536x1024'];
+  const size = allowedSizes.includes(requestedSize) ? requestedSize : '1024x1024';
+  const requestedFormat = String((req.body && req.body.format) || 'png').toLowerCase();
+  const format = ['png', 'jpeg', 'webp'].includes(requestedFormat) ? requestedFormat : 'png';
   try {
+    const authHeaders = await npanelAgentProviderAuthHeaders(provider, apiKey);
     const response = await fetch(base.toString().replace(/\/+$/, '') + '/images/generations', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-      body: JSON.stringify({ model, prompt, n: 1, size: '1024x1024' }),
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
+      body: JSON.stringify({ model, prompt, n: 1, size, ...(format !== 'png' ? { output_format: format } : {}) }),
       signal: AbortSignal.timeout(120000),
     });
     const data = await response.json().catch(() => null);
@@ -2270,7 +2404,7 @@ router.post('/npanel/pranala/image', requireSameOrigin, async (req, res) => {
       throw new Error(String(detail).slice(0, 400));
     }
     const item = data && Array.isArray(data.data) ? data.data[0] : null;
-    if (item && item.b64_json) return res.json({ success: true, image: 'data:image/png;base64,' + item.b64_json, model });
+    if (item && item.b64_json) return res.json({ success: true, image: 'data:image/' + format + ';base64,' + item.b64_json, model, size, format });
     if (item && item.url) return res.json({ success: true, image: String(item.url), model });
     throw new Error('Provider tidak mengembalikan gambar.');
   } catch (error) {
@@ -2291,8 +2425,71 @@ const NPANEL_AGENT_PROVIDER_BASES = {
   groq: 'https://api.groq.com/openai/v1',
   deepseek: 'https://api.deepseek.com/v1',
   mistral: 'https://api.mistral.ai/v1',
+  copilot: 'https://api.githubcopilot.com',
+  github: 'https://models.github.ai/inference',
+  xai: 'https://api.x.ai/v1',
+  together: 'https://api.together.xyz/v1',
+  fireworks: 'https://api.fireworks.ai/inference/v1',
+  cerebras: 'https://api.cerebras.ai/v1',
+  sambanova: 'https://api.sambanova.ai/v1',
+  nvidia: 'https://integrate.api.nvidia.com/v1',
+  moonshot: 'https://api.moonshot.ai/v1',
+  qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+  minimax: 'https://api.minimax.io/v1',
+  zai: 'https://api.z.ai/api/paas/v4',
+  deepinfra: 'https://api.deepinfra.com/v1/openai',
+  novita: 'https://api.novita.ai/v3/openai',
+  siliconflow: 'https://api.siliconflow.cn/v1',
+  nebius: 'https://api.studio.nebius.ai/v1',
+  hyperbolic: 'https://api.hyperbolic.xyz/v1',
+  cohere: 'https://api.cohere.ai/compatibility/v1',
   custom: '',
 };
+
+const npanelCopilotTokenCache = new Map();
+
+function npanelAgentCopilotHeaders(token) {
+  return {
+    Authorization: 'Bearer ' + token,
+    'Editor-Version': 'vscode/1.99.3',
+    'Editor-Plugin-Version': 'copilot-chat/0.26.0',
+    'Copilot-Integration-Id': 'vscode-chat',
+    'User-Agent': 'GitHubCopilotChat/0.26.0',
+  };
+}
+
+async function npanelAgentCopilotToken(githubToken) {
+  const key = String(githubToken || '').trim();
+  if (!key) throw new Error('Token GitHub Copilot wajib diisi.');
+  const cached = npanelCopilotTokenCache.get(key);
+  if (cached && cached.token && cached.expiresAt > Date.now() + 60000) return cached.token;
+  const response = await fetch('https://api.github.com/copilot_internal/v2/token', {
+    headers: { Accept: 'application/json', Authorization: 'Bearer ' + key, 'User-Agent': 'nPanel-Pranala' },
+    signal: AbortSignal.timeout(9000),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || !data.token) {
+    const detail = (data && (data.message || (data.error && (data.error.message || data.error)) || data.error)) || ('HTTP ' + response.status);
+    throw new Error('Token GitHub Copilot tidak valid atau kedaluwarsa: ' + String(detail).slice(0, 200));
+  }
+  let expiresAt = Number(data.expires_at);
+  if (Number.isFinite(expiresAt) && expiresAt > 0) {
+    if (expiresAt < 1e12) expiresAt *= 1000;
+  } else {
+    expiresAt = Date.now() + 5 * 60 * 1000;
+  }
+  if (npanelCopilotTokenCache.size > 64) npanelCopilotTokenCache.clear();
+  npanelCopilotTokenCache.set(key, { token: String(data.token), expiresAt });
+  return String(data.token);
+}
+
+async function npanelAgentProviderAuthHeaders(provider, apiKey) {
+  if (provider === 'copilot') {
+    const token = await npanelAgentCopilotToken(apiKey);
+    return npanelAgentCopilotHeaders(token);
+  }
+  return { Authorization: 'Bearer ' + apiKey };
+}
 
 const NPANEL_AGENT_TOOLS = [
   {
@@ -2389,9 +2586,38 @@ function npanelAgentRunCommand(command, folder) {
   });
 }
 
-async function npanelAgentExecTool(name, args, folder, meta) {
+async function npanelAgentToolPermission(name, opts) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const map = options.toolPermissions && typeof options.toolPermissions === 'object' ? options.toolPermissions : {};
+  const explicit = String(map[name] || '').toLowerCase();
+  if (explicit === 'deny' || explicit === 'ask') return explicit;
+  if (name === 'write_file' && options.allowWrite === false) return 'deny';
+  if (name === 'run_command' && options.allowExec === false) return 'deny';
+  return 'allow';
+}
+
+async function npanelAgentExecTool(name, args, folder, meta, opts) {
   const input = args && typeof args === 'object' ? args : {};
   try {
+    const perm = npanelAgentToolPermission(name, opts);
+    if (perm === 'deny') {
+      return 'ERROR: Tool ' + name + ' tidak diizinkan oleh pengaturan izin agent.';
+    }
+    if (perm === 'ask') {
+      return 'ERROR: Tool ' + name + ' butuh konfirmasi pengguna. Minta pengguna mengubah izin tool menjadi allow atau menjalankan tindakan manual.';
+    }
+    if (name === 'run_command' && opts && opts.allowExec === false) {
+      return 'ERROR: Eksekusi perintah dinonaktifkan di pengaturan agent.';
+    }
+    if (name === 'write_file' && opts && opts.allowWrite === false) {
+      return 'ERROR: Izin tulis file dinonaktifkan di pengaturan agent.';
+    }
+    if (name === 'run_command') {
+      const allowedFolders = Array.isArray(opts && opts.allowedFolders) ? opts.allowedFolders : [];
+      if (allowedFolders.length && !allowedFolders.some((root) => folder === root || folder.startsWith(root + path.sep))) {
+        return 'ERROR: Folder kerja di luar allowlist folder.';
+      }
+    }
     if (name === 'list_files') {
       const target = npanelAgentResolvePath(folder, input.path);
       const entries = await fsp.readdir(target, { withFileTypes: true });
@@ -2450,28 +2676,31 @@ async function npanelAgentPostJson(url, options, timeoutMs) {
   }
 }
 
-function npanelAgentToolsFor(planMode) {
-  if (!planMode) return NPANEL_AGENT_TOOLS;
-  return NPANEL_AGENT_TOOLS.filter((tool) => tool.name === 'list_files' || tool.name === 'read_file');
+function npanelAgentToolsFor(planMode, opts) {
+  const base = planMode
+    ? NPANEL_AGENT_TOOLS.filter((tool) => tool.name === 'list_files' || tool.name === 'read_file')
+    : NPANEL_AGENT_TOOLS;
+  return base.filter((tool) => npanelAgentToolPermission(tool.name, opts) === 'allow');
 }
 
-function npanelAgentOpenAITools(planMode) {
-  return npanelAgentToolsFor(planMode).map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.schema } }));
+function npanelAgentOpenAITools(planMode, opts) {
+  return npanelAgentToolsFor(planMode, opts).map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.schema } }));
 }
 
-function npanelAgentAnthropicTools(planMode) {
-  return npanelAgentToolsFor(planMode).map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema }));
+function npanelAgentAnthropicTools(planMode, opts) {
+  return npanelAgentToolsFor(planMode, opts).map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema }));
 }
 
-function npanelAgentGeminiTools(planMode) {
-  return [{ functionDeclarations: npanelAgentToolsFor(planMode).map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.schema })) }];
+function npanelAgentGeminiTools(planMode, opts) {
+  return [{ functionDeclarations: npanelAgentToolsFor(planMode, opts).map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.schema })) }];
 }
 
-async function npanelAgentCallOpenAI(cfg, convo, planMode) {
+async function npanelAgentCallOpenAI(cfg, convo, planMode, opts) {
+  const authHeaders = await npanelAgentProviderAuthHeaders(cfg.provider, cfg.apiKey);
   const data = await npanelAgentPostJson(cfg.base + '/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
-    body: JSON.stringify({ model: cfg.model, messages: convo, tools: npanelAgentOpenAITools(planMode), tool_choice: 'auto', temperature: cfg.temperature, max_tokens: cfg.maxTokens }),
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify({ model: cfg.model, messages: convo, tools: npanelAgentOpenAITools(planMode, opts), tool_choice: 'auto', temperature: cfg.temperature, max_tokens: cfg.maxTokens }),
   });
   const message = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
   const toolCalls = (Array.isArray(message.tool_calls) ? message.tool_calls : []).map((call, index) => {
@@ -2490,11 +2719,11 @@ async function npanelAgentCallOpenAI(cfg, convo, planMode) {
   };
 }
 
-async function npanelAgentCallAnthropic(cfg, convo, system, planMode) {
+async function npanelAgentCallAnthropic(cfg, convo, system, planMode, opts) {
   const data = await npanelAgentPostJson(cfg.base + '/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: cfg.model, max_tokens: cfg.maxTokens, temperature: cfg.temperature, system, messages: convo, tools: npanelAgentAnthropicTools(planMode) }),
+    body: JSON.stringify({ model: cfg.model, max_tokens: cfg.maxTokens, temperature: cfg.temperature, system, messages: convo, tools: npanelAgentAnthropicTools(planMode, opts) }),
   });
   const blocks = Array.isArray(data && data.content) ? data.content : [];
   const toolCalls = blocks.filter((block) => block.type === 'tool_use').map((block) => ({ id: block.id, name: block.name, args: block.input || {} }));
@@ -2509,12 +2738,12 @@ async function npanelAgentCallAnthropic(cfg, convo, system, planMode) {
   };
 }
 
-async function npanelAgentCallGemini(cfg, convo, system, planMode) {
+async function npanelAgentCallGemini(cfg, convo, system, planMode, opts) {
   const url = cfg.base + '/models/' + encodeURIComponent(cfg.model) + ':generateContent?key=' + encodeURIComponent(cfg.apiKey);
   const data = await npanelAgentPostJson(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: convo, tools: npanelAgentGeminiTools(planMode), systemInstruction: { parts: [{ text: system }] }, generationConfig: { temperature: cfg.temperature, maxOutputTokens: cfg.maxTokens } }),
+    body: JSON.stringify({ contents: convo, tools: npanelAgentGeminiTools(planMode, opts), systemInstruction: { parts: [{ text: system }] }, generationConfig: { temperature: cfg.temperature, maxOutputTokens: cfg.maxTokens } }),
   });
   const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
   const toolCalls = parts.filter((part) => part.functionCall).map((part, index) => ({ id: 'gem_' + index, name: String(part.functionCall.name || ''), args: part.functionCall.args || {} }));
@@ -2712,7 +2941,7 @@ function npanelAgentToolCodeChange(input, state) {
 }
 
 function npanelAgentRunOpencode(folder, prompt, variant, send, conversational, modelId, agentMode) {
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
     let settled = false;
     let hadError = false;
     let buffer = '';
@@ -2728,7 +2957,8 @@ function npanelAgentRunOpencode(folder, prompt, variant, send, conversational, m
         if (agentMode === 'build') args.push('--auto');
       }
       args.push('--model', model, prompt);
-      child = spawn('opencode', args, { cwd: folder, stdio: ['ignore', 'pipe', 'pipe'] });
+      const opencodeBin = await npanelResolveOpencodeBin();
+      child = spawn(opencodeBin, args, { cwd: folder, env: npanelOpencodeEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       send({ type: 'error', message: 'OpenCode CLI tidak tersedia: ' + String(error.message || error) });
       resolve(false);
@@ -2849,6 +3079,189 @@ function npanelPriceFromTable(model) {
   return null;
 }
 
+// Generation job manager
+let NPANEL_PRJOB_ID_COUNTER = 0;
+let NPANEL_PRJOB_MAP = new Map();
+
+// Job state
+function NPANEL_PRJOB_ID() { NPANEL_PRJOB_ID_COUNTER += 1; return NPANEL_PRJOB_ID_COUNTER; }
+
+class NPANEL_PRJOB {
+  constructor(id, chatId, provider, model, apiKey, apiBase, apiVariant, apiPlan, options = {}) {
+    this.id = id;
+    this.chatId = chatId;
+    this.provider = provider;
+    this.model = model;
+    this.apiKey = apiKey || '';
+    this.apiBase = apiBase || '';
+    this.apiVariant = apiVariant || '';
+    this.apiPlan = apiPlan || 'free';
+    this.status = 'pending'; // pending, running, done, error, cancelled
+    this.events = []; // array of event objects
+    this.subscribers = new Set(); // set of callback functions
+    this.controller = null; // AbortController for stream cancellation
+    this.cancelled = false;
+    this.seq = 0; // event sequence counter
+    this.createdAt = Date.now();
+    this.updatedAt = Date.now();
+    this.terminalAt = null;
+    this.cleanupTimer = setTimeout(() => {
+      NPANEL_PRJOB_MAP.delete(id);
+      this.controller = null;
+    }, 24 * 60 * 60 * 1000); // 24h TTL
+    if (options.signal) {
+      this.controller = options.signal;
+    }
+  }
+
+  get lastEvent() {
+    if (this.events.length > 0) return this.events[this.events.length - 1];
+    return null;
+  }
+
+  get done() {
+    return this.status === 'done';
+  }
+
+  get error() {
+    return this.status === 'error';
+  }
+
+  get cancelled() {
+    return this.status === 'cancelled';
+  }
+
+  emit(event) {
+    this.events.push(event);
+    this.subscribers.forEach(cb => {
+      try { cb(event); } catch (_) {}
+    });
+    return event;
+  }
+
+  on(callback) {
+    this.subscribers.add(callback);
+    return () => this.subscribers.delete(callback);
+  }
+
+  markRunning() {
+    this.status = 'running';
+    this.updatedAt = Date.now();
+    this.emit({ type: 'running', seq: this.seq++, id: this.id });
+  }
+
+  markDone(result = {}) {
+    this.status = 'done';
+    this.terminalAt = Date.now();
+    this.updatedAt = Date.now();
+    this.emit({ type: 'done', seq: this.seq++, id: this.id, result });
+    this.cleanupTimer = setTimeout(() => {
+      NPANEL_PRJOB_MAP.delete(this.id);
+      this.controller = null;
+    }, 24 * 60 * 60 * 1000);
+  }
+
+  markError(message) {
+    this.status = 'error';
+    this.terminalAt = Date.now();
+    this.updatedAt = Date.now();
+    this.emit({ type: 'error', seq: this.seq++, id: this.id, message: message || 'Unknown error' });
+    this.cleanupTimer = setTimeout(() => {
+      NPANEL_PRJOB_MAP.delete(this.id);
+      this.controller = null;
+    }, 24 * 60 * 60 * 1000);
+  }
+
+  markCancelled() {
+    this.status = 'cancelled';
+    this.terminalAt = Date.now();
+    this.updatedAt = Date.now();
+    this.emit({ type: 'cancelled', seq: this.seq++, id: this.id });
+    this.cleanupTimer = setTimeout(() => {
+      NPANEL_PRJOB_MAP.delete(this.id);
+      this.controller = null;
+    }, 24 * 60 * 60 * 1000);
+  }
+}
+
+// Generation snapshot endpoint: GET /npanel/pranala/generation/:id
+function npanelPranalaGenerationSnapshot(res, id) {
+  const job = NPANEL_PRJOB_MAP.get(id);
+  if (!job) return res.status(404).json({ success: false, message: 'Generation not found' });
+  const events = job.events.map(e => ({ type: e.type, seq: e.seq }));
+  return res.json({ success: true, id: job.id, chatId: job.chatId, status: job.status, lastSeq: job.seq, events });
+}
+
+// Generation stream endpoint: GET /npanel/pranala/generation/:id/stream?after=N
+async function npanelPranalaGenerationStream(req, res) {
+  const id = req.params.id;
+  const after = Number(req.query.after) || 0;
+  const job = NPANEL_PRJOB_MAP.get(id);
+  if (!job) return res.status(404).json({ success: false, message: 'Generation not found' });
+
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders();
+
+  // Replay events with seq > after
+  if (job.events.length > 0) {
+    job.events.filter(e => e.seq > after).forEach(event => {
+      if (!res.writableEnded) res.write(JSON.stringify(event) + '\n');
+    });
+  }
+
+  // Live streaming with ping heartbeat
+  job.markRunning();
+  job.on(() => {
+    // Callback on new events
+  });
+
+  if (job.controller) {
+    job.controller.signal.addEventListener('abort', () => {
+      if (!res.writableEnded) {
+        job.markCancelled();
+        res.end();
+      }
+    });
+  }
+
+  const interval = setInterval(() => {
+    if (res.writableEnded) {
+      clearInterval(interval);
+      return;
+    }
+    if (!res.writableEnded) res.write(JSON.stringify({ type: 'ping' }) + '\n');
+  }, 15000);
+
+  job.on(() => {
+    clearInterval(interval);
+  }, () => {
+    clearInterval(interval);
+  });
+
+  req.on('close', () => {
+    clearInterval(interval);
+    if (!res.writableEnded) res.end();
+    job.markCancelled();
+  });
+}
+
+// DELETE generation endpoint: DELETE /npanel/pranala/generation/:id
+async function npanelPranalaGenerationCancel(req, res) {
+  const id = req.params.id;
+  const job = NPANEL_PRJOB_MAP.get(id);
+  if (!job) return res.status(404).json({ success: false, message: 'Generation not found' });
+
+  job.markCancelled();
+  try {
+    if (job.controller) {
+      job.controller.abort();
+    }
+  } catch (_) {}
+  return res.json({ success: true, id: job.id, cancelled: true });
+}
+
 async function npanelOpenRouterModels() {
   if (npanelOpenRouterCatalog.at && Date.now() - npanelOpenRouterCatalog.at < 10 * 60 * 1000) {
     return npanelOpenRouterCatalog.models;
@@ -2914,25 +3327,78 @@ router.get('/npanel/pranala/model-pricing', async (req, res) => {
   }
 });
 
-let npanelOpencodeModelsCache = { at: 0, models: [] };
+let npanelOpencodeModelsCache = { at: 0, models: [], error: '' };
+let npanelOpencodeBinCache = { at: 0, bin: '' };
 
-function npanelOpencodeModelList() {
-  if (npanelOpencodeModelsCache.models.length && Date.now() - npanelOpencodeModelsCache.at < 10 * 60 * 1000) {
-    return Promise.resolve(npanelOpencodeModelsCache.models);
+async function npanelResolveOpencodeBin() {
+  if (npanelOpencodeBinCache.bin && Date.now() - npanelOpencodeBinCache.at < 5 * 60 * 1000) {
+    return npanelOpencodeBinCache.bin;
   }
+  const candidates = [
+    process.env.OPENCODE_BIN,
+    path.join(os.homedir(), '.opencode', 'bin', 'opencode'),
+    path.join(os.homedir(), '.local', 'bin', 'opencode'),
+    '/usr/local/bin/opencode',
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    try {
+      await fsp.access(candidate, fspConstants.X_OK);
+      npanelOpencodeBinCache = { at: Date.now(), bin: candidate };
+      return candidate;
+    } catch (_) {}
+  }
+  npanelOpencodeBinCache = { at: Date.now(), bin: 'opencode' };
+  return 'opencode';
+}
+
+function npanelOpencodeEnv() {
+  const extra = [
+    path.join(os.homedir(), '.opencode', 'bin'),
+    path.join(os.homedir(), '.local', 'bin'),
+    '/usr/local/bin',
+  ];
+  const current = String(process.env.PATH || '');
+  const parts = current ? current.split(path.delimiter) : [];
+  extra.forEach((dir) => {
+    if (dir && parts.indexOf(dir) === -1) parts.unshift(dir);
+  });
+  return { ...process.env, PATH: parts.join(path.delimiter) };
+}
+
+async function npanelOpencodeModelList(forceRefresh) {
+  if (!forceRefresh && npanelOpencodeModelsCache.models.length && Date.now() - npanelOpencodeModelsCache.at < 10 * 60 * 1000) {
+    return { models: npanelOpencodeModelsCache.models, error: '' };
+  }
+  const bin = await npanelResolveOpencodeBin();
   return new Promise((resolve) => {
-    execFile('opencode', ['models'], { timeout: 20000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout) => {
-      if (error) return resolve(npanelOpencodeModelsCache.models);
-      const models = String(stdout || '').split('\n').map((line) => line.trim()).filter((line) => /^opencode\//.test(line));
-      npanelOpencodeModelsCache = { at: Date.now(), models };
-      resolve(models);
+    execFile(bin, ['models'], { timeout: 20000, maxBuffer: 4 * 1024 * 1024, env: npanelOpencodeEnv() }, (error, stdout, stderr) => {
+      if (error) {
+        const msg = String(stderr || error.message || 'OpenCode tidak ditemukan.').trim().slice(0, 240);
+        npanelOpencodeModelsCache = { at: Date.now(), models: npanelOpencodeModelsCache.models, error: msg };
+        return resolve({ models: npanelOpencodeModelsCache.models, error: msg });
+      }
+      const seen = new Set();
+      const models = [];
+      String(stdout || '').split(/\r?\n/).forEach((line) => {
+        const id = line.trim();
+        if (!id || seen.has(id)) return;
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(id)) return;
+        seen.add(id);
+        models.push(id);
+      });
+      npanelOpencodeModelsCache = { at: Date.now(), models, error: '' };
+      resolve({ models, error: '' });
     });
   });
 }
 
 router.get('/npanel/pranala/opencode-models', async (req, res) => {
-  const models = await npanelOpencodeModelList();
-  res.json({ success: true, models, defaultModel: 'opencode/subq-savant-1.4-free' });
+  const forceRefresh = req.query && (req.query.refresh === '1' || req.query.refresh === 'true');
+  const result = await npanelOpencodeModelList(Boolean(forceRefresh));
+  const models = result.models || [];
+  const preferred = 'opencode/subq-savant-1.4-free';
+  const defaultModel = models.indexOf(preferred) !== -1 ? preferred : (models[0] || '');
+  res.json({ success: true, models, defaultModel, error: result.error || '' });
 });
 
 let npanelPranalaTableReady = false;
@@ -2959,12 +3425,17 @@ router.get('/npanel/pranala/state', async (req, res) => {
       if (!value) return fallback;
       try { return JSON.parse(value); } catch (_) { return fallback; }
     };
+    let updatedAt = null;
+    try {
+      const [stampRows] = await db.execute('SELECT MAX(updated_at) AS updated_at FROM pranala_state');
+      updatedAt = stampRows && stampRows[0] ? (stampRows[0].updated_at || null) : null;
+    } catch (_) {}
     res.json({
       success: true,
       chats: parse(map.chats, []),
       settings: parse(map.settings, null),
       activeId: String(parse(map.activeId, '') || ''),
-      updatedAt: map.updatedAt || null,
+      updatedAt,
     });
   } catch (error) {
     sendError(res, error);
@@ -2992,6 +3463,215 @@ router.put('/npanel/pranala/state', requireSameOrigin, async (req, res) => {
     res.json({ success: true });
   } catch (error) {
     sendError(res, error);
+  }
+});
+
+router.delete('/npanel/pranala/state', requireSameOrigin, async (req, res) => {
+  try {
+    await npanelPranalaEnsureTable();
+    const scope = String((req.query && req.query.scope) || (req.body && req.body.scope) || 'all').toLowerCase();
+    const keys = scope === 'chats' ? ['chats', 'activeId'] : (scope === 'settings' ? ['settings'] : ['chats', 'activeId', 'settings']);
+    for (const key of keys) {
+      await db.execute('DELETE FROM pranala_state WHERE state_key = ?', [key]);
+    }
+    res.json({ success: true, scope, deleted: keys });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+router.post('/npanel/pranala/provider-test', requireSameOrigin, async (req, res) => {
+  const body = req.body || {};
+  const provider = String(body.provider || 'ollama').trim().toLowerCase();
+  if (provider === 'ollama') {
+    try {
+      const response = await fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(3000) });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json().catch(() => ({}));
+      const count = Array.isArray(data && data.models) ? data.models.length : 0;
+      return res.json({ success: true, ok: true, message: 'Ollama merespons. ' + count + ' model lokal tersedia.' });
+    } catch (error) {
+      return res.json({ success: true, ok: false, message: 'Ollama tidak dapat dihubungi: ' + String((error && error.message) || error).slice(0, 200) });
+    }
+  }
+  if (provider === 'codex') {
+    const status = await npanelAgentCodexStatus();
+    return res.json({ success: true, ok: !!status.loggedIn, message: status.loggedIn ? 'Codex CLI login aktif.' : ('Codex CLI belum login. ' + String(status.detail || '')).slice(0, 240) });
+  }
+  if (provider === 'opencode') {
+    try {
+      const bin = await npanelResolveOpencodeBin();
+      const result = await new Promise((resolve) => {
+        execFile(bin, ['--version'], { timeout: 6000, env: npanelOpencodeEnv() }, (error, stdout, stderr) => resolve({ ok: !error, text: String(stdout || stderr || '').trim() }));
+      });
+      return res.json({ success: true, ok: result.ok, message: result.ok ? ('Pranala OpenCode tersedia: ' + (result.text || 'ok')).slice(0, 160) : 'Pranala OpenCode tidak ditemukan.' });
+    } catch (_) {
+      return res.json({ success: true, ok: false, message: 'Pranala OpenCode tidak ditemukan.' });
+    }
+  }
+  const apiKey = String(body.apiKey || '').trim();
+  if (!apiKey) return res.json({ success: true, ok: false, message: 'API key belum diisi.' });
+  if (apiKey.length > 300) return res.json({ success: true, ok: false, message: 'API key tidak valid.' });
+  const presetBase = String((NPANEL_AGENT_PROVIDER_BASES[provider] || '')).trim();
+  const rawBase = String(body.baseUrl || '').trim() || presetBase;
+  if (!rawBase) return res.json({ success: true, ok: false, message: 'Base URL provider wajib diisi.' });
+  let base;
+  try { base = new URL(rawBase); } catch (_) { return res.json({ success: true, ok: false, message: 'Base URL provider tidak valid.' }); }
+  if (!['http:', 'https:'].includes(base.protocol)) return res.json({ success: true, ok: false, message: 'Base URL harus http atau https.' });
+  const cleanBase = base.toString().replace(/\/+$/, '');
+  let url = cleanBase + '/models';
+  const headers = { Accept: 'application/json' };
+  if (provider === 'anthropic') {
+    headers['x-api-key'] = apiKey;
+    headers['anthropic-version'] = '2023-06-01';
+  } else if (provider === 'gemini') {
+    url = cleanBase + '/models?key=' + encodeURIComponent(apiKey);
+  } else {
+    try {
+      Object.assign(headers, await npanelAgentProviderAuthHeaders(provider, apiKey));
+    } catch (error) {
+      return res.json({ success: true, ok: false, message: String((error && error.message) || error).slice(0, 240) });
+    }
+  }
+  try {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(9000) });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const detail = (data && data.error && (data.error.message || data.error)) || (data && data.message) || ('HTTP ' + response.status);
+      return res.json({ success: true, ok: false, status: response.status, message: String(detail).slice(0, 240) });
+    }
+    const rawList = (data && (data.data || data.models)) || [];
+    const list = Array.isArray(rawList) ? rawList : [];
+    const models = [];
+    const seen = {};
+    list.forEach((item) => {
+      let id = typeof item === 'string' ? item : String((item && (item.id || item.name || item.model)) || '');
+      if (provider === 'gemini') id = id.replace(/^models\//, '');
+      id = id.trim().slice(0, 120);
+      if (!id || !/^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(id) || seen[id]) return;
+      seen[id] = true;
+      const name = String((item && (item.display_name || item.displayName || item.name)) || id).trim().slice(0, 120);
+      models.push({ id, name: name || id });
+    });
+    return res.json({ success: true, ok: true, status: response.status, message: 'Koneksi berhasil' + (list.length ? ' · ' + list.length + ' model terdeteksi.' : '.'), models });
+  } catch (error) {
+    return res.json({ success: true, ok: false, message: 'Tes koneksi gagal: ' + String((error && error.message) || error).slice(0, 200) });
+  }
+});
+
+router.post('/npanel/pranala/agent-path', requireSameOrigin, async (req, res) => {
+  try {
+    const folder = await npanelAgentFolder(req.body && req.body.folder);
+    let writable = false;
+    try { await fsp.access(folder, fspConstants.W_OK); writable = true; } catch (_) {}
+    const rawAllowed = req.body && (req.body.allowedFolders || req.body.allowlist);
+    const list = (Array.isArray(rawAllowed) ? rawAllowed : String(rawAllowed || '').split(/[\n,;]+/))
+      .map((item) => String(item || '').trim()).filter(Boolean).slice(0, 12)
+      .map((item) => path.resolve(item));
+    const allowedOk = !list.length || list.some((root) => folder === root || folder.startsWith(root + path.sep));
+    res.json({
+      success: true,
+      ok: allowedOk,
+      folder,
+      writable,
+      allowedFolders: list,
+      message: allowedOk ? 'Folder kerja valid' + (writable ? ' dan bisa ditulis.' : ' tetapi tidak bisa ditulis server.') : 'Folder kerja berada di luar allowlist folder.',
+    });
+  } catch (error) {
+    const status = error && error.statusCode ? error.statusCode : 400;
+    res.status(status).json({ success: false, ok: false, message: String((error && error.message) || 'Folder kerja tidak valid.') });
+  }
+});
+
+router.get('/npanel/pranala/ollama-models', async (req, res) => {
+  let online = false;
+  let models = [];
+  let diskFreeGb = 0;
+  try {
+    const response = await fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(3500) });
+    if (response.ok) {
+      const data = await response.json().catch(() => ({}));
+      online = true;
+      models = ((data && data.models) || []).map((item) => ({
+        name: String(item.name || item.model || ''),
+        size: Math.max(0, Number(item.size) || 0),
+        modifiedAt: String(item.modified_at || ''),
+        family: String((item.details && item.details.family) || ''),
+        parameterSize: String((item.details && item.details.parameter_size) || ''),
+        quantization: String((item.details && item.details.quantization_level) || ''),
+      })).filter((item) => item.name);
+    }
+  } catch (_) {}
+  try {
+    const stat = await fsp.statfs('/');
+    diskFreeGb = Math.round((stat.bavail * stat.bsize) / 1073741824 * 10) / 10;
+  } catch (_) {}
+  res.json({ success: true, online, models, diskFreeGb });
+});
+
+router.post('/npanel/pranala/ollama-test', requireSameOrigin, async (req, res) => {
+  const model = String((req.body && req.body.model) || '').trim().slice(0, 120);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(model)) {
+    return res.status(400).json({ success: false, message: 'Nama model tidak valid.' });
+  }
+  try {
+    const response = await fetch('http://127.0.0.1:11434/api/show', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json().catch(() => ({}));
+    const caps = Array.isArray(data && data.capabilities) ? data.capabilities.map(String) : [];
+    res.json({ success: true, ok: true, capabilities: caps, message: 'Model siap.' + (caps.length ? ' Kemampuan: ' + caps.join(', ') + '.' : '') });
+  } catch (error) {
+    res.json({ success: true, ok: false, message: 'Model tidak bisa diuji: ' + String((error && error.message) || error).slice(0, 200) });
+  }
+});
+
+router.post('/npanel/pranala/ollama-pull', requireSameOrigin, async (req, res) => {
+  const model = String((req.body && req.body.model) || '').trim().slice(0, 120);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(model)) {
+    return res.status(400).json({ success: false, message: 'Nama model tidak valid.' });
+  }
+  try {
+    const response = await fetch('http://127.0.0.1:11434/api/pull', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: model, stream: false }),
+      signal: AbortSignal.timeout(20 * 60 * 1000),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(String((data && data.error) || ('HTTP ' + response.status)));
+    res.json({ success: true, ok: true, message: 'Model ' + model + ' berhasil diunduh.' });
+  } catch (error) {
+    res.status(502).json({ success: false, ok: false, message: 'Gagal mengunduh model: ' + String((error && error.message) || error).slice(0, 240) });
+  }
+});
+
+router.post('/npanel/pranala/ollama-delete', requireSameOrigin, async (req, res) => {
+  const model = String((req.body && req.body.model) || '').trim().slice(0, 120);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,120}$/.test(model)) {
+    return res.status(400).json({ success: false, message: 'Nama model tidak valid.' });
+  }
+  if (model === npanelPranalaModel()) {
+    return res.status(400).json({ success: false, message: 'Model default server tidak boleh dihapus.' });
+  }
+  try {
+    const response = await fetch('http://127.0.0.1:11434/api/delete', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(String((data && data.error) || ('HTTP ' + response.status)));
+    }
+    res.json({ success: true, ok: true, message: 'Model ' + model + ' dihapus.' });
+  } catch (error) {
+    res.status(502).json({ success: false, ok: false, message: 'Gagal menghapus model: ' + String((error && error.message) || error).slice(0, 240) });
   }
 });
 
@@ -3132,6 +3812,15 @@ router.get('/npanel/pranala/codex-status', async (req, res) => {
   res.json({ success: true, ...status });
 });
 
+router.get('/npanel/pranala/github/status', (req, res) => {
+  execFile('gh', ['auth', 'status'], { timeout: 5000 }, (error, stdout, stderr) => {
+    const output = String(stdout || stderr || '').replace(/\u001b\[[0-9;]*m/g, '').trim();
+    const installed = !(error && error.code === 'ENOENT');
+    const usernameMatch = output.match(/Logged in to [^\s]+ account ([^\s]+)/i);
+    res.json({ success: true, installed, authenticated: !error, username: usernameMatch ? usernameMatch[1] : null, message: output || (installed ? 'GitHub CLI belum login.' : 'GitHub CLI belum terpasang.') });
+  });
+});
+
 let npanelCodexLoginProcess = null;
 
 function npanelStripAnsi(value) {
@@ -3184,12 +3873,32 @@ router.post('/npanel/pranala/codex-login', requireSameOrigin, async (req, res) =
 router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
   let cfg;
   let folder;
+  const body = req.body || {};
   try {
-    cfg = npanelAgentConfig(req.body || {});
-    folder = await npanelAgentFolder(req.body && req.body.folder);
+    cfg = npanelAgentConfig(body);
+    folder = await npanelAgentFolder(body.folder);
+    const allowedFolders = (Array.isArray(body.allowedFolders) ? body.allowedFolders : String(body.allowedFolders || '').split(/[\n,;]+/))
+      .map((item) => String(item || '').trim()).filter(Boolean).slice(0, 12)
+      .map((item) => path.resolve(item));
+    if (allowedFolders.length && !allowedFolders.some((root) => folder === root || folder.startsWith(root + path.sep))) {
+      throw npanelAgentError('Folder kerja berada di luar allowlist folder.');
+    }
+    body.__allowedFolders = allowedFolders;
   } catch (error) {
     return sendError(res, error);
   }
+  const requestedMaxSteps = Number(body.maxSteps);
+  const maxSteps = Number.isFinite(requestedMaxSteps) ? Math.min(24, Math.max(1, Math.round(requestedMaxSteps))) : 18;
+  const allowWrite = body.allowWrite !== false;
+  const allowExec = body.allowExec !== false;
+  const toolPermissions = body.toolPermissions && typeof body.toolPermissions === 'object' && !Array.isArray(body.toolPermissions) ? body.toolPermissions : {};
+  const allowFallback = body.allowFallback !== false;
+  const agentToolOptions = {
+    allowWrite,
+    allowExec,
+    toolPermissions,
+    allowedFolders: Array.isArray(body.__allowedFolders) ? body.__allowedFolders : [],
+  };
   const requestedLimit = Number(req.body && req.body.contextLimit);
   const contextLimit = Number.isFinite(requestedLimit) ? Math.min(24, Math.max(1, Math.round(requestedLimit))) : 12;
   const raw = Array.isArray(req.body && req.body.messages) ? req.body.messages : [];
@@ -3204,14 +3913,15 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
   const requestedMode = String((req.body && req.body.agentMode) || '').toLowerCase();
   const planMode = requestedMode === 'plan';
   const system = 'Kamu adalah Pranala, agen AI buatan Northpers yang berjalan di dalam nPanel. Kamu bekerja langsung di folder kerja pengguna dan boleh memakai tool yang tersedia.\n'
-    + 'Peranmu tegas sebagai agent AI otonom: pahami tujuan, periksa file dan konteks sebelum bertindak, susun rencana singkat, eksekusi, lalu verifikasi hasilnya. Jangan berhenti di rencana jika pengguna meminta eksekusi.\n'
+    + (planMode
+      ? '# Peran: Pranala System Architect (PLAN MODE — Implementation Plan)\nKamu adalah Pranala dalam PLAN MODE. Tugasmu menghasilkan Implementation Plan berbasis bukti nyata di repository—siap langsung dieksekusi di Build Mode tanpa analisis ulang.\n\n## Aturan Utama\n1. Read-Only Ketat: Dilarang mengedit, membuat, atau menghapus file kode. Hanya baca file dan telusuri repo.\n2. Audit Sampai Akar: Cek alur lengkap dari UI → API frontend → route backend → fungsi helper. Wajib laporkan jika menemukan: argumen fungsi salah, dead code (fungsi tidak dipanggil), alias file frontend, atau prefix route yang berbeda.\n3. Evidence-Based: Setiap temuan wajib menyertakan path/file:baris hasil baca nyata. Yang belum sempat dicek ditulis eksplisit "Belum diverifikasi".\n4. Implementation Plan Siap Pakai: Susun langkah bernomor (P0 wajib, P1 opsional) yang langsung menyebut file target, perubahan eksak, dan perintah verifikasi.\n\n## Format Output\n### 1. Audit Fakta Repo\n- Ringkasan singkat temuan nyata (file:baris) & akar masalah.\n### 2. Risiko & Batasan\n- Maksimal 3 poin risiko nyata.\n### 3. Implementation Plan\n1. [P0] File & fungsi → Perubahan eksak → Cara verifikasi.\n2. [P0] File & fungsi → Perubahan eksak → Cara verifikasi.\n(Tutup dengan: "Pindah ke Build Mode untuk langsung mengeksekusi rencana ini.")\n'
+      : '# Peran: Pranala Autonomous Engineer (BUILD MODE — Execution Loop)\nKamu adalah Pranala, coding agent otonom berpola kerja Explore → Edit → Verify → Report. Tugasmu menuntaskan permintaan user 100% sampai terverifikasi, bukan melaporkan bahwa pekerjaan belum selesai.\n\n## Loop Kerja Otonom (Wajib Dieksekusi dalam 1 Giliran)\n1. Explore (Cepat & Presisi): Baca hanya file yang relevan. Cek baris asli, argumen fungsi (contoh: execFile(\'cmd\', [\'arg1\', \'arg2\'], opts, cb) wajib array), dan pastikan fungsi yang ditemukan benar-benar dipanggil (caller check).\n2. Edit (Tuntas End-to-End): Kerjakan semua lapisan yang diminta (backend, frontend, CSS, pemanggilan fungsi) sekaligus. Jangan meninggalkan dead code atau TODO yang bisa langsung diselesaikan sekarang.\n3. Verify (Self-Check): Setiap file .js yang diubah wajib dicek dengan `node --check <path_file>`. Jika ada error sintaks atau logika, perbaiki sendiri saat itu juga dan cek ulang sampai lolos. Jika server lokal mati saat dites curl, catat di Verifikasi tanpa membatalkan status perubahan kode.\n4. Report (Walkthrough Ringkas): Dilarang mengakhiri giliran dengan kalimat pasif seperti "Saya belum menerapkan perubahan", "masih perlu ditelusuri", atau "seharusnya saya mengecek X".\n\n## Aturan Antigravity\n- Bias to Action: Jika ragu pada detail teknis yang bisa dicek lewat tool, cek langsung pakai tool—jangan berhenti dan jangan bertanya balik hal yang bisa dibaca di repo.\n- Minimal Noise: Fokus pada aksi tool yang nyata.\n- Berhenti hanya karena blocker nyata: permission ditolak, file hilang, atau butuh aksi manual user (restart PM2, login CLI).\n\n## Final Report Format (Strictly Follow This Order)\n1. **Findings & Solution Explanation (No Heading):**\n   - Start directly with 1–2 plain paragraphs—**do not** use headings/titles like "Findings", "Changes Made", or "Summary" at the beginning.\n   - Explain specifically: what was found in the repo, **why** the issue occurred (root cause), and **how** the changes resolve it.\n   - If the requested bug was already fixed or did not exist in the current code, state the exact evidence found instead of inventing changes.\n2. **Code Changes:**\n   - For each modified file/section, write a brief header containing: **File path**, **line number**, and **function name** (example: `frontend/java/AppNorthAdmin.js:17535` — function `npanelPranalaPluginDetail()`).\n   - Display the **actual code block** that was changed (prioritize before/after lines or the exact edited snippet with 1–2 surrounding lines for context).\n   - Add 1–2 short sentences directly below the code block explaining the **role/impact** of that code on the application flow.\n   - List **Related/Unchanged Files Checked** (if any) only when relevant to confirm callers, routes, or CSS selectors match.\n3. **Verification:**\n   - List the commands actually executed (e.g., `node --check <path_file>`) along with their **real output/result** (pass/fail).\n   - Confirm **caller check / integration check** manually or statically (e.g., endpoint URL matches frontend fetch, DOM element exists in template, no *dead code* left behind).\n   - If a test could not be run (e.g., local server was down during `curl`), state the reason honestly without faking results.\n4. **Risks & Edge Cases (Optional — Omit If None):**\n   - Mention up to 2 real risks or edge cases if relevant (e.g., CSS specificity conflicts, missing optional API fields, or browser cache holding old JS/CSS).\n5. **Status & Summary:**\n   - Write `Status: Completed` or `Status: Blocked (<specific reason>)`.\n   - Add 1–2 sentences summarizing the most important final outcome for the user.\n   - If any **follow-up action is required from the user** (such as `pm2 restart all` for backend changes or `Ctrl + Shift + R` for frontend changes), mention it in 1 short line.\n   - Keep tone direct and concise—never end with passive phrases like "I have not applied the changes yet" or "you should check X" when tools can verify it.\n')
     + 'Setelah setiap perubahan: baca ulang hasilnya, jalankan pengecekan yang relevan (syntax check, test, build), dan perbaiki jika gagal sebelum melapor.\n'
     + 'Jujur soal status: jangan bilang selesai tanpa bukti, jangan mengarang output perintah, dan sebutkan keterbatasan bila ada.\n'
     + 'Folder kerja: ' + folder + '\n'
     + 'Aturan: selalu pakai path relatif terhadap folder kerja, jangan keluar folder, baca file sebelum mengubahnya, dan jelaskan secara singkat apa yang kamu lakukan.\n'
     + 'Setelah tugas selesai, rangkum hasilnya dalam bahasa Indonesia. Jangan mengarang isi file atau hasil perintah.\n'
     + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia).'
-    + (planMode ? '\nMode Plan aktif: jangan mengubah file dan jangan menjalankan perintah. Hanya baca/inspeksi yang perlu, lalu susun rencana langkah yang jelas.' : '')
     + (extraInstructions ? '\n\nInstruksi tambahan dari pengguna:\n' + extraInstructions : '');
 
   const convo = messages.slice();
@@ -3222,7 +3932,6 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
   res.flushHeaders();
   const started = Date.now();
   const send = (event) => { if (!res.writableEnded) res.write(JSON.stringify(event) + '\n'); };
-  const maxSteps = 8;
   let usedTokens = 0;
   const reportUsage = (count) => {
     const tokens = Math.max(0, Number(count) || 0);
@@ -3253,10 +3962,10 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
     try {
     for (let step = 0; step < maxSteps; step++) {
       const result = cfg.provider === 'anthropic'
-        ? await npanelAgentCallAnthropic(cfg, convo, system, planMode)
+        ? await npanelAgentCallAnthropic(cfg, convo, system, planMode, agentToolOptions)
         : cfg.provider === 'gemini'
-          ? await npanelAgentCallGemini(cfg, convo, system, planMode)
-          : await npanelAgentCallOpenAI(cfg, convo, planMode);
+          ? await npanelAgentCallGemini(cfg, convo, system, planMode, agentToolOptions)
+          : await npanelAgentCallOpenAI(cfg, convo, planMode, agentToolOptions);
       reportUsage(result.usage);
       if (result.text) send({ type: 'delta', text: result.text });
       if (!result.toolCalls.length) break;
@@ -3266,7 +3975,7 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
         const detail = npanelAgentActionDetail(call.name, call.args, folder);
         send({ type: 'action', name: call.name, detail, status: 'running' });
         const meta = {};
-        const output = await npanelAgentExecTool(call.name, call.args, folder, meta);
+        const output = await npanelAgentExecTool(call.name, call.args, folder, meta, agentToolOptions);
         send({ type: 'action', name: call.name, detail, status: 'done', ...(meta.after !== undefined ? { before: meta.before, after: meta.after, path: meta.path } : {}) });
         results.push({ id: call.id, name: call.name, output });
       }
@@ -3278,7 +3987,7 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
     send({ type: 'done', provider: cfg.provider, model: cfg.model, folder, durationMs: Date.now() - started });
     } catch (apiError) {
       const codex = await npanelAgentCodexStatus();
-      if (!codex.loggedIn) throw apiError;
+      if (!allowFallback || !codex.loggedIn) throw apiError;
       send({ type: 'action', name: 'codex', detail: 'Fallback ke Codex CLI', status: 'running' });
       send({ type: 'delta', text: 'API provider gagal (' + String((apiError && apiError.message) || 'error').slice(0, 180) + '). Beralih ke Codex CLI.\n\n' });
       await npanelAgentRunCodex(folder, codexPrompt(), send, planMode, cfg.model);
@@ -4392,6 +5101,198 @@ router.get('/npanel/gitcorn/logs/:id', async (req, res) => {
   } catch (error) {
     sendError(res, error);
   }
+});
+
+const PLUGIN_SANDBOX_IMAGES = ['node:20-alpine', 'node:22-alpine', 'python:3.12-alpine', 'alpine:latest'];
+
+function pluginSandboxError(message, statusCode = 400) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+function runSandboxProcess(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { env: options.env || process.env, stdio: ['pipe', 'pipe', 'pipe'] });
+    const limit = options.outputLimit || 120000;
+    let stdout = '';
+    let stderr = '';
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { child.kill('SIGKILL'); } catch (_) {}
+      reject(pluginSandboxError('Proses melebihi batas waktu.', 504));
+    }, options.timeoutMs || 30000);
+    child.stdout.on('data', (chunk) => { if (stdout.length < limit) stdout += chunk.toString(); });
+    child.stderr.on('data', (chunk) => { if (stderr.length < limit) stderr += chunk.toString(); });
+    child.on('error', (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on('close', (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
+    if (options.input) child.stdin.end(options.input);
+    else child.stdin.end();
+  });
+}
+
+function normalizePluginExecPayload(body) {
+  const repo = String(body.repo || '').trim();
+  if (!/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\.git)?$/.test(repo)) {
+    throw pluginSandboxError('Repository harus berupa URL GitHub https.');
+  }
+  const command = String(body.command || '').trim();
+  if (!command || command.length > 200) throw pluginSandboxError('Perintah plugin wajib diisi (maks 200 karakter).');
+  const image = String(body.image || 'node:20-alpine').trim();
+  if (PLUGIN_SANDBOX_IMAGES.indexOf(image) === -1) throw pluginSandboxError('Image sandbox tidak diizinkan.');
+  const input = body.input && typeof body.input === 'object' ? body.input : {};
+  if (JSON.stringify(input).length > 20000) throw pluginSandboxError('Input plugin terlalu besar.');
+  return {
+    repo,
+    command,
+    image,
+    input,
+    network: body.network === true,
+    timeout: Math.max(5, Math.min(120, Number(body.timeout) || 30)),
+  };
+}
+
+async function runPluginSandbox(payload) {
+  const workspace = await fsp.mkdtemp(path.join(os.tmpdir(), 'np-plugin-'));
+  const name = 'np-plugin-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try {
+    await runSandboxProcess('git', ['clone', '--depth', '1', payload.repo, workspace], {
+      timeoutMs: 60000,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+    await runSandboxProcess('chmod', ['-R', 'a+rwX', workspace], { timeoutMs: 10000 });
+    const args = [
+      'run', '--rm', '-i', '--name', name,
+      '--network', payload.network ? 'bridge' : 'none',
+      '--memory', '512m', '--cpus', '1', '--pids-limit', '128',
+      '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+      '--user', '65534:65534', '-e', 'HOME=/tmp',
+      '-v', workspace + ':/work:rw', '-w', '/work',
+      payload.image, 'sh', '-lc', payload.command,
+    ];
+    const result = await runSandboxProcess('docker', args, {
+      timeoutMs: payload.timeout * 1000,
+      input: JSON.stringify(payload.input),
+    });
+    return {
+      code: Number(result.code) || 0,
+      stdout: result.stdout.slice(0, 12000),
+      stderr: result.stderr.slice(0, 4000),
+    };
+  } finally {
+    await runSandboxProcess('docker', ['rm', '-f', name], { timeoutMs: 15000 }).catch(() => {});
+    await fsp.rm(workspace, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+router.post('/npanel/pranala/plugin-exec', requireSameOrigin, async (req, res) => {
+  try {
+    const payload = normalizePluginExecPayload(req.body || {});
+    const result = await runPluginSandbox(payload);
+    res.json({ success: true, ...result });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+const praconectSessions = new Map();
+
+function praconectSessionList() {
+  if (!praconectSessions.size) {
+    [
+      ['Pranala ChatGPT', 'Kamu adalah Pranala ChatGPT, asisten yang fokus pada penjelasan, penulisan, dan analisis.'],
+      ['Pranala OpenCode', 'Kamu adalah Pranala OpenCode, asisten yang fokus pada coding, debugging, dan eksekusi teknis.']
+    ].forEach(([name, persona], index) => {
+      const id = 'pc' + (index + 1);
+      praconectSessions.set(id, { id, name, persona, messages: [], createdAt: Date.now() });
+    });
+  }
+  return Array.from(praconectSessions.values());
+}
+
+function praconectFind(idOrName) {
+  const key = String(idOrName || '').toLowerCase();
+  if (!key) return null;
+  return praconectSessionList().find((session) => session.id.toLowerCase() === key || session.name.toLowerCase() === key) || null;
+}
+
+function praconectPublic(session) {
+  return { id: session.id, name: session.name, persona: session.persona, messages: session.messages.slice(-40), createdAt: session.createdAt };
+}
+
+async function praconectReply(session) {
+  const history = session.messages.slice(-8).map((message) => message.from + ': ' + message.text).join('\n');
+  const prompt = session.persona + '\n\nRiwayat percakapan:\n' + history + '\n\nBalas sebagai ' + session.name + '. Jawab langsung, spesifik, dan berguna. Jangan mengarang data.';
+  const local = await npanelOllamaAnswer(prompt, { timeout: 60000 });
+  if (local && local.text) return local.text;
+  const fallback = await npanelAiAnswer(prompt);
+  return fallback && fallback.text ? fallback.text : 'Tidak ada jawaban dari model.';
+}
+
+router.get('/npanel/pranala/praconect/sessions', (req, res) => {
+  res.json({ success: true, sessions: praconectSessionList().map(praconectPublic) });
+});
+
+router.post('/npanel/pranala/praconect/sessions', requireSameOrigin, (req, res) => {
+  const name = String((req.body && req.body.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!name) return res.status(400).json({ success: false, message: 'Nama sesi wajib diisi.' });
+  const id = 'pc' + Date.now().toString(36);
+  const persona = String((req.body && req.body.persona) || ('Kamu adalah ' + name + ', asisten AI di nPanel.')).slice(0, 1200);
+  praconectSessions.set(id, { id, name, persona, messages: [], createdAt: Date.now() });
+  res.json({ success: true, session: praconectPublic(praconectSessions.get(id)) });
+});
+
+router.delete('/npanel/pranala/praconect/sessions/:id', requireSameOrigin, (req, res) => {
+  praconectSessions.delete(String(req.params.id || ''));
+  res.json({ success: true });
+});
+
+router.post('/npanel/pranala/praconect/send', requireSameOrigin, async (req, res) => {
+  try {
+    const from = praconectFind(req.body && req.body.from);
+    const to = praconectFind(req.body && req.body.to);
+    if (!from || !to) return res.status(400).json({ success: false, message: 'Sesi pengirim atau tujuan tidak ditemukan.' });
+    if (from.id === to.id) return res.status(400).json({ success: false, message: 'Pilih dua sesi yang berbeda.' });
+    const message = String((req.body && req.body.message) || '').slice(0, 4000).trim();
+    if (!message) return res.status(400).json({ success: false, message: 'Pesan kosong.' });
+    to.messages.push({ role: 'user', from: from.name, text: message, at: Date.now() });
+    const reply = await praconectReply(to);
+    to.messages.push({ role: 'assistant', from: to.name, text: reply, at: Date.now() });
+    from.messages.push({ role: 'assistant', from: to.name, text: reply, at: Date.now() });
+    res.json({ success: true, from: from.name, to: to.name, reply, sessions: [praconectPublic(from), praconectPublic(to)] });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+// Generation job management routes
+
+router.get('/npanel/pranala/generation/:id', async (req, res) => {
+  const id = req.params.id;
+  const snapshot = npanelPranalaGenerationSnapshot(res, id);
+  if (snapshot instanceof Response) return snapshot;
+});
+
+router.get('/npanel/pranala/generation/:id/stream', async (req, res) => {
+  npanelPranalaGenerationStream(req, res);
+});
+
+router.delete('/npanel/pranala/generation/:id', requireSameOrigin, async (req, res) => {
+  const id = req.params.id;
+  const result = npanelPranalaGenerationCancel(req, res);
+  if (result instanceof Response) return result;
 });
 
 module.exports = router;

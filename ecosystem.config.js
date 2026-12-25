@@ -9,6 +9,7 @@ module.exports = {
         PORT: 9001,
         NPANEL_HOST: '0.0.0.0',
         WHATSAPP_WORKER: '1',
+        PATH: '/home/hostinesia/.local/bin:/usr/local/bin:/usr/bin:/bin',
       },
     },
     {
@@ -20,6 +21,7 @@ module.exports = {
         PORT: 9002,
         NPANEL_HOST: '0.0.0.0',
         WHATSAPP_WORKER: '0',
+        PATH: '/home/hostinesia/.local/bin:/usr/local/bin:/usr/bin:/bin',
       },
     },
   ],

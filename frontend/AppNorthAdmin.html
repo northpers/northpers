@@ -1767,6 +1767,15 @@
         }
       }
     </style>
+    <script>
+      (function () {
+        try {
+          if (/npanel-/.test(window.location.hash)) document.documentElement.classList.add('np-npanel-boot');
+          window.setTimeout(function () { document.documentElement.classList.remove('np-npanel-boot'); }, 4000);
+        } catch (_) {}
+      })();
+    </script>
+    <style>html.np-npanel-boot body>*:not(script):not(style):not(link){visibility:hidden!important}</style>
   </head>
   <body>
     <div
@@ -2266,6 +2275,43 @@
     />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/java/AppNorthAdmin.js?v=nladmin-pranala-nav-path-20261220"></script>
+    <script src="/java/AppNorthAdmin.js?v=nladmin-chat-shimmer-20261225"></script>
+    <script src="/java/AppNorthnPanel.js"></script>
+    <script src="/java/npanel/nPanelAppHealthCheck.js"></script>
+    <script src="/java/npanel/nPanelAppNotifications.js"></script>
+    <script src="/java/npanel/nPanelAppMailCenter.js"></script>
+    <script src="/java/npanel/nPanelAppStorage.js"></script>
+    <script src="/java/npanel/nPanelAppServerUpdates.js"></script>
+    <script src="/java/npanel/nPanelAppFtp.js"></script>
+    <script src="/java/npanel/nPanelAppCron.js"></script>
+    <script src="/java/npanel/nPanelAppLogs.js"></script>
+    <script src="/java/npanel/nPanelAppDiscovery.js"></script>
+    <script src="/java/npanel/nPanelAppDocker.js"></script>
+    <script src="/java/npanel/nPanelAppGoogleSearch.js"></script>
+    <script src="/java/npanel/nPanelAppMigration.js"></script>
+    <script src="/java/npanel/nPanelAppApplication.js"></script>
+    <script src="/java/npanel/nPanelAppSubdomains.js"></script>
+    <script src="/java/npanel/nPanelAppDns.js"></script>
+    <script src="/java/npanel/nPanelAppCache.js"></script>
+    <script src="/java/npanel/nPanelAppSsl.js"></script>
+    <script src="/java/npanel/nPanelAppGitcorn.js"></script>
+    <script src="/java/npanel/nPanelAppDatabase.js"></script>
+    <script src="/java/npanel/nPanelAppHermes.js"></script>
+    <script src="/java/npanel/nPanelAppTunnel.js"></script>
+    <script src="/java/npanel/nPanelAppCloudflare.js"></script>
+    <script src="/java/npanel/nPanelAppNpCode.js"></script>
+    <script src="/java/npanel/nPanelAppAgent.js"></script>
+    <script src="/java/npanel/nPanelAppBackups.js"></script>
+    <script src="/java/npanel/nPanelAppPranala.js"></script>
+    <script src="/java/npanel/nPanelAppWebsites.js"></script>
+    <script src="/java/npanel/nPanelAppCloudflareApi.js"></script>
+    <script src="/java/npanel/nPanelAppTunnelRoutes.js"></script>
+    <script src="/java/npanel/nPanelAppFileManager.js"></script>
+    <script src="/java/npanel/nPanelAppServerAccountSettings.js"></script>
+    <script src="/java/npanel/nPanelAppTerminal.js"></script>
+    <script src="/java/npanel/nPanelAppHosting.js"></script>
+    <script src="/java/npanel/nPanelAppDashboard.js"></script>
+    <script src="/java/npanel/nPanelAppWebsiteDashboard.js"></script>
+    <script src="/java/npanel/nPanelAppAddDomain.js"></script>
   </body>
 </html>
