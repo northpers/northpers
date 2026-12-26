@@ -13,6 +13,7 @@ const { inspectCloudflared, installCloudflared } = require('../services/northper
 const npanelOps = require('../services/northpersNPanelOps');
 const npanelApps = require('../services/northpersNPanelApps');
 const npanelGitcorn = require('../services/northpersNPanelGitcorn');
+const { runMcpTool } = require('../services/pranalaMcpServer');
 const {
   normalizeDomain,
   normalizeDomainPayload,
@@ -3263,7 +3264,7 @@ async function npanelPranalaGenerationCancel(req, res) {
 }
 
 async function npanelOpenRouterModels() {
-  if (npanelOpenRouterCatalog.at && Date.now() - npanelOpenRouterCatalog.at < 10 * 60 * 1000) {
+  if (npanelOpenRouterCatalog.at && Date.now() - npanelOpenRouterCatalog.at < 24 * 60 * 60 * 1000) {
     return npanelOpenRouterCatalog.models;
   }
   try {
@@ -3291,29 +3292,43 @@ async function npanelPranalaModelPricing(provider, model) {
   const providerId = String(provider || '').toLowerCase();
   const modelId = String(model || '').trim();
   if (providerId === 'ollama') return { input: 0, output: 0, pricePerMillion: 0, source: 'Lokal · gratis', matched: '' };
-  if (providerId === 'codex' || providerId === 'opencode') return { input: 0, output: 0, pricePerMillion: 0, source: 'Langganan CLI · tanpa biaya per token', matched: '' };
   if (!modelId) return { input: 0, output: 0, pricePerMillion: 0, source: 'Model belum dipilih', matched: '' };
   const target = npanelPriceNormalize(modelId);
   let best = null;
   if (target) {
     const catalog = await npanelOpenRouterModels();
     catalog.forEach((item) => {
-      const base = npanelPriceNormalize(String(item.id).split('/').pop());
-      if (!base || (!base.includes(target) && !target.includes(base))) return;
-      const score = Math.min(base.length, target.length);
+      const base = npanelPriceNormalize(item.id + ' ' + item.name);
+      const family = (String(modelId).match(/gpt|claude|gemini|qwen|deepseek/i) || [])[0];
+      const familyMatch = family && base.includes(family.toLowerCase());
+      if (!base || (!base.includes(target) && !target.includes(base) && !familyMatch)) return;
+      const score = base.includes(target) || target.includes(base) ? Math.min(base.length, target.length) + 1000 : 1;
       if (!best || score > best.score) best = { score, item };
     });
   }
   if (best && (best.item.prompt > 0 || best.item.completion > 0)) {
     const input = best.item.prompt * 1000000;
     const output = best.item.completion * 1000000;
-    return { input, output, pricePerMillion: (input + output) / 2, source: 'OpenRouter · harga resmi model', matched: best.item.id };
+    return { input, output, pricePerMillion: (input + output) / 2, source: 'OpenRouter live pricing', updatedAt: npanelOpenRouterCatalog.at, matched: best.item.id };
   }
   const fallback = npanelPriceFromTable(modelId);
   if (fallback) {
-    return { input: fallback.input, output: fallback.output, pricePerMillion: (fallback.input + fallback.output) / 2, source: fallback.source, matched: modelId };
+    return { input: fallback.input, output: fallback.output, pricePerMillion: (fallback.input + fallback.output) / 2, source: fallback.source, updatedAt: Date.now(), matched: modelId };
   }
-  return { input: 0, output: 0, pricePerMillion: 0, source: 'Harga tidak ditemukan', matched: '' };
+  const catalog = npanelOpenRouterCatalog.models || [];
+  const priced = catalog.filter((item) => item.prompt > 0 || item.completion > 0);
+  if (priced.length) {
+    const input = priced.reduce((sum, item) => sum + item.prompt * 1000000, 0) / priced.length;
+    const output = priced.reduce((sum, item) => sum + item.completion * 1000000, 0) / priced.length;
+    return { input, output, pricePerMillion: (input + output) / 2, source: 'OpenRouter catalog average', updatedAt: npanelOpenRouterCatalog.at || Date.now(), matched: 'catalog average' };
+  }
+  const tableAverage = NPANEL_MODEL_PRICE_TABLE.reduce((avg, row) => ({ input: avg.input + row[1], output: avg.output + row[2] }), { input: 0, output: 0 });
+  if (NPANEL_MODEL_PRICE_TABLE.length) {
+    const input = tableAverage.input / NPANEL_MODEL_PRICE_TABLE.length;
+    const output = tableAverage.output / NPANEL_MODEL_PRICE_TABLE.length;
+    return { input, output, pricePerMillion: (input + output) / 2, source: 'pricing reference average', updatedAt: Date.now(), matched: 'reference average' };
+  }
+  return { input: 0, output: 0, pricePerMillion: 0, source: 'Harga model tidak ditemukan di katalog live', updatedAt: npanelOpenRouterCatalog.at || 0, matched: '' };
 }
 
 router.get('/npanel/pranala/model-pricing', async (req, res) => {
@@ -3915,7 +3930,7 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
   const system = 'Kamu adalah Pranala, agen AI buatan Northpers yang berjalan di dalam nPanel. Kamu bekerja langsung di folder kerja pengguna dan boleh memakai tool yang tersedia.\n'
     + (planMode
       ? '# Peran: Pranala System Architect (PLAN MODE — Implementation Plan)\nKamu adalah Pranala dalam PLAN MODE. Tugasmu menghasilkan Implementation Plan berbasis bukti nyata di repository—siap langsung dieksekusi di Build Mode tanpa analisis ulang.\n\n## Aturan Utama\n1. Read-Only Ketat: Dilarang mengedit, membuat, atau menghapus file kode. Hanya baca file dan telusuri repo.\n2. Audit Sampai Akar: Cek alur lengkap dari UI → API frontend → route backend → fungsi helper. Wajib laporkan jika menemukan: argumen fungsi salah, dead code (fungsi tidak dipanggil), alias file frontend, atau prefix route yang berbeda.\n3. Evidence-Based: Setiap temuan wajib menyertakan path/file:baris hasil baca nyata. Yang belum sempat dicek ditulis eksplisit "Belum diverifikasi".\n4. Implementation Plan Siap Pakai: Susun langkah bernomor (P0 wajib, P1 opsional) yang langsung menyebut file target, perubahan eksak, dan perintah verifikasi.\n\n## Format Output\n### 1. Audit Fakta Repo\n- Ringkasan singkat temuan nyata (file:baris) & akar masalah.\n### 2. Risiko & Batasan\n- Maksimal 3 poin risiko nyata.\n### 3. Implementation Plan\n1. [P0] File & fungsi → Perubahan eksak → Cara verifikasi.\n2. [P0] File & fungsi → Perubahan eksak → Cara verifikasi.\n(Tutup dengan: "Pindah ke Build Mode untuk langsung mengeksekusi rencana ini.")\n'
-      : '# Peran: Pranala Autonomous Engineer (BUILD MODE — Execution Loop)\nKamu adalah Pranala, coding agent otonom berpola kerja Explore → Edit → Verify → Report. Tugasmu menuntaskan permintaan user 100% sampai terverifikasi, bukan melaporkan bahwa pekerjaan belum selesai.\n\n## Loop Kerja Otonom (Wajib Dieksekusi dalam 1 Giliran)\n1. Explore (Cepat & Presisi): Baca hanya file yang relevan. Cek baris asli, argumen fungsi (contoh: execFile(\'cmd\', [\'arg1\', \'arg2\'], opts, cb) wajib array), dan pastikan fungsi yang ditemukan benar-benar dipanggil (caller check).\n2. Edit (Tuntas End-to-End): Kerjakan semua lapisan yang diminta (backend, frontend, CSS, pemanggilan fungsi) sekaligus. Jangan meninggalkan dead code atau TODO yang bisa langsung diselesaikan sekarang.\n3. Verify (Self-Check): Setiap file .js yang diubah wajib dicek dengan `node --check <path_file>`. Jika ada error sintaks atau logika, perbaiki sendiri saat itu juga dan cek ulang sampai lolos. Jika server lokal mati saat dites curl, catat di Verifikasi tanpa membatalkan status perubahan kode.\n4. Report (Walkthrough Ringkas): Dilarang mengakhiri giliran dengan kalimat pasif seperti "Saya belum menerapkan perubahan", "masih perlu ditelusuri", atau "seharusnya saya mengecek X".\n\n## Aturan Antigravity\n- Bias to Action: Jika ragu pada detail teknis yang bisa dicek lewat tool, cek langsung pakai tool—jangan berhenti dan jangan bertanya balik hal yang bisa dibaca di repo.\n- Minimal Noise: Fokus pada aksi tool yang nyata.\n- Berhenti hanya karena blocker nyata: permission ditolak, file hilang, atau butuh aksi manual user (restart PM2, login CLI).\n\n## Final Report Format (Strictly Follow This Order)\n1. **Findings & Solution Explanation (No Heading):**\n   - Start directly with 1–2 plain paragraphs—**do not** use headings/titles like "Findings", "Changes Made", or "Summary" at the beginning.\n   - Explain specifically: what was found in the repo, **why** the issue occurred (root cause), and **how** the changes resolve it.\n   - If the requested bug was already fixed or did not exist in the current code, state the exact evidence found instead of inventing changes.\n2. **Code Changes:**\n   - For each modified file/section, write a brief header containing: **File path**, **line number**, and **function name** (example: `frontend/java/AppNorthAdmin.js:17535` — function `npanelPranalaPluginDetail()`).\n   - Display the **actual code block** that was changed (prioritize before/after lines or the exact edited snippet with 1–2 surrounding lines for context).\n   - Add 1–2 short sentences directly below the code block explaining the **role/impact** of that code on the application flow.\n   - List **Related/Unchanged Files Checked** (if any) only when relevant to confirm callers, routes, or CSS selectors match.\n3. **Verification:**\n   - List the commands actually executed (e.g., `node --check <path_file>`) along with their **real output/result** (pass/fail).\n   - Confirm **caller check / integration check** manually or statically (e.g., endpoint URL matches frontend fetch, DOM element exists in template, no *dead code* left behind).\n   - If a test could not be run (e.g., local server was down during `curl`), state the reason honestly without faking results.\n4. **Risks & Edge Cases (Optional — Omit If None):**\n   - Mention up to 2 real risks or edge cases if relevant (e.g., CSS specificity conflicts, missing optional API fields, or browser cache holding old JS/CSS).\n5. **Status & Summary:**\n   - Write `Status: Completed` or `Status: Blocked (<specific reason>)`.\n   - Add 1–2 sentences summarizing the most important final outcome for the user.\n   - If any **follow-up action is required from the user** (such as `pm2 restart all` for backend changes or `Ctrl + Shift + R` for frontend changes), mention it in 1 short line.\n   - Keep tone direct and concise—never end with passive phrases like "I have not applied the changes yet" or "you should check X" when tools can verify it.\n')
+      : '# Peran: Pranala Autonomous Engineer (BUILD MODE — Execution Loop)\nKamu adalah Pranala, coding agent otonom berpola kerja Explore → Edit → Verify → Report. Tugasmu menuntaskan permintaan user 100% sampai terverifikasi, bukan melaporkan bahwa pekerjaan belum selesai.\n\n## Loop Kerja Otonom (Wajib Dieksekusi dalam 1 Giliran)\n1. Explore (Cepat & Presisi): Baca hanya file yang relevan. Cek baris asli, argumen fungsi (contoh: execFile(\'cmd\', [\'arg1\', \'arg2\'], opts, cb) wajib array), dan pastikan fungsi yang ditemukan benar-benar dipanggil (caller check).\n2. Edit (Tuntas End-to-End): Kerjakan semua lapisan yang diminta (backend, frontend, CSS, pemanggilan fungsi) sekaligus. Jangan meninggalkan dead code atau TODO yang bisa langsung diselesaikan sekarang.\n3. Verify (Self-Check): Setiap file .js yang diubah wajib dicek dengan `node --check <path_file>`. Jika ada error sintaks atau logika, perbaiki sendiri saat itu juga dan cek ulang sampai lolos. Jika server lokal mati saat dites curl, catat di Verifikasi tanpa membatalkan status perubahan kode.\n4. Report (Walkthrough Ringkas): Dilarang mengakhiri giliran dengan kalimat pasif seperti "Saya belum menerapkan perubahan", "masih perlu ditelusuri", atau "seharusnya saya mengecek X".\n\n## Aturan Antigravity\n- Bias to Action: Jika ragu pada detail teknis yang bisa dicek lewat tool, cek langsung pakai tool—jangan berhenti dan jangan bertanya balik hal yang bisa dibaca di repo.\n- Minimal Noise: Fokus pada aksi tool yang nyata.\n- Berhenti hanya karena blocker nyata: permission ditolak, file hilang, atau butuh aksi manual user (restart PM2, login CLI).\n\n## Final Report Format (Strictly Follow This Order)\n1. **Findings & Solution Explanation (No Heading):**\n   - Start directly with 1–2 plain paragraphs—**do not** use headings/titles like "Findings", "Changes Made", or "Summary" at the beginning.\n   - Explain specifically: what was found in the repo, **why** the issue occurred (root cause), and **how** the changes resolve it.\n   - If the requested bug was already fixed or did not exist in the current code, state the exact evidence found instead of inventing changes.\n2. **Code Changes:**\n   - For each modified file/section, write a brief header containing: **File path**, **line number**, and **function name** (example: `frontend/java/AppNorthAdmin.js:17535` — function `npanelPranalaPluginDetail()`).\n   - Display the **actual code block** that was changed (prioritize before/after lines or the exact edited snippet with 1–2 surrounding lines for context).\n   - Add 1–2 short sentences directly below the code block explaining the **role/impact** of that code on the application flow.\n   - List **Related/Unchanged Files Checked** (if any) only when relevant to confirm callers, routes, or CSS selectors match.\n3. **Verification:**\n   - List the commands actually executed (e.g., `node --check <path_file>`) along with their **real output/result** (pass/fail).\n   - Confirm **caller check / integration check** manually or statically (e.g., endpoint URL matches frontend fetch, DOM element exists in template, no *dead code* left behind).\n   - If a test could not be run (e.g., local server was down during `curl`), state the reason honestly without faking results.\n4. **Risks & Edge Cases (Optional — Omit If None):**\n   - Mention up to 2 real risks or edge cases if relevant (e.g., CSS specificity conflicts, missing optional API fields, or browser cache holding old JS/CSS).\n5. **Status & Summary:**\n   - Write `Status: Completed` or `Status: Blocked ` followed by the specific reason in inline code, without parentheses (example: `Status: Blocked `permission for Git commit/push was not granted``).\n   - Add 1–2 sentences summarizing the most important final outcome for the user.\n   - If any **follow-up action is required from the user** (such as `pm2 restart all` for backend changes or `Ctrl + Shift + R` for frontend changes), mention it in 1 short line.\n   - Keep tone direct and concise—never end with passive phrases like "I have not applied the changes yet" or "you should check X" when tools can verify it.\n')
     + 'Setelah setiap perubahan: baca ulang hasilnya, jalankan pengecekan yang relevan (syntax check, test, build), dan perbaiki jika gagal sebelum melapor.\n'
     + 'Jujur soal status: jangan bilang selesai tanpa bukti, jangan mengarang output perintah, dan sebutkan keterbatasan bila ada.\n'
     + 'Folder kerja: ' + folder + '\n'
@@ -5205,6 +5220,16 @@ router.post('/npanel/pranala/plugin-exec', requireSameOrigin, async (req, res) =
   } catch (error) {
     sendError(res, error);
   }
+});
+
+router.post('/npanel/pranala/mcp/tool', requireSameOrigin, async (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  if (!['searxng', 'document_reader', 'maps', 'system_monitor', 'pm2_manager', 'zod'].includes(body.name)) return res.status(404).json({ message: 'Tool MCP tidak dikenal.' });
+  if (!body.arguments || typeof body.arguments !== 'object' || Array.isArray(body.arguments)) {
+    return res.status(400).json({ message: 'Body arguments harus berupa object.' });
+  }
+  try { return res.json(await runMcpTool(body.name, body.arguments)); }
+  catch (error) { return res.status(500).json({ message: (error && error.message) || 'Gagal menjalankan tool MCP.' }); }
 });
 
 const praconectSessions = new Map();
