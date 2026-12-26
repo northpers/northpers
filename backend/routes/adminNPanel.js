@@ -15,6 +15,7 @@ const npanelOps = require('../services/northpersNPanelOps');
 const npanelApps = require('../services/northpersNPanelApps');
 const npanelGitcorn = require('../services/northpersNPanelGitcorn');
 const { runMcpTool } = require('../services/pranalaMcpServer');
+const { injectPranalaIdentity } = require('../services/pranalaIdentity');
 const {
   normalizeDomain,
   normalizeDomainPayload,
@@ -39,12 +40,9 @@ const { requireSameOrigin } = require('../utils/sameOrigin');
 
 let NPANEL_BACKEND_PKG = {};
 try { NPANEL_BACKEND_PKG = require('../package.json'); } catch (_) {}
-let NPANEL_FRONTEND_PKG = {};
-try { NPANEL_FRONTEND_PKG = require('../../frontend/package.json'); } catch (_) {}
-
 function npanelVersionInfo() {
   const npanelVersion = String(NPANEL_BACKEND_PKG.version || process.env.NPANEL_VERSION || '0.0.0');
-  const pranalaVersion = String(process.env.NPANEL_PRANALA_VERSION || NPANEL_FRONTEND_PKG.version || npanelVersion);
+  const pranalaVersion = String(process.env.NPANEL_PRANALA_VERSION || '1.10 · 25B');
   return { npanelVersion, pranalaVersion, nodeVersion: process.version };
 }
 
@@ -2284,7 +2282,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
     + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia), jelas, dan langsung ke inti. '
     + 'Gunakan paragraf pendek dan daftar bila membantu. Hindari heading markdown yang berat.';
   if (isPrdRequest) {
-    systemPrompt += '\n\nMode Create PRD:\nKamu adalah Product Manager & Software Architect senior.\nBuat PRD (Product Requirements Document) yang lengkap, jelas, dan rapi dalam format Markdown.\n\nATURAN:\n1. Tulis dalam bahasa Indonesia yang natural dan mudah dipahami.\n2. Jelaskan alasan singkat di setiap bagian penting agar pembaca paham konteksnya.\n3. Jangan mengulang bagian atau judul yang sama.\n4. Tidak perlu membuat flowchart atau diagram Mermaid.\n\nSTRUKTUR:\n## Pengantar\n## 1. Tujuan & Metrik Keberhasilan (KPI)\n## 2. Alur Pengguna (User Flow)\n## 3. Kebutuhan Fungsional & Non-Fungsional\n## 4. Arsitektur Data & Spesifikasi API\n## 5. Contoh Kode Implementasi\n## 6. Kriteria Penerimaan & Risiko';
+    systemPrompt += '\n\nMode Create PRD:\nKamu adalah Product Manager & Software Architect senior. Hasilkan PRD lengkap sebagai Markdown langsung di respons chat agar pengguna dapat mengunduhnya. Jangan membuat atau menyimpan file di server/workspace dan jangan mengklaim file sudah disimpan. Jangan membungkus dokumen dalam code fence.\n\nATURAN:\n1. Tulis dalam bahasa Indonesia yang natural dan mudah dipahami.\n2. Jelaskan alasan singkat di setiap bagian penting agar pembaca paham konteksnya.\n3. Jangan mengulang bagian atau judul yang sama.\n4. Tidak perlu membuat flowchart atau diagram Mermaid.\n\nSTRUKTUR:\n## Pengantar\n## 1. Tujuan & Metrik Keberhasilan (KPI)\n## 2. Alur Pengguna (User Flow)\n## 3. Kebutuhan Fungsional & Non-Fungsional\n## 4. Arsitektur Data & Spesifikasi API\n## 5. Contoh Kode Implementasi\n## 6. Kriteria Penerimaan & Risiko\n\nSetelah blok dokumen PRD selesai, tulis tepat satu baris `<!-- PRD-EXPLANATION -->` sebagai pemisah di luar dokumen PRD, lalu berikan penjelasan terperinci di bawahnya yang membahas ringkasan tujuan dan ruang lingkup, poin utama beserta alasan alur pengguna, prioritas fitur/MVP dan asumsi, serta rekomendasi langkah berikutnya. Jangan masukkan pemisah atau penjelasan ini ke dalam dokumen PRD.';
   }
   systemPrompt += '\n\nAturan penggunaan plugin aktif: Saat pengguna meminta menggunakan plugin aktif, jika ada plugin aktif yang relevan dengan tugas (misalnya GitHub CLI untuk repo/commit/push/PR, SearXNG untuk pencarian web, Document Reader untuk file dokumen), WAJIB panggil tool plugin tersebut. Jika memang tidak ada plugin aktif yang cocok dengan tugas, jelaskan secara singkat plugin apa yang aktif dan kenapa tugas tetap dikerjakan dengan tool lokal—tanpa terdengar menolak.'
     + (conversationSummary ? '\n\nRingkasan percakapan sebelumnya:\n' + conversationSummary : '')
@@ -2323,7 +2321,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        messages: [{ role: 'system', content: systemPrompt }, ...modelMessages],
+        messages: injectPranalaIdentity(modelMessages, systemPrompt),
         stream: true,
         keep_alive: '30m',
         ...(structuredSchema ? { format: structuredSchema } : {}),
@@ -3955,11 +3953,13 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
   const requestedMaxSteps = Number(body.maxSteps);
   const maxSteps = Number.isFinite(requestedMaxSteps) ? Math.min(24, Math.max(1, Math.round(requestedMaxSteps))) : 18;
   const allowWrite = body.allowWrite !== false;
+  const isPrdMode = String(body.mode || '').toLowerCase() === 'prd';
   const allowExec = body.allowExec !== false;
-  const toolPermissions = body.toolPermissions && typeof body.toolPermissions === 'object' && !Array.isArray(body.toolPermissions) ? body.toolPermissions : {};
+  const toolPermissions = { ...(body.toolPermissions && typeof body.toolPermissions === 'object' && !Array.isArray(body.toolPermissions) ? body.toolPermissions : {}) };
+  if (isPrdMode) toolPermissions.write_file = 'deny';
   const allowFallback = body.allowFallback !== false;
   const agentToolOptions = {
-    allowWrite,
+    allowWrite: allowWrite && !isPrdMode,
     allowExec,
     toolPermissions,
     allowedFolders: Array.isArray(body.__allowedFolders) ? body.__allowedFolders : [],
@@ -3986,10 +3986,13 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
     + 'Folder kerja: ' + folder + '\n'
     + 'Aturan: selalu pakai path relatif terhadap folder kerja, jangan keluar folder, baca file sebelum mengubahnya, dan jelaskan secara singkat apa yang kamu lakukan.\n'
     + 'Setelah tugas selesai, rangkum hasilnya dalam bahasa Indonesia. Jangan mengarang isi file atau hasil perintah.\n'
+    + (isPrdMode ? '\nMode Create PRD: hasilkan dokumen PRD lengkap langsung sebagai Markdown di respons chat, tanpa code fence pembungkus. Jangan membuat, menulis, atau menyimpan file ke workspace/server dan jangan mengklaim file sudah disimpan. Setelah blok dokumen PRD selesai, tulis tepat satu baris `<!-- PRD-EXPLANATION -->` sebagai pemisah di luar dokumen PRD, lalu berikan penjelasan terperinci di bawahnya yang membahas ringkasan tujuan dan ruang lingkup, poin utama beserta alasan alur pengguna, prioritas fitur/MVP dan asumsi, serta rekomendasi langkah berikutnya. Jangan masukkan pemisah atau penjelasan ini ke dalam dokumen PRD.\n' : '')
     + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia).'
     + (extraInstructions ? '\n\nInstruksi tambahan dari pengguna:\n' + extraInstructions : '');
 
-  const convo = messages.slice();
+  const injectedMessages = injectPranalaIdentity(messages, system);
+  const providerSystem = injectedMessages[0].content;
+  const convo = injectedMessages;
   res.status(200);
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -4004,7 +4007,7 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
     usedTokens += tokens;
     send({ type: 'usage', tokens: usedTokens, limit: NPANEL_AGENT_TOKEN_BUDGET });
   };
-  const codexPrompt = () => npanelAgentCodexPrompt(messages, system);
+  const codexPrompt = () => npanelAgentCodexPrompt(messages, providerSystem);
   send({ type: 'usage', tokens: 0, limit: NPANEL_AGENT_TOKEN_BUDGET });
   try {
     if (cfg.provider === 'codex') {
@@ -4017,19 +4020,20 @@ router.post('/npanel/pranala/agent', requireSameOrigin, async (req, res) => {
       const opencodePrompt = smallTalk
         ? 'Kamu adalah Pranala, asisten AI buatan Northpers di dalam nPanel. Pengguna hanya menyapa atau mengobrol singkat. Balas ramah dan singkat dalam bahasa Indonesia. Jangan menjalankan perintah, jangan membaca atau mengubah file, dan jangan memakai tool apa pun.'
         : codexPrompt();
+      const promptWithIdentity = injectPranalaIdentity([], opencodePrompt)[0].content;
       const requestedAgent = String((req.body && req.body.agentMode) || '').toLowerCase();
       const explicitAgent = requestedAgent === 'plan' || requestedAgent === 'build' ? requestedAgent : '';
       const agentForRun = explicitAgent || (smallTalk ? '' : npanelAgentOpencodeAgent(messages[messages.length - 1].content));
-      await npanelAgentRunOpencode(folder, opencodePrompt, cfg.variant, send, smallTalk && !explicitAgent, cfg.model, agentForRun);
+      await npanelAgentRunOpencode(folder, promptWithIdentity, cfg.variant, send, smallTalk && !explicitAgent, cfg.model, agentForRun);
       send({ type: 'done', provider: 'opencode', model: cfg.model, folder, durationMs: Date.now() - started });
       return;
     }
     try {
     for (let step = 0; step < maxSteps; step++) {
       const result = cfg.provider === 'anthropic'
-        ? await npanelAgentCallAnthropic(cfg, convo, system, planMode, agentToolOptions)
+        ? await npanelAgentCallAnthropic(cfg, convo.slice(1), providerSystem, planMode, agentToolOptions)
         : cfg.provider === 'gemini'
-          ? await npanelAgentCallGemini(cfg, convo, system, planMode, agentToolOptions)
+          ? await npanelAgentCallGemini(cfg, convo.slice(1), providerSystem, planMode, agentToolOptions)
           : await npanelAgentCallOpenAI(cfg, convo, planMode, agentToolOptions);
       reportUsage(result.usage);
       if (result.text) send({ type: 'delta', text: result.text });

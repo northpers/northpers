@@ -9123,6 +9123,13 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-setting-field{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%}'
     + '#npanel-screen #npanel-main .np-pr-setting-field>label,#npanel-screen #npanel-main .np-pr-setting-label{font-size:12px;font-weight:600;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-setting-help{margin:0;font-size:11px;line-height:1.45;color:var(--npdash-tertiary)}'
+    + '#npanel-screen #npanel-main .np-pr-theme-switch{display:inline-flex;align-items:center;gap:10px;min-height:32px;padding:0;border:0;background:transparent;color:var(--npdash-text);font:inherit;cursor:pointer}'
+    + '#npanel-screen #npanel-main .np-pr-theme-slider{position:relative;width:42px;height:24px;flex:0 0 42px;border:1px solid var(--npdash-border-strong);border-radius:999px;background:var(--npdash-fill-strong);transition:background .18s ease,border-color .18s ease}'
+    + '#npanel-screen #npanel-main .np-pr-theme-slider::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s ease}'
+    + '#npanel-screen #npanel-main .np-pr-theme-switch[aria-checked="true"] .np-pr-theme-slider{background:var(--npdash-blue);border-color:var(--npdash-blue)}'
+    + '#npanel-screen #npanel-main .np-pr-theme-switch[aria-checked="true"] .np-pr-theme-slider::after{transform:translateX(18px)}'
+    + '#npanel-screen #npanel-main .np-pr-theme-text{min-width:38px;font-size:12px;font-weight:600;color:var(--npdash-text)}'
+    + '#npanel-screen #npanel-main .np-pr-theme-switch:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:3px;border-radius:4px}'
     + '#npanel-screen #npanel-main .np-pr-codex-box{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px;border:1px solid var(--npdash-hairline);border-radius:8px;background:var(--npdash-bg)}'
     + '#npanel-screen #npanel-main .np-pr-codex-box .np-pr-setting-help{margin:0}'
     + '#npanel-screen #npanel-main .np-pr-codex-link{font-size:12px;font-weight:600;color:var(--npdash-blue);word-break:break-all}'
@@ -9230,10 +9237,10 @@ function npanelShellMarkup() {
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-status-skeleton{animation:none}}'
     + '#npanel-screen #npanel-main .np-pr-switch{display:flex;align-items:center;gap:10px;cursor:pointer}'
     + '#npanel-screen #npanel-main .np-pr-switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}'
-    + '#npanel-screen #npanel-main .np-pr-switch-track{position:relative;width:36px;height:22px;flex:0 0 36px;border-radius:99px;background:var(--npdash-track);transition:background .15s ease}'
-    + '#npanel-screen #npanel-main .np-pr-switch-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .15s ease}'
-    + '#npanel-screen #npanel-main .np-pr-switch input:checked+.np-pr-switch-track{background:var(--npdash-blue-fill)}'
-    + '#npanel-screen #npanel-main .np-pr-switch input:checked+.np-pr-switch-track .np-pr-switch-thumb{transform:translateX(14px)}'
+    + '#npanel-screen #npanel-main .np-pr-switch-track{position:relative;width:42px;height:24px;flex:0 0 42px;border:1px solid var(--npdash-border-strong);border-radius:999px;background:var(--npdash-fill-strong);transition:background .18s ease,border-color .18s ease}'
+    + '#npanel-screen #npanel-main .np-pr-switch-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s ease}'
+    + '#npanel-screen #npanel-main .np-pr-switch input:checked+.np-pr-switch-track{background:var(--npdash-blue);border-color:var(--npdash-blue)}'
+    + '#npanel-screen #npanel-main .np-pr-switch input:checked+.np-pr-switch-track .np-pr-switch-thumb{transform:translateX(18px)}'
     + '#npanel-screen #npanel-main .np-pr-switch input:focus-visible+.np-pr-switch-track{outline:2px solid var(--npdash-blue);outline-offset:2px}'
     + '#npanel-screen #npanel-main .np-pr-switch-copy{display:flex;flex-direction:column;gap:1px;min-width:0}'
     + '#npanel-screen #npanel-main .np-pr-switch-copy strong{font-size:12px;font-weight:600;color:var(--npdash-text)}'
@@ -9538,10 +9545,24 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-messages strong.np-pr-ai-name{font-size:13.5px}'
     + '#npanel-screen #npanel-main .np-pr-messages :not(pre) > code:not(.np-pr-agent-code-line){color:#1D1D1F;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;background:#7676801A;padding:1px 5px}'
     + '#npanel-screen #npanel-main .np-pr-text pre{margin:8px 0;padding:12px 13px;border-radius:10px;background:#7676801a;border:1px solid var(--npdash-hairline);overflow:auto;font-size:12px;line-height:1.55}'
+    + '#npanel-screen #npanel-main .np-pr-text pre{scrollbar-width:none}'
+    + '#npanel-screen #npanel-main .np-pr-text pre::-webkit-scrollbar{height:0px}'
+    + '#npanel-screen #npanel-main .np-pr-text pre:hover{scrollbar-width:thin;scrollbar-color:rgba(100,116,139,.45) transparent}'
+    + '#npanel-screen #npanel-main .np-pr-text pre:hover::-webkit-scrollbar{height:6px}'
+    + '#npanel-screen #npanel-main .np-pr-text pre:hover::-webkit-scrollbar-thumb{border-radius:9999px;background:rgba(100,116,139,.45)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text pre:hover{scrollbar-color:rgba(255,255,255,.28) transparent}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text pre:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28)}'
     + '#npanel-screen #npanel-main .np-pr-messages .np-pr-code-wrap{position:relative;margin:8px 0}'
-    + '#npanel-screen #npanel-main .np-pr-messages pre{position:relative}'
-    + '#npanel-screen #npanel-main .np-pr-messages .np-pr-code-tooltip{position:absolute;top:8px;left:8px;right:auto;bottom:auto;z-index:9999;opacity:0;pointer-events:none;transition:opacity .15s ease;padding:4px 7px;border:0;box-shadow:none;border-radius:6px;background:#ffffff;color:var(--npdash-secondary);font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}'
-    + '#npanel-screen #npanel-main .np-pr-messages pre:hover .np-pr-code-tooltip{opacity:1}'
+    + '#npanel-screen #npanel-main .np-pr-code-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--npdash-hairline);border-bottom:0;border-radius:9px 9px 0 0;background:#f3f3f5;color:var(--npdash-secondary);font-size:11px}'
+    + '#npanel-screen #npanel-main .np-pr-code-lang{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}'
+    + '#npanel-screen #npanel-main .np-pr-code-actions{display:flex;align-items:center;gap:0}'
+    + '#npanel-screen #npanel-main .np-pr-code-actions button{width:22px;height:26px!important;min-height:26px!important;padding:0;display:grid;place-items:center;border:1px solid transparent!important;border-radius:5px!important;background:transparent;color:var(--npdash-secondary);opacity:.7;cursor:pointer}'
+    + '#npanel-screen #npanel-main .np-pr-code-actions button:hover,#npanel-screen #npanel-main .np-pr-code-actions button:focus-visible{opacity:1;background:var(--npdash-fill);outline:none}'
+    + '#npanel-screen #npanel-main .np-pr-code-actions img{width:18px;height:18px;display:block;object-fit:contain;pointer-events:none}'
+    + '#npanel-screen #npanel-main .np-pr-text .np-pr-code-wrap pre{margin:0;padding:12px 13px;border-radius:0 0 9px 9px;border-top:0}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-code-header{background:#2c2c2e;border-color:#444;color:#f5f5f7}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-code-actions button{border-color:transparent!important;color:#f5f5f7}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-code-actions img[src*="id=tWt9XCfjK1WM"],html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-code-actions img[src*="id=pNYOTp5DinZ3"]{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-text pre code{padding:0;background:transparent;font-size:12px;white-space:pre}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-code-wrap{position:relative;margin:8px 0}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-code-wrap pre{margin:0;padding-right:34px}'
@@ -9646,6 +9667,8 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-table th,#npanel-screen #npanel-main .np-pr-text .np-pr-table td{padding:7px 9px;border-bottom:1px solid var(--npdash-hairline);text-align:left;vertical-align:top}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-table th{background:var(--npdash-fill);font-weight:600;color:var(--npdash-text);white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-table tr:last-child td{border-bottom:0}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap tr:hover,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap tbody tr:hover,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap tr:hover td,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap tr:hover th{background:rgba(255,255,255,.06)!important;background-color:rgba(255,255,255,.06)!important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap th,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-table-wrap td,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text pre .np-code-punct,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-send.is-mic,html[data-theme="dark"] #npanel-screen .np-pr-gh-tooltip{color:#ffffff!important}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-quote{margin:8px 0;padding:8px 11px;border:1px solid var(--npdash-hairline);border-radius:8px;color:var(--npdash-secondary);display:block;white-space:normal;overflow-wrap:anywhere}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-hr{margin:14px 0;border:0;border-top:1px solid var(--npdash-hairline)}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-link{color:#1a73e8;text-decoration:none;border:0;border-radius:0;cursor:pointer;overflow-wrap:anywhere}'
@@ -9664,13 +9687,23 @@ function npanelShellMarkup() {
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-link-url{background:rgba(10,132,255,.22)}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-md-tag{padding:1px 6px;border-radius:5px;background:#7676801a;color:var(--npdash-text);font-weight:500;font-family:monospace !important;font-size:12px !important}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-tag{background:#7676801a}'
-    + '#npanel-screen #npanel-main .np-pr-prd-document{position:relative !important;margin:12px 0;padding:10px 16px 16px !important;background:#7676801a;border:1px solid #d1d5db;border-radius:8px;max-height:460px;overflow-y:auto;overflow-x:auto}'
-    + '#npanel-screen #npanel-main .np-pr-prd-copy{position:sticky !important;top:0 !important;float:right !important;z-index:10 !important;display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-6px -4px 0 0 !important;padding:0;border:1px solid #d1d5db;border-radius:5px;background:#7676801a;color:#334155;cursor:pointer;font-size:11px}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document{position:relative !important;margin:6px 0;padding:0 !important;background:#7676801a;border:1px solid #d1d5db;border-radius:8px;max-height:460px;overflow-y:auto;overflow-x:auto;scrollbar-width:none}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document::-webkit-scrollbar{width:0;height:0}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document:hover{scrollbar-width:thin}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document:hover::-webkit-scrollbar{width:6px;height:6px}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document:hover::-webkit-scrollbar-thumb{background:rgba(107,114,128,.55);border-radius:6px}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document:hover::-webkit-scrollbar-thumb:hover{background:rgba(75,85,99,.75)}'
+    + '#npanel-screen #npanel-main .np-pr-prd-header{position:sticky;top:0;z-index:20;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;white-space:nowrap;height:50px;margin:0;padding:10px 16px;background:#f3f4f6;border-top-left-radius:7px;border-top-right-radius:7px}'
+    + '#npanel-screen #npanel-main .np-pr-prd-header-label{min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--npdash-secondary)}'
+    + '#npanel-screen #npanel-main .np-pr-prd-actions{position:sticky;right:0;display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;background:#f3f4f6}'
+    + '#npanel-screen #npanel-main .np-pr-prd-copy{position:static !important;float:none !important;z-index:10 !important;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;height:30px;flex-shrink:0;margin:0 !important;padding:0 8px;border:1px solid #d1d5db;border-radius:5px;background:#7676801a;color:#334155;cursor:pointer;font-size:11px;white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-prd-copy img{width:14px;height:14px;display:block;object-fit:contain;pointer-events:none}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-copy img{filter:brightness(0) invert(1)}'
-    + '#npanel-screen #npanel-main .np-pr-prd-source{background:transparent !important;border:none !important;border-radius:0 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1f2937}'
+    + '#npanel-screen #npanel-main .np-pr-prd-source{background:transparent !important;border:none !important;border-radius:0 !important;padding:10px 16px 16px !important;margin:0 !important;box-shadow:none !important;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1f2937}'
+    + '#npanel-screen #npanel-main .np-pr-prd-explanation{margin-top:12px}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-edit-input,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-messages :not(pre) > code:not(.np-pr-agent-code-line),html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text pre,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-path,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-link-label,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-tag,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-document,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-copy{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important;color:#ffffff!important}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-source,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-document pre.np-pr-prd-source,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-document{background:#27272a !important;background-color:#27272a !important;color:#ffffff !important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-header,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-actions{background:#27272a !important}'
     + '#npanel-screen #npanel-main .np-pr-prd-skeleton{height:180px;border-radius:5px;background:linear-gradient(100deg,#e5e7eb 20%,#f8fafc 40%,#e5e7eb 60%);background-size:200% 100%;animation:npPrdShimmer 1.4s linear infinite}'
     + '@keyframes npPrdShimmer{to{background-position:-200% 0}}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-quote-line{margin:2px 0}'
@@ -10058,7 +10091,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-usage-chart,#npanel-screen #npanel-main .np-pr-tool-list{border:1px solid var(--pr-border);border-radius:8px;background:var(--pr-subtle)}'
     + '#npanel-screen #npanel-main .np-pr-prompt-item{border:1px solid var(--pr-border);border-radius:8px;background:var(--pr-subtle)}'
     + '#npanel-screen #npanel-main .np-pr-settings-empty{border:1px dashed var(--pr-border-strong);border-radius:8px;background:var(--pr-subtle);color:var(--pr-text-2)}'
-    + '#npanel-screen #npanel-main .np-pr-settings-foot{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--pr-border)}'
+    + '#npanel-screen #npanel-main .np-pr-settings-foot{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--pr-border);border-radius:0!important}'
     + '#npanel-screen #npanel-main .np-pr-settings-note{flex:1 1 260px;max-width:540px;font-size:11.5px;line-height:1.55;color:var(--pr-text-2)}'
     + '#npanel-screen #npanel-main .np-pr-settings-page .np-pr-settings-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
     + '#npanel-screen #npanel-main .np-pr-settings-page .np-pr-status-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;padding:0;border:0!important;border-radius:0!important;background:none!important}'
@@ -13429,7 +13462,7 @@ var NPANEL_PRANALA_MODE_PROMPTS = {
     + 'Jika nama file, bahasa, atau kebutuhan isi belum jelas, tanyakan singkat terlebih dahulu. '
     + 'Jika sudah jelas, sebutkan nama file yang disarankan, lalu tampilkan isi file lengkap dalam satu blok kode dengan penanda bahasa yang tepat. '
     + 'Jangan memotong isi file dan jangan menaruh penjelasan panjang di dalam blok kode. Setelah blok kode, beri langkah singkat cara menyimpan atau memakai file.',
-  prd: 'Kamu adalah Product Manager & Software Architect senior.\nBuat PRD (Product Requirements Document) yang mendalam, jelas, dan rapi dalam format Markdown.\n\nATURAN:\n1. Tulis dalam bahasa Indonesia yang natural dan mudah dipahami.\n2. Jelaskan alasan singkat di setiap bagian penting agar pembaca paham konteksnya.\n3. Jangan mengulang bagian atau judul yang sama.\n4. Tidak perlu membuat flowchart atau diagram Mermaid.\n5. Pada User Flow, jelaskan langkah pengguna dan respons sistem secara detail.\n\nSTRUKTUR:\n## Pengantar\n## 1. Tujuan & Metrik Keberhasilan (KPI)\n## 2. Alur Pengguna (User Flow)\n## 3. Kebutuhan Fungsional & Non-Fungsional\n## 4. Arsitektur Data & Spesifikasi API\n## 5. Contoh Kode Implementasi\n## 6. Kriteria Penerimaan & Risiko',
+  prd: 'Kamu adalah Product Manager & Software Architect senior.\nBuat PRD (Product Requirements Document) yang mendalam, jelas, dan rapi sebagai dokumen Markdown lengkap yang ditampilkan langsung di respons chat agar dapat diunduh pengguna. Jangan membuat atau menyimpan file di server/workspace dan jangan mengklaim file telah disimpan.\n\nATURAN:\n1. Tulis dalam bahasa Indonesia yang natural dan mudah dipahami.\n2. Jelaskan alasan singkat di setiap bagian penting agar pembaca paham konteksnya.\n3. Jangan mengulang bagian atau judul yang sama.\n4. Tidak perlu membuat flowchart atau diagram Mermaid.\n5. Pada User Flow, jelaskan langkah pengguna dan respons sistem secara detail.\n6. Keluarkan seluruh dokumen Markdown, tanpa membungkus dokumen dalam code fence.\n\nSTRUKTUR:\n## Pengantar\n## 1. Tujuan & Metrik Keberhasilan (KPI)\n## 2. Alur Pengguna (User Flow)\n## 3. Kebutuhan Fungsional & Non-Fungsional\n## 4. Arsitektur Data & Spesifikasi API\n## 5. Contoh Kode Implementasi\n## 6. Kriteria Penerimaan & Risiko',
   plugin: 'Mode sesi: Plugin. Kamu adalah ahli pembuatan plugin, extension, dan integrasi. '
     + 'Sebelum menulis kode, pastikan target platform, API/SDK, bahasa, entry point, dan manifest yang dipakai; jika belum jelas, tanyakan singkat. '
     + 'Ikuti kontrak API resmi platform dan jangan mengarang nama fungsi atau endpoint. '
@@ -14801,8 +14834,10 @@ function npanelPranalaFormat(text) {
         }
       }
       var diagram = isDiagram(block.code);
-      out.push('<div class="np-pr-code-wrap">'
-        + '<button type="button" class="np-pr-code-copy" title="Salin kode" aria-label="Salin kode" onclick="npanelPranalaCopyCode(this)"><img src="https://img.icons8.com/?size=100&amp;id=pNYOTp5DinZ3&amp;format=png&amp;color=000000" alt="" width="12" height="12" loading="lazy" decoding="async"></button>'
+      var codeLang = npanelPranalaCodeLanguage(block.lang);
+      out.push('<div class="np-pr-code-wrap"><div class="np-pr-code-header"><span class="np-pr-code-lang">' + npanelHref(codeLang.label) + '</span><span class="np-pr-code-actions">'
+        + '<button type="button" title="Download" aria-label="Download" onclick="npanelPranalaDownloadCode(this,\'' + codeLang.ext + '\')"><img src="https://img.icons8.com/?size=100&amp;id=tWt9XCfjK1WM&amp;format=png&amp;color=000000" alt="" width="14" height="14"></button>'
+        + '<button type="button" title="Copy" aria-label="Copy" onclick="npanelPranalaCopyCode(this)"><img src="https://img.icons8.com/?size=100&amp;id=pNYOTp5DinZ3&amp;format=png&amp;color=000000" alt="" width="14" height="14"></button></span></div>'
         + '<pre' + (diagram ? ' class="np-pr-diagram"' : '') + '><code' + (!diagram && block.lang ? ' class="language-' + npanelHref(block.lang) + '"' : '') + '>'
           + (diagram ? npanelHref(block.code) : npanelHighlightCode(block.code, block.lang)) + '</code></pre>'
       + '</div>');
@@ -15000,6 +15035,13 @@ function npanelPranalaOpenSource(url, title) {
 
 function npanelPranalaStatusLabel(message) {
   if (!message) return 'Preparing';
+  if (message.streaming && (message.mode === 'prd' || message.prdPath)) {
+    var elapsedMs = Math.max(0, Date.now() - Number(message.streamStartedAt || message.at || Date.now()));
+    if (elapsedMs < 3000) return 'Analyzing product idea...';
+    if (elapsedMs < 7000) return 'Structuring product requirements...';
+    if (elapsedMs < 14000) return 'Writing PRD sections...';
+    return 'Finalizing PRD document...';
+  }
   if (message.status) return String(message.status).slice(0, 120);
   if (message.reasoningActive) return 'Thinking';
   if (message.searchActive) return 'Searching';
@@ -15218,9 +15260,25 @@ function npanelPranalaCopyCommand(button) {
 }
 
 function npanelPranalaCopyCode(button) {
-  var wrap = button && button.parentElement;
+  var wrap = button && button.closest ? button.closest('.np-pr-code-wrap,.np-pr-lib-example-wrap') : button && button.parentElement;
   var code = wrap ? wrap.querySelector('pre code') : null;
   npanelPranalaCopyText(code ? code.textContent : '', button, 'Kode disalin.', 'Gagal menyalin kode.');
+}
+
+function npanelPranalaCodeLanguage(language) {
+  var key = String(language || '').toLowerCase();
+  var formats = { js: ['JavaScript','js'], javascript: ['JavaScript','js'], bash: ['Bash','sh'], sh: ['Bash','sh'], html: ['HTML','html'], xml: ['HTML','html'], css: ['CSS','css'], json: ['JSON','json'], py: ['Python','py'], python: ['Python','py'], text: ['Text','txt'], plaintext: ['Text','txt'], 'plain text': ['Text','txt'] };
+  var format = formats[key];
+  if (format) return { label: format[0], ext: format[1] };
+  if (!key) return { label: 'Text', ext: 'txt' };
+  return { label: key.charAt(0).toUpperCase() + key.slice(1), ext: /^[a-z0-9]+$/.test(key) ? key : 'txt' };
+}
+
+function npanelPranalaDownloadCode(button, extension) {
+  var wrap = button && button.closest ? button.closest('.np-pr-code-wrap') : button && button.parentElement && button.parentElement.parentElement;
+  var code = wrap ? wrap.querySelector('pre code') : null;
+  if (!code) return;
+  npanelPranalaDownload('code.' + (String(extension || 'txt').replace(/[^a-z0-9]/gi, '') || 'txt'), code.textContent, 'text/plain;charset=utf-8');
 }
 
 function npanelPranalaIsPluginTool(name) {
@@ -15452,49 +15510,43 @@ function npanelPranalaMessageHtml(message, index) {
   var summaryMatch = content.match(/(^|\n)(#{1,4}\s*Ringkasan\b[\s\S]*)$/i);
   var mainContent = summaryMatch ? prdMarkdown.slice(0, summaryMatch.index + (summaryMatch[1] ? summaryMatch[1].length : 0)) : prdMarkdown;
   var summaryContent = summaryMatch ? summaryMatch[2] : '';
+  var isPrdMode = message.mode === 'prd' || !!message.prdPath;
   var body = mainContent ? npanelPranalaFormat(mainContent) : '';
-  if (message.mode === 'prd' || message.prdPath) {
-    var fullPrd = String(message.prdContent || message.fileContent || '');
-    var prdPath = String(message.prdPath || '');
-    if (!prdPath) {
-      var prdPathMatch = String(message.content || '').match(/(?:\.np-pr-path[^>]*>|\/home\/hostinesia\/northline\/)[^\s<>"']*?\.md\b/i);
-      if (prdPathMatch) prdPath = prdPathMatch[0].replace(/^.*?>/, '').replace(/[),.;]+$/, '');
+  if (isPrdMode && !message.streaming) {
+    var fullPrd = String(message.prdContent || message.fileContent || content || '');
+    var explanationMarker = '<!-- PRD-EXPLANATION -->';
+    var explanationIndex = fullPrd.indexOf(explanationMarker);
+    var prdExplanation = explanationIndex >= 0 ? fullPrd.slice(explanationIndex + explanationMarker.length).trim() : '';
+    if (explanationIndex >= 0) fullPrd = fullPrd.slice(0, explanationIndex).trimEnd();
+    if (fullPrd && message.prdRevealPending === undefined) {
+      message.prdRevealPending = true;
+      setTimeout(function() {
+        message.prdRevealPending = false;
+        npanelPranalaRenderChat({ scroll: false });
+      }, 420);
     }
-    if (!fullPrd && prdPath && !message._prdFetching && !message._prdLoaded) {
-      message._prdFetching = true;
-      fetch('/api/admin/npanel/pranala/prd-file?path=' + encodeURIComponent(prdPath), { credentials: 'same-origin' })
-        .then(function(response) { return response.json(); })
-        .then(function(result) {
-          if (result && result.ok && typeof result.content === 'string') {
-            message.prdContent = result.content;
-            message._prdLoaded = true;
-          }
-        })
-        .catch(function() {})
-        .then(function() {
-          message._prdFetching = false;
-          npanelPranalaRenderChat({ scroll: false });
-        });
-    }
+    body = '';
     var escapedPrd = npanelHref(fullPrd);
     var copyIcon = '<img src="https://img.icons8.com/?size=100&amp;id=pNYOTp5DinZ3&amp;format=png&amp;color=000000" alt="" width="14" height="14" loading="lazy" decoding="async">';
-    body += '<div class="np-pr-prd-document">' + (fullPrd ? '<button type="button" class="np-pr-prd-copy" title="Copy PRD" aria-label="Copy PRD" onclick="npanelPranalaCopyText(this.nextElementSibling.textContent,this,\'PRD disalin\',\'Gagal menyalin PRD\')">' + copyIcon + '</button><pre class="np-pr-prd-source">' + escapedPrd + '</pre>' : '<div class="np-pr-prd-skeleton" aria-label="Memuat isi PRD"></div>') + '</div>';
+    var downloadIcon = '<img src="https://img.icons8.com/?size=100&amp;id=tWt9XCfjK1WM&amp;format=png&amp;color=000000" alt="" width="14" height="14" loading="lazy" decoding="async">';
+    var prdTitle = String((fullPrd.match(/^#\s+(.+)$/m) || [])[1] || 'PRD').trim();
+    body += '<div class="np-pr-prd-document">' + (message.prdRevealPending ? '<div class="np-pr-prd-skeleton" role="status" aria-label="Memuat dokumen PRD"></div>' : (fullPrd ? '<div class="np-pr-prd-header"><span class="np-pr-prd-header-label">' + npanelHref(prdTitle) + ' · Markdown</span><span class="np-pr-prd-actions"><button type="button" class="np-pr-prd-copy" title="Copy PRD" aria-label="Copy PRD" onclick="npanelPranalaCopyText(this.parentElement.parentElement.parentElement.querySelector(\'.np-pr-prd-source\').textContent,this,\'PRD disalin\',\'Gagal menyalin PRD\')">' + copyIcon + ' Copy</button><button type="button" class="np-pr-prd-copy" title="Download PRD .md" aria-label="Download PRD .md" onclick="npanelPranalaDownloadPrd(this)">' + downloadIcon + ' Download .md</button></span></div><pre class="np-pr-prd-source">' + escapedPrd + '</pre>' : '')) + '</div>';
+    if (prdExplanation && !message.prdRevealPending) body += '<div class="np-pr-prd-explanation">' + npanelPranalaFormat(prdExplanation) + '</div>';
   }
   body = body.replace(/<pre(\s[^>]*)?><code([^>]*)>([\s\S]*?)<\/code><\/pre>/g, function(full, preAttrs, codeAttrs, codeHtml, offset, source) {
     if (/np-pr-agent-code-line/.test(codeAttrs || '')) return full;
+    var priorHeader = source.lastIndexOf('np-pr-code-header', offset);
+    var priorWrap = source.lastIndexOf('np-pr-code-wrap', offset);
+    if (priorHeader > priorWrap) return full;
     var langMatch = String(codeAttrs || '').match(/language-([\w+#.-]+)/i);
-    var lang = langMatch ? langMatch[1].toLowerCase() : 'Plain Text';
-    var labels = { js: 'JavaScript', javascript: 'JavaScript', css: 'CSS', html: 'HTML', sh: 'Bash', bash: 'Bash', json: 'JSON' };
-    lang = labels[lang] || (lang === 'Plain Text' ? lang : lang.toUpperCase());
-    var lines = (codeHtml.match(/\n/g) || []).length + 1;
-    var before = source.slice(0, offset).replace(/<[^>]*>/g, ' ');
-    var loc = before.match(/[\w./-]+:\d+\s*$/);
-    var tip = lang + ' · ' + lines + (lines === 1 ? ' line' : ' lines') + (loc ? ' · ' + loc[0].trim() : '');
-    return '<div class="np-pr-code-wrap"><pre' + (preAttrs || '') + '><span class="np-pr-code-tooltip">' + npanelHref(tip) + '</span><code' + (codeAttrs || '') + '>' + codeHtml + '</code></pre></div>';
+    var codeLang = npanelPranalaCodeLanguage(langMatch ? langMatch[1] : '');
+    return '<div class="np-pr-code-wrap"><div class="np-pr-code-header"><span class="np-pr-code-lang">' + npanelHref(codeLang.label) + '</span><span class="np-pr-code-actions">'
+      + '<button type="button" title="Download" aria-label="Download" onclick="npanelPranalaDownloadCode(this,\'' + codeLang.ext + '\')"><img src="https://img.icons8.com/?size=100&amp;id=tWt9XCfjK1WM&amp;format=png&amp;color=000000" alt="" width="14" height="14"></button>'
+      + '<button type="button" title="Copy" aria-label="Copy" onclick="npanelPranalaCopyCode(this)"><img src="https://img.icons8.com/?size=100&amp;id=pNYOTp5DinZ3&amp;format=png&amp;color=000000" alt="" width="14" height="14"></button></span></div><pre' + (preAttrs || '') + '><code' + (codeAttrs || '') + '>' + codeHtml + '</code></pre></div>';
   });
-  if (sourcesHtml && summaryContent) body += sourcesHtml;
-  if (summaryContent) body += npanelPranalaFormat(summaryContent);
-  if (sourcesHtml && !summaryContent) body += sourcesHtml;
+  if (sourcesHtml && summaryContent && !isPrdMode) body += sourcesHtml;
+  if (summaryContent && !isPrdMode) body += npanelPranalaFormat(summaryContent);
+  if (sourcesHtml && (!summaryContent || isPrdMode)) body += sourcesHtml;
   if (mermaidBlocks.length) {
     var diagram = mermaidBlocks[0];
     body += '<style>.np-pr-mermaid-box{margin:20px 0;border:1px solid #e2e8f0;border-radius:0!important;overflow:hidden;background:#fff;color:#0f172a;box-shadow:none}.np-pr-mermaid-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;color:#0f172a;border-bottom:1px solid #e2e8f0;border-radius:0!important}.np-pr-mermaid-head strong{font-size:14px;color:#0f172a}.np-pr-mermaid-head button,.np-pr-download-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d1d5db;border-radius:0;background:#f3f4f6;color:#111827;padding:8px 11px;cursor:pointer}.np-pr-file-badge{display:inline-flex;align-items:center;background:transparent;border:none;padding:0;color:#2563eb;font-size:11px;font-weight:700;line-height:1.2}.np-pr-file-badge-svg,.np-pr-file-badge-md{background:transparent;border:none;padding:0;color:#2563eb}.np-pr-mermaid-canvas{min-height:320px;max-height:720px;overflow:auto;padding:32px;background-color:#fff;background-image:radial-gradient(#e2e8f0 1px,transparent 1px);background-size:20px 20px;border-radius:0!important}.np-pr-mermaid-canvas svg{display:block;width:max-content;min-width:100%;height:auto;max-width:none;border-radius:0!important}.np-pr-mermaid-canvas .node rect,.np-pr-mermaid-canvas .node polygon,.np-pr-mermaid-canvas .node circle{fill:#fff;stroke:#cbd5e1;stroke-width:1px;rx:0}.np-pr-mermaid-canvas .nodeLabel,.np-pr-mermaid-canvas .label{color:#0f172a;fill:#0f172a}.np-pr-mermaid-canvas .edgePath path{stroke:#64748b;stroke-width:1.5px;stroke-linecap:round}.np-pr-mermaid-canvas marker path{fill:#64748b}.np-pr-mermaid-canvas .cluster rect{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1px;rx:0}.np-pr-mermaid-canvas .cluster-label,.np-pr-mermaid-canvas .cluster-label span{color:#0f172a!important;fill:#0f172a!important}</style><div class="np-pr-mermaid-box" data-mermaid="' + npanelHref(diagram) + '"><div class="np-pr-mermaid-head"><strong>Canvas Flowchart</strong><button type="button" onclick="npanelPranalaDownloadFlowchart(this)">Download Flowchart <span class="np-pr-file-badge np-pr-file-badge-svg">.SVG</span></button></div><div class="np-pr-mermaid-canvas" role="img" aria-label="Diagram alur PRD"></div></div>';
@@ -15511,6 +15563,21 @@ function npanelPranalaMessageHtml(message, index) {
       + '<div class="np-pr-msg-actions is-assistant">' + npanelPranalaMsgActionHtml('copy', msgIndex) + '</div>'
     + '</div>'
   + '</div>';
+}
+
+function npanelPranalaDownloadPrd(button) {
+  var documentBox = button && button.closest('.np-pr-prd-document');
+  var source = documentBox && documentBox.querySelector('.np-pr-prd-source');
+  if (!source) return;
+  var markdown = source.textContent || '';
+  var heading = markdown.match(/^#\s+(.+)$/m);
+  var slug = String(heading ? heading[1] : 'PRD').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  var url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+  var link = document.createElement('a');
+  link.href = url;
+  link.download = (slug || 'PRD') + '.md';
+  link.click();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 0);
 }
 
 function npanelPranalaDownloadFlowchart(button) {
@@ -19644,8 +19711,6 @@ function npanelPranalaApplyAppearance() {
       if (currentMode !== theme) {
         theme = currentMode;
         npanelPranalaState.theme = theme;
-        var themeSelect = document.getElementById('np-pr-setting-theme');
-        if (themeSelect && themeSelect.value !== theme) themeSelect.value = theme;
       }
     }
     if (typeof npanelThemeSet === 'function' && (theme === 'light' || theme === 'dark')) {
@@ -21632,7 +21697,7 @@ function npanelPranalaAppearanceSectionHtml() {
   var width = npanelPranalaClampSidebarWidth(npanelPranalaState.sidebarWidth);
   var size = Math.round(npanelPranalaClampNumber(npanelPranalaState.fontSize, 11, 18, 13));
   return npanelPranalaSettingsCardHtml('appearance', 'Tampilan', 'Tema, lebar sidebar, ukuran font, dan mode kompak.',
-    npanelPranalaField('theme', { type: 'select', label: 'Tema', options: [['system', 'Ikuti sistem'], ['light', 'Terang'], ['dark', 'Gelap']], onchange: 'npanelPranalaThemeChange(this.value)' })
+    '<div class="np-pr-setting-field"><span class="np-pr-setting-label">Tema</span><button type="button" id="np-pr-theme-toggle" class="np-pr-theme-switch" role="switch" aria-checked="false" aria-label="Tema Dark atau Light" onclick="npanelPranalaThemeToggle()"><span class="np-pr-theme-slider" aria-hidden="true"></span><span id="np-pr-theme-text" class="np-pr-theme-text">Light</span></button></div>'
     + '<div class="np-pr-setting-field"><label for="np-pr-setting-sidebarwidth">Lebar sidebar</label>'
       + '<input type="range" id="np-pr-setting-sidebarwidth" class="np-pr-setting-range" min="180" max="520" step="4" value="' + width + '" oninput="npanelPranalaSetSidebarWidth(this.value)" onchange="npanelPranalaSaveSettings()" aria-describedby="np-pr-setting-sidebarwidth-help">'
       + '<div class="np-pr-setting-range-row"><span class="np-pr-setting-help" id="np-pr-setting-sidebarwidth-help">Bisa diubah, batas 180 sampai 520 piksel.</span><span class="np-pr-setting-range-val" id="np-pr-setting-sidebarwidth-value">' + width + ' px</span></div>'
@@ -21644,6 +21709,21 @@ function npanelPranalaAppearanceSectionHtml() {
     + npanelPranalaToggle('compactMode', 'Memadatkan jarak antar elemen.')
     + '<p class="np-pr-setting-help">Kurangi animasi, kontras tinggi, dan focus ring diatur di seksi Aksesibilitas.</p>'
   );
+}
+
+function npanelPranalaSyncThemeToggle() {
+  var toggle = document.getElementById('np-pr-theme-toggle');
+  if (!toggle) return;
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
+  var label = document.getElementById('np-pr-theme-text');
+  if (label) label.textContent = isDark ? 'Dark' : 'Light';
+}
+
+function npanelPranalaThemeToggle() {
+  var isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+  npanelPranalaThemeChange(isDark ? 'dark' : 'light');
+  npanelPranalaSyncThemeToggle();
 }
 
 function npanelPranalaNotificationsSectionHtml() {
@@ -21792,6 +21872,7 @@ function npanelPranalaSettingsInfoHtml(key) {
 function npanelPranalaSettingsHooks() {
   if (npanelPranalaState.view !== 'settings') return;
   npanelPranalaApplyAppearance();
+  npanelPranalaSyncThemeToggle();
   npanelPranalaSetSaveStatus(npanelPranalaState.saveStatus || 'saved', npanelPranalaState.saveMessage || '');
   npanelPranalaSyncModelUi();
   npanelPranalaSyncSettingsNav();
@@ -23740,6 +23821,7 @@ async function npanelPranalaStreamReply(chat, options) {
     if (agentMode) {
       payload = {
         messages: history,
+        mode: mode,
         summary: String(chat.summary || ''),
         provider: npanelPranalaState.provider,
         apiKey: npanelPranalaState.apiKey,
