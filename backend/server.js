@@ -127,6 +127,31 @@ const adminFileManagerRoutes = require("./routes/adminFileManager");
 const adminTechStackRoutes = require("./routes/adminTechStack");
 const adminSecurityRoutes = require("./routes/adminSecurity");
 const adminNPanelRoutes = require("./routes/adminNPanel");
+const { adminAuth } = require("./routes/admin");
+const npanelAuth = async (req, res, next) => {
+  const bearer = String(req.headers.authorization || '');
+  let cookieToken = req.cookies?.npanel_jwt || '';
+  if (!cookieToken && req.headers.cookie) {
+    const cookieMatch = String(req.headers.cookie).match(/(?:^|;\s*)npanel_jwt=([^;]*)/);
+    if (cookieMatch) {
+      try { cookieToken = decodeURIComponent(cookieMatch[1]); } catch (_) { cookieToken = cookieMatch[1]; }
+    }
+  }
+  const token = cookieToken || (bearer.startsWith('Bearer ') ? bearer.slice(7) : '');
+  const unauthorized = () => req.path === '/npanel' || req.originalUrl.split('?')[0] === '/npanel'
+    ? res.redirect('/npanel/login') : res.status(401).json({ success: false, message: 'Unauthorized' });
+  if (!token) { console.warn('[npanelAuth]', 'token cookie/header tidak ditemukan'); return unauthorized(); }
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const [users] = await db.execute('SELECT id, username, role, auth_version FROM user_northline WHERE id = ?', [decoded.id]);
+    const user = users[0];
+    if (!user) { console.warn('[npanelAuth]', 'user JWT tidak ditemukan'); return unauthorized(); }
+    if (user.role !== 'admin') { console.warn('[npanelAuth]', 'role bukan admin'); return unauthorized(); }
+    if (Number(decoded.authVersion || 0) !== Number(user.auth_version || 0)) { console.warn('[npanelAuth]', 'authVersion JWT/DB tidak cocok'); return unauthorized(); }
+    req.user = user;
+    return next();
+  } catch (error) { console.warn('[npanelAuth]', error && error.name === 'TokenExpiredError' ? 'JWT kedaluwarsa' : (error && error.message) || 'verifikasi JWT gagal'); return unauthorized(); }
+};
 const adminDiscoveryRoutes = require("./routes/adminDiscovery");
 const npanelSettingsService = require("./services/npanelSettings");
 const adminDockerRoutes = require("./routes/adminDocker");
@@ -516,7 +541,7 @@ app.use('/api/admin', (req, res, next) => {
 
 // Discovery, system settings, and first-run onboarding. Mounted before the
 // generic nPanel catch-all so its dedicated routes win.
-app.use("/api/admin/npanel", adminDiscoveryRoutes);
+app.use("/api/admin/npanel", npanelAuth, adminDiscoveryRoutes);
 
 app.use("/api/admin", (req, res, next) => {
   if (!isNpanelApiPath(req.path)) return next();
@@ -645,6 +670,38 @@ app.use(
     },
   }),
 );
+
+app.post('/api/npanel/login', async (req, res) => {
+  try {
+    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+    const username = String(req.body?.username || '').trim();
+    const password = String(req.body?.password || '');
+    if (!username || !password) return res.status(400).json({ success: false, message: 'Username dan password wajib diisi.' });
+    const [users] = await db.execute('SELECT id, username, role, password, auth_version FROM user_northline WHERE username = ? LIMIT 1', [username]);
+    const user = users[0];
+    if (!user || user.role !== 'admin' || !await bcrypt.compare(password, user.password)) {
+      return res.status(401).json({ success: false, message: 'Kredensial tidak valid.' });
+    }
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role, authVersion: user.auth_version || 0 }, JWT_SECRET, { expiresIn: '1d' });
+    res.cookie('npanel_jwt', token, { httpOnly: true, sameSite: 'lax', path: '/', secure: isHttps, maxAge: 86400000 });
+    return res.json({ success: true, user: { id: user.id, username: user.username, role: user.role } });
+  } catch (error) { console.error('[nPanel login]', error); return res.status(500).json({ success: false, message: 'Login gagal.' }); }
+});
+app.post('/api/npanel/logout', (req, res) => { const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https'; res.clearCookie('npanel_jwt', { httpOnly: true, sameSite: 'lax', path: '/', secure: isHttps }); return res.json({ success: true }); });
+app.get('/api/npanel/me', npanelAuth, (req, res) => res.json({ success: true, user: { id: req.user.id, username: req.user.username, role: req.user.role } }));
+app.get('/npanel/login', (req, res) => res.sendFile(path.join(__dirname, '../frontend/npanel-login.html')));
+app.get('/npanel', npanelAuth, (req, res) => {
+  const file = path.join(__dirname, '../frontend/AppNorthAdmin.html');
+  fs.readFile(file, 'utf8', (error, html) => {
+    if (error) return res.status(500).send('Gagal memuat nPanel.');
+    const standaloneFlag = '<script>window.__NPANEL_STANDALONE__ = true; if (window.__NPANEL_STANDALONE__ === true || window.location.pathname === \'/npanel\') document.documentElement.classList.add(\'np-npanel-boot\');</script>';
+    const output = /<head\b[^>]*>/i.test(html)
+      ? html.replace(/<head\b[^>]*>/i, (head) => head + standaloneFlag)
+      : standaloneFlag + html;
+    res.setHeader('Cache-Control', 'no-store');
+    return res.type('html').send(output);
+  });
+});
 
 app.use(express.static(path.join(__dirname, "../frontend/public"), {
   extensions: ["html"],

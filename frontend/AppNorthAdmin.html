@@ -1775,9 +1775,10 @@
         } catch (_) {}
       })();
     </script>
-    <style>html.np-npanel-boot body>*:not(script):not(style):not(link){visibility:hidden!important}</style>
+    <style>html.np-npanel-boot body>*:not(#npanel-standalone-root):not(script):not(style):not(link){display:none!important}html.np-npanel-boot #npanel-standalone-root{display:block!important;min-height:100vh}</style>
   </head>
   <body>
+    <div id="npanel-standalone-root" style="display:none"></div>
     <div
       class="sidebar-overlay"
       id="sidebar-overlay"
@@ -2058,7 +2059,7 @@
             />
           </button>
           <div class="nav-group-content">
-            <a href="#" data-page="domain-manager"
+            <a href="/npanel" target="_blank" rel="noopener" data-page="domain-manager"
               ><img
                 src="https://img.icons8.com/sf-regular/50/grid.png"
               /><span>nPanel</span></a
@@ -2275,7 +2276,7 @@
     />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="/java/AppNorthAdmin.js?v=nladmin-chat-shimmer-20261225"></script>
+    <script src="/java/AppNorthAdmin.js?v=nladmin-chat-shimmer-20261226"></script>
     <script src="/java/AppNorthnPanel.js"></script>
     <script src="/java/npanel/nPanelAppHealthCheck.js"></script>
     <script src="/java/npanel/nPanelAppNotifications.js"></script>

@@ -467,20 +467,39 @@ function autoOpenNavGroup(page) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  var standaloneNpanel = window.__NPANEL_STANDALONE__ === true || window.location.pathname === '/npanel';
+  function openStandaloneNpanel() {
+    var standaloneRoot = document.getElementById('npanel-standalone-root');
+    if (!standaloneRoot) return;
+    standaloneRoot.style.display = 'block';
+    standaloneRoot.innerHTML = npanelThemeTransform(npanelShellMarkup());
+    npanelOpen(true);
+    var bootRoot = document.documentElement;
+    if (bootRoot && bootRoot.classList) bootRoot.classList.remove('np-npanel-boot');
+  }
   try {
     socket.emit('join_admin');
-    const me = await api('/api/auth/me');
+    const me = await api(standaloneNpanel ? '/api/npanel/me' : '/api/auth/me');
+    if (standaloneNpanel && (!me.success || !me.user)) {
+      window.location.href = '/npanel/login';
+      return;
+    }
     if (!me.success || !me.user) {
-      window.location.href = '/AppNorthAuthAdmin';
-      return;
+      if (!standaloneNpanel) {
+        window.location.href = '/AppNorthAuthAdmin';
+        return;
+      }
     }
-    const roleCheck = await api('/api/admin/dashboard');
+    const roleCheck = standaloneNpanel ? { success: true } : await api('/api/admin/dashboard');
     if (!roleCheck.success) {
-      window.location.href = '/AppNorthAuthAdmin';
-      return;
+      if (!standaloneNpanel) {
+        window.location.href = '/AppNorthAuthAdmin';
+        return;
+      }
     }
-    adminUser = me.user;
-    document.getElementById('admin-name').textContent = me.user.name || me.user.username;
+    adminUser = me.user || null;
+    var adminName = document.getElementById('admin-name');
+    if (adminName && me.user) adminName.textContent = me.user.name || me.user.username;
     var logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) logoutBtn.addEventListener('click', function (ev) { ev.preventDefault(); logout(); });
     document.addEventListener('click', function (ev) {
@@ -498,7 +517,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.location.hash = getNpanelHash(npanelModule);
       }
     }
-    if (hashPage && hashPage !== currentPage) {
+    if (standaloneNpanel) {
+      openStandaloneNpanel();
+    } else if (hashPage && hashPage !== currentPage) {
       currentPage = hashPage;
       restoreActiveSidebar(hashPage);
       var content = document.getElementById('page-content');
@@ -542,12 +563,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (hashPage !== 'server' && serverRefreshInterval) { clearInterval(serverRefreshInterval); serverRefreshInterval = null; }
       updateTitle(hashPage);
     } else {
-      navTo('dashboard');
+      var startupHash = String(window.location.hash || '');
+      if (/^#npanel-/i.test(startupHash)) {
+        currentPage = 'domain-manager';
+        restoreActiveSidebar('domain-manager');
+        var npanelContent = document.getElementById('page-content');
+        if (npanelContent) {
+          npanelContent.innerHTML = googleLoader();
+          renderDomainManager(npanelContent);
+        }
+      } else {
+        navTo('dashboard');
+      }
     }
     fetchServerIP();
     npanelOnboardingMaybeShow();
   } catch (e) {
-    window.location.href = '/AppNorthAuthAdmin';
+    if (standaloneNpanel) {
+      window.location.href = '/npanel/login';
+    } else {
+      window.location.href = '/AppNorthAuthAdmin';
+    }
   }
 });
 
@@ -561,8 +597,21 @@ window.addEventListener('hashchange', () => {
 document.getElementById('sidebar-nav').addEventListener('click', function (e) {
   const a = e.target.closest('a[data-page]');
   if (!a) return;
+  if (a.dataset.page === 'domain-manager' && a.target === '_blank') return;
   e.preventDefault();
   const page = a.dataset.page;
+  if (page === 'domain-manager') {
+    currentPage = 'domain-manager';
+    npanelModule = npanelModule || 'dashboard';
+    window.location.hash = getNpanelHash(npanelModule);
+    updateTitle('domain-manager');
+    var npanelContent = document.getElementById('page-content');
+    if (npanelContent) {
+      npanelContent.innerHTML = googleLoader();
+      renderDomainManager(npanelContent);
+    }
+    return;
+  }
   window.location.hash = getPageHash(page);
 });
 
@@ -581,6 +630,9 @@ if (rightSidebarNav) {
 }
 
 function navTo(page) {
+  if (page === 'dashboard' && (window.__NPANEL_STANDALONE__ === true || window.location.pathname === '/npanel')) {
+    page = 'domain-manager';
+  }
   if (page.startsWith('db-')) {
     var dbTabMap = { 'db-overview': 'overview', 'db-users': 'users', 'db-tables': 'data', 'db-query': 'sql' };
     dbMgr.tab = dbTabMap[page] || 'overview';
@@ -7214,6 +7266,9 @@ function npanelThemeCycle() {
 }
 
 function npanelThemeSyncUi() {
+  var box = document.getElementById('npanel-shell');
+  if (!box) return;
+  if (!box) return;
   var mode = npanelThemeState.mode || 'system';
   var btn = document.getElementById('np-theme-toggle');
   var icon = document.getElementById('np-theme-toggle-icon');
@@ -7230,6 +7285,7 @@ function npanelThemeSyncUi() {
         : 'https://img.icons8.com/?size=100&id=c0DKfx1fatjh&format=png&color=' + (isDark ? 'ffffff' : '000000'));
   }
   npanelPranalaEnhanceCode();
+  npanelPranalaRenderMermaid(box);
 }
 
 function npanelThemeTerminalTheme() {
@@ -7424,6 +7480,7 @@ function npanelShellMarkup() {
     + '.np-titlebar-nav .np-quick-menu-items button{padding:7px 9px;border-radius:4px;color:#1d1d1f;font-size:12px}'
     + '.np-titlebar-nav .np-quick-menu-items button:hover{background:#e9e9eb;color:#1d1d1f}'
     + '.np-titlebar-nav .np-quick-menu-items .np-menu-section{margin:4px 0;padding:5px 9px 3px;border-top:1px solid #e5e5e7;border-radius:0!important;color:#6e6e73;font-size:10px;font-weight:700}'
+    + 'html[data-theme="dark"] img[src*="id=12599"]{filter:brightness(0) invert(1)}'
     + '#npanel-screen .np-workspace.np-dash-mode .np-topbar-dashboard-menu .np-quick-menu[hidden]{display:none!important}'
     + '#npanel-screen .np-workspace.np-dash-mode .np-topbar-dashboard-menu-more{display:inline-flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px!important;min-height:32px!important;padding:0;border:0;border-radius:8px!important;background:transparent;color:var(--npdash-text);cursor:pointer}'
     + '#npanel-screen .np-workspace.np-dash-mode .np-topbar-dashboard-menu-more:hover{background:var(--npdash-fill);color:var(--npdash-text)}'
@@ -7437,6 +7494,7 @@ function npanelShellMarkup() {
     + '.np-theme-toggle:hover{border-color:#d1d5db}'
     + '.np-theme-toggle:focus{outline:none;box-shadow:none}'
     + '.np-theme-toggle img{width:15px;height:15px;display:block;object-fit:contain}'
+    + 'html[data-theme="dark"] #np-theme-toggle-icon{filter:brightness(0) invert(1)}'
     + '.np-theme-toggle[data-mode="dark"]{border-color:#DF414F}'
     + '.np-search-field-icon{width:16px;height:16px;flex:0 0 auto;display:block;color:#6b7280}'
     + '.np-search-nav{display:flex;align-items:center;gap:5px;flex:0 0 auto;color:#6b7280}'
@@ -8588,15 +8646,16 @@ function npanelShellMarkup() {
     + '#npanel-domain-modal{--npset-bg:#f2f2f7;--npset-card:#ffffff;--npset-toolbar:rgba(246,246,248,.94);--npset-text:#1d1d1f;--npset-secondary:#6e6e73;--npset-tertiary:#6e6e73;--npset-hairline:rgba(60,60,67,.16);--npset-control-border:rgba(60,60,67,.26);--npset-blue:#0071e3;--npset-blue-hover:#0066cc;--npset-link:#0066cc;--npset-on-accent:#ffffff;--npset-red:#c9271f;--npset-red-hover:#b2221b;--npset-green:#1f7a35;--npset-green-hover:#19662c;--npset-fill:rgba(118,118,128,.1);--npset-fill-text:#55555b;--npset-row-hover:rgba(0,0,0,.035);--npset-input-bg:#ffffff;--npset-btn-bg:#ffffff;--npset-btn-hover:#f4f4f6;--npset-btn-active:#e8e8ed;--npset-warning-bg:#fff4dd;--npset-warning-border:#f0c56a;--npset-warning-text:#7a4a00;--npset-danger-bg:#fdecec;--npset-danger-border:#f0b4b0;--npset-danger-text:#9b1c1c;--npset-success-bg:#eaf7ee;--npset-success-border:#a8dabb;--npset-success-text:#1b5e2f;--npset-info-bg:#e6f2ff;--npset-info-border:#b7d7fb;--npset-info-text:#0057b8;--npset-ring:rgba(0,113,227,.32);--npset-shadow:0 30px 80px rgba(0,0,0,.32),0 10px 26px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.16)}'
     + 'html[data-theme="dark"] #npanel-domain-modal{--npset-bg:#1e1e1e;--npset-card:#2c2c2e;--npset-toolbar:rgba(42,42,44,.94);--npset-text:#f5f5f7;--npset-secondary:#98989d;--npset-tertiary:#98989d;--npset-hairline:rgba(255,255,255,.12);--npset-control-border:rgba(255,255,255,.22);--npset-blue:#0071e3;--npset-blue-hover:#0066cc;--npset-link:#64d2ff;--npset-on-accent:#ffffff;--npset-red:#d70015;--npset-red-hover:#b30012;--npset-green:#1f7a35;--npset-green-hover:#19662c;--npset-fill:rgba(118,118,128,.24);--npset-fill-text:#b4b4ba;--npset-row-hover:rgba(255,255,255,.045);--npset-input-bg:#1c1c1e;--npset-btn-bg:#3a3a3c;--npset-btn-hover:#48484a;--npset-btn-active:#545458;--npset-warning-bg:#3a2d12;--npset-warning-border:#6b4f16;--npset-warning-text:#ffd60a;--npset-danger-bg:#3a1d1c;--npset-danger-border:#6e2b28;--npset-danger-text:#ff9f9a;--npset-success-bg:#16301f;--npset-success-border:#275a38;--npset-success-text:#7ee29a;--npset-info-bg:#12304d;--npset-info-border:#24507a;--npset-info-text:#7cc4ff;--npset-ring:rgba(100,210,255,.4);--npset-shadow:0 30px 80px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35),0 0 0 .5px rgba(255,255,255,.14)}'
     + '.np-modal-backdrop{display:none;position:fixed;inset:0;z-index:100020;background:rgba(17,24,39,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4vh 24px;overflow:auto}'
-    + '#npanel-domain-modal.np-modal-backdrop{background:rgba(0,0,0,.32);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px);padding:4vh 24px}'
+    + '#npanel-domain-modal.np-modal-backdrop{position:fixed;inset:0;border-radius:0!important;background:rgba(15,23,42,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px;overflow:auto;display:none}'
+    + '#npanel-domain-modal[style*="display: block"]{display:flex!important;align-items:center;justify-content:center;padding:20px}'
     + '.np-modal-backdrop.np-modal-max{padding:0;overflow:hidden}'
     + '#npanel-domain-modal.np-modal-max{padding:0;overflow:hidden}'
     + '.np-modal-box{width:min(1040px,100%);max-height:84vh;margin:0 auto;background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:visible;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.18)}'
-    + '#npanel-domain-modal .np-modal-box{width:min(980px,100%);max-height:84vh;margin:0 auto;background:var(--npset-bg);border:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--npset-shadow);color:var(--npset-text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif}'
+    + '#npanel-domain-modal .np-modal-box{width:100%;max-width:440px;max-height:84vh;margin:auto;background:var(--npset-bg);border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(15,23,42,.08);color:var(--npset-text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif}'
     + '.np-modal-backdrop.np-modal-max .np-modal-box{max-width:none;width:100vw;height:100vh;margin:0;border-radius:0;border:0}'
     + '#npanel-domain-modal.np-modal-max .np-modal-box{width:100vw;max-width:none;height:100vh;max-height:none;margin:0;border-radius:0;box-shadow:none}'
     + '.np-modal-titlebar{height:40px;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 14px;background:#f9fafb;border-bottom:1px solid #e5e7eb;border-radius:12px 12px 0 0;overflow:visible;cursor:grab;touch-action:none;user-select:none}'
-    + '#npanel-domain-modal .np-modal-titlebar{position:relative;height:48px;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--npset-toolbar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:1px solid var(--npset-hairline);border-radius:12px 12px 0 0;overflow:visible;cursor:grab;touch-action:none;user-select:none;box-shadow:none}'
+    + '#npanel-domain-modal .np-modal-titlebar{position:relative;height:48px;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--npset-toolbar);border-bottom:1px solid #e2e8f0;border-radius:0;overflow:visible;cursor:grab;touch-action:none;user-select:none;box-shadow:none}'
     + '.np-modal-titlebar:active{cursor:grabbing}.np-modal-titlebar .np-ios-controls{cursor:default;touch-action:auto}'
     + '#npanel-domain-modal .np-modal-titlebar .np-ios-controls{gap:8px}'
     + '#npanel-domain-modal .np-modal-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 160px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--npset-text);font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1.2;pointer-events:none}'
@@ -8604,7 +8663,8 @@ function npanelShellMarkup() {
     + '.np-modal-backdrop.np-modal-max .np-modal-titlebar{border-radius:0}'
     + '#npanel-domain-modal.np-modal-max .np-modal-titlebar{border-radius:0}'
     + '.np-modal-body{padding:20px;overflow:auto;flex:1 1 auto}'
-    + '#npanel-domain-modal .np-modal-body{flex:1 1 auto;min-height:0;overflow:auto;padding:20px 24px 24px;background:var(--npset-bg);color:var(--npset-text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;font-size:13px;line-height:1.45;border-radius:0 0 12px 12px;color-scheme:light}'
+    + '#npanel-domain-modal .np-modal-body{flex:1 1 auto;min-height:0;overflow:auto;padding:20px;background:var(--npset-bg);color:var(--npset-text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;font-size:13px;line-height:1.45;border-radius:0;color-scheme:light}'
+    + '#npanel-domain-modal .btn{border-radius:8px;transition:background-color .15s ease,border-color .15s ease,color .15s ease}'
     + 'html[data-theme="dark"] #npanel-domain-modal .np-modal-body{color-scheme:dark}'
     + '#npanel-domain-modal.np-modal-max .np-modal-body{border-radius:0}'
     + '#npanel-domain-modal .np-modal-body h1,#npanel-domain-modal .np-modal-body h2,#npanel-domain-modal .np-modal-body h3,#npanel-domain-modal .np-modal-body h4,#npanel-domain-modal .np-modal-body h5,#npanel-domain-modal .np-modal-body p,#npanel-domain-modal .np-modal-body span,#npanel-domain-modal .np-modal-body div,#npanel-domain-modal .np-modal-body strong{font-family:inherit}'
@@ -9026,6 +9086,12 @@ function npanelShellMarkup() {
     + '#npanel-screen .np-workspace.np-pr-mode > #npanel-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}'
     + '#npanel-screen .np-workspace.np-pr-mode.np-dash-fs,#npanel-screen .np-workspace.np-pr-mode:fullscreen{overflow:hidden;display:flex;flex-direction:column;padding:0;background:var(--npdash-card)}'
     + '#npanel-screen .np-pr-topbar{display:flex;align-items:center;gap:12px;width:100%;min-width:0}'
+    + '#npanel-screen .np-pr-gh-status{position:relative;margin-left:auto;display:none;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 auto;cursor:default}'
+    + '#npanel-screen .np-pr-gh-status.is-connected{display:flex}'
+    + '#npanel-screen .np-pr-gh-status img{width:16px;height:16px;display:block}'
+    + '#npanel-screen .np-pr-gh-tooltip{position:absolute;top:calc(100% + 8px);right:0;z-index:10000;display:none;width:max-content;min-width:240px;max-width:420px;padding:8px 10px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '#npanel-screen .np-pr-gh-status:hover .np-pr-gh-tooltip,#npanel-screen .np-pr-gh-status:focus .np-pr-gh-tooltip{display:block}'
+    + '#npanel-screen .np-pr-gh-tooltip strong{color:#111827;font-weight:600}'
     + '#npanel-screen .np-pr-topbar .np-ios-controls{gap:7px;flex:0 0 auto}'
     + '#npanel-screen .np-pr-topbar-title{display:flex;align-items:baseline;gap:8px;min-width:0}'
     + '#npanel-screen .np-pr-topbar-name{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--npdash-text);white-space:nowrap}'
@@ -9038,7 +9104,7 @@ function npanelShellMarkup() {
     + '#npanel-screen .np-pr-settings-btn.is-active{background:var(--npdash-fill-strong);color:var(--npdash-text)}'
     + '#npanel-screen .np-pr-settings-btn:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen .np-pr-settings-btn img{width:16px;height:16px!important;display:block;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen .np-pr-settings-btn img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen .np-pr-settings-btn img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-settings-page{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;background:var(--npdash-card);padding:22px 26px 28px}'
     + '#npanel-screen #npanel-main .np-pr-settings-inner{width:100%;display:flex;flex-direction:column;gap:16px}'
     + '#npanel-screen #npanel-main .np-pr-settings-top{display:flex;flex-direction:column;gap:12px}'
@@ -9069,8 +9135,8 @@ function npanelShellMarkup() {
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-model-item:hover:not(:disabled){background:var(--npdash-fill)}'
     + '#npanel-screen #npanel-main .np-pr-model-item.is-selected{background:#f3f4f6;font-weight:600}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-model-item.is-selected{background:var(--npdash-fill-strong)}'
-    + '#npanel-screen #npanel-main .np-pr-model-item.is-selected .np-pr-model-item-name{display:inline-block;white-space:nowrap;font-weight:700;background:repeating-linear-gradient(90deg,#777 0px,#858585 26px,#999 52px,#aaa 78px,#bdbdbd 104px,#d0d0d0 130px,#e2e2e2 156px,#f1f1f1 182px,#fff 200px,#fff 212px,#f1f1f1 230px,#e2e2e2 256px,#d0d0d0 282px,#bdbdbd 308px,#aaa 334px,#999 360px,#858585 386px,#777 412px);background-size:412px 100%;background-repeat:repeat;background-position:-412px 0;color:transparent;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:np-pr-selected-shimmer 2.5s linear infinite}'
-    + '@keyframes np-pr-selected-shimmer{from{background-position:-412px 0}to{background-position:0 0}}'
+    + '#npanel-screen #npanel-main .np-pr-model-item.is-selected .np-pr-model-item-name{display:inline-block;white-space:nowrap;font-weight:700;background-image:repeating-linear-gradient(90deg,#777 0px,#858585 24px,#999 48px,#aaa 72px,#bdbdbd 96px,#d0d0d0 120px,#e2e2e2 144px,#f1f1f1 168px,#fff 180px,#f1f1f1 192px,#e2e2e2 204px,#d0d0d0 216px,#bdbdbd 228px,#aaa 240px,#999 264px,#858585 288px,#777 312px);background-size:312px 100%;background-repeat:repeat;background-position:-312px 0;color:transparent;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:np-pr-model-shimmer 2.5s linear infinite}'
+    + '@keyframes np-pr-model-shimmer{from{background-position:-312px 0}to{background-position:0 0}}'
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-model-item.is-selected .np-pr-model-item-name{animation:none;background:none;color:var(--npdash-text);-webkit-text-fill-color:var(--npdash-text)}}'
     + '#npanel-screen #npanel-main .np-pr-model-item.is-locked{opacity:.55;cursor:not-allowed}'
     + '#npanel-screen #npanel-main .np-pr-model-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:0!important}'
@@ -9117,8 +9183,8 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-model-lock-wrap{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}'
     + '#npanel-screen #npanel-main .np-pr-model-lock-time{font-size:9.5px;font-variant-numeric:tabular-nums;color:var(--npdash-tertiary)}'
     + '#npanel-screen #npanel-main .np-pr-model-refresh{width:12px;height:12px!important;flex:0 0 12px;object-fit:contain}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-model-refresh{filter:brightness(0) invert(.82)}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-model-lock{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-model-refresh{filter:brightness(0) invert(1)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-model-lock{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-model-empty{padding:8px;font-size:11.5px;color:var(--npdash-tertiary)}'
     + '#npanel-screen #npanel-main .np-pr-local-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}'
     + '#npanel-screen #npanel-main .np-pr-local-meta span{padding:2px 7px;border:1px solid var(--npdash-hairline);border-radius:6px;background:var(--npdash-bg);font-size:10.5px;color:var(--npdash-secondary)}'
@@ -9130,7 +9196,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-local-model-main small{font-size:10.5px;color:var(--npdash-tertiary);overflow-wrap:anywhere}'
     + '#npanel-screen #npanel-main .np-pr-local-lock{display:inline-flex;align-items:flex-start;gap:5px;max-width:280px;font-size:10px;line-height:1.4;color:var(--npdash-tertiary)}'
     + '#npanel-screen #npanel-main .np-pr-local-lock img{width:12px;height:12px!important;flex:0 0 12px;margin-top:1px;object-fit:contain}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-local-lock img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-local-lock img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-local-ok{font-size:10.5px;font-weight:600;color:#16a34a}'
     + '@media(max-width:640px){#npanel-screen #npanel-main .np-pr-local-model{flex-direction:column}#npanel-screen #npanel-main .np-pr-local-lock{max-width:none}}'
     + '#npanel-screen #npanel-main .np-pr-codex-code::before{content:\'\';position:absolute;inset:0;padding:1px;border-radius:inherit;background:conic-gradient(from var(--np-shine-angle),rgba(96,150,255,.12),rgba(96,150,255,.7) 40deg,rgba(96,150,255,.12) 80deg,rgba(96,150,255,.12) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none;animation:np-pr-shine-rotate 6s linear infinite}'
@@ -9190,6 +9256,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-plugin-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--npdash-hairline);border-radius:9px;background:var(--npdash-bg)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-item:not(.np-pr-plugin-store-row){align-items:flex-start}'
     + '#npanel-screen #npanel-main .np-pr-plugin-icon{width:20px;height:20px!important;flex:0 0 20px;border-radius:5px;object-fit:contain;background:#fff}'
+    + '#npanel-screen #npanel-main .np-pr-plugin-icon.is-praconect{background:transparent!important}'
     + '#npanel-screen #npanel-main .np-pr-plugin-item:not(.np-pr-plugin-store-row)>.np-pr-plugin-icon{align-self:flex-start;margin-top:4px;border-radius:0}'
     + '#npanel-screen #npanel-main .np-pr-plugin-store-heading .np-pr-plugin-icon{width:40px;height:40px!important;flex:0 0 40px}'
     + '#npanel-screen #npanel-main .np-pr-plugin-info{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 150px}'
@@ -9207,7 +9274,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-plugin-config summary::-webkit-details-marker{display:none}'
     + '#npanel-screen #npanel-main .np-pr-plugin-config summary::before{content:\'\';width:12px;height:12px;flex:0 0 12px;background:url("https://img.icons8.com/?size=100&id=60662&format=png&color=000000") center/contain no-repeat;transition:transform .15s ease}'
     + '#npanel-screen #npanel-main .np-pr-plugin-config[open] summary::before{transform:rotate(180deg)}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-config summary::before{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-config summary::before{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-config textarea{margin-top:6px}'
     + '#npanel-screen #npanel-main .np-pr-plugin-search{display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--npdash-hairline)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-search-row{display:flex;align-items:center;gap:6px}'
@@ -9277,19 +9344,18 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-plugin-install{width:32px!important;flex:0 0 32px;padding:0!important}'
     + '#npanel-screen #npanel-main .np-pr-plugin-install{background:transparent!important;border:0!important;box-shadow:none!important}'
     + '#npanel-screen #npanel-main .np-pr-plugin-install img{width:16px;height:16px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-install img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-install img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-setting-icon-btn{width:32px!important;flex:0 0 32px;padding:0!important}'
     + '#npanel-screen #npanel-main .np-pr-setting-icon-btn img{width:16px;height:16px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-setting-icon-btn img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-setting-icon-btn img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-used-row{display:flex;flex-wrap:wrap;gap:4px;margin:1px 0 2px}'
     + '#npanel-screen #npanel-main .np-pr-plugin-used-row[hidden]{display:none}'
-    + '#npanel-screen #npanel-main .np-pr-plugin-used{position:relative;display:inline-flex;align-items:flex-start;gap:4px;padding:1px 7px 1px 5px;border:0;border-radius:0;background:#f3f4f6;font-size:10px;font-weight:600;color:var(--npdash-secondary)}'
+    + '#npanel-screen #npanel-main .np-pr-plugin-used{position:relative;display:inline-flex;align-items:flex-start;gap:4px;padding:2px 8px 2px 6px;border:0;border-radius:9999px;background:#f3f4f6;font-size:10px;font-weight:600;color:var(--npdash-secondary)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-used::before{content:\'\';position:absolute;inset:0;padding:1px;border-radius:inherit;background:conic-gradient(from var(--np-shine-angle),rgba(96,150,255,.12),rgba(96,150,255,.7) 40deg,rgba(96,150,255,.12) 80deg,rgba(96,150,255,.12) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none;animation:np-pr-shine-rotate 6s linear infinite}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-used{background:var(--npdash-fill)}'
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-plugin-used::before{animation:none;background:none}}'
     + '#npanel-screen #npanel-main .np-pr-plugin-used .np-pr-plugin-icon{width:12px;height:12px!important;flex:0 0 12px;align-self:flex-start;border-radius:0;background:transparent}'
     + '#npanel-screen #npanel-main .np-pr-plugin-used span,#npanel-screen #npanel-main .np-pr-plugin-used small,#npanel-screen #npanel-main .np-pr-plugin-used a{border-radius:0!important}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-used .np-pr-plugin-icon{filter:brightness(0) invert(.82)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-picker{margin-bottom:6px;padding:0;border:0;border-radius:999px;background:transparent}'
     + '#npanel-screen #npanel-main .np-pr-plugin-picker[hidden]{display:none}'
     + '#npanel-screen #npanel-main .np-pr-plugin-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--npdash-secondary)}'
@@ -9302,7 +9368,6 @@ function npanelShellMarkup() {
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-pick.is-active{background:var(--npdash-fill);color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-pick:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:2px}'
     + '#npanel-screen #npanel-main .np-pr-plugin-pick .np-pr-plugin-icon{width:14px;height:14px!important;flex:0 0 14px;border-radius:3px;background:transparent}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-pick .np-pr-plugin-icon{filter:brightness(0) invert(.82)}'
     + '@media(max-width:640px){#npanel-screen #npanel-main .np-pr-settings-page{padding:16px 14px 22px}#npanel-screen #npanel-main .np-pr-settings-title{font-size:20px}}'
     + '#npanel-screen #npanel-main .np-pr-page{flex:1 1 auto;min-height:0;display:flex;border:0;border-radius:0;background:var(--npdash-card);overflow:hidden;box-shadow:none;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-page{--np-pr-sidebar-w:248px}'
@@ -9324,7 +9389,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-new-option:active{background:#d7dbe0}'
     + '#npanel-screen #npanel-main .np-pr-new-option:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-new-icon{width:20px;height:20px!important;flex:0 0 20px;margin-top:0;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-new-icon{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-new-icon{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-new-copy{display:flex;flex-direction:column;gap:1px;min-width:0}'
     + '#npanel-screen #npanel-main .np-pr-new-option strong{font-size:12px;font-weight:600;line-height:1.3}'
     + '#npanel-screen #npanel-main .np-pr-new-option small{max-height:0;margin:0;opacity:0;overflow:hidden;font-size:10.5px;line-height:1.35;color:var(--npdash-secondary);transition:max-height .18s ease,opacity .18s ease,margin .18s ease}'
@@ -9337,7 +9402,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-settings-nav-item.is-active{background:#f3f4f6;color:var(--npdash-text);font-weight:600}'
     + '#npanel-screen #npanel-main .np-pr-settings-nav-icon{width:14px;height:14px!important;flex:0 0 14px;object-fit:contain;opacity:.8}'
     + '#npanel-screen #npanel-main .np-pr-settings-nav-item.is-active .np-pr-settings-nav-icon{opacity:1}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-settings-nav-icon{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-settings-nav-icon{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-settings-nav-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-history-label{padding:14px 8px 6px;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--npdash-tertiary)}'
     + '#npanel-screen #npanel-main .np-pr-history{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:0 2px 6px}'
@@ -9352,15 +9417,16 @@ function npanelShellMarkup() {
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-item:hover{background:var(--npdash-fill)}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-row.is-active .np-pr-chat-item{background:var(--npdash-fill-strong)}'
     + '#npanel-screen #npanel-main .np-pr-chat-pin{display:inline-block;width:11px;height:11px!important;margin-right:5px;vertical-align:-1px;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-pin{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-pin{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-chat-item:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-chat-rename{flex:1 1 auto;min-width:0;height:34px!important;min-height:34px!important;padding:0 8px;border:1px solid var(--npdash-border)!important;border-radius:8px!important;background:var(--npdash-card);color:var(--npdash-text);font:inherit;font-size:12.5px;outline:none!important;box-shadow:none!important}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-wrap.is-history{position:absolute;right:4px;top:6px}'
-    + '#npanel-screen #npanel-main .np-pr-chat-menu-btn{width:22px;height:22px!important;min-height:22px!important;padding:0;display:grid;place-items:center;border:0;border-radius:6px!important;background:transparent;color:var(--npdash-secondary);cursor:pointer;transition:background .12s ease}'
+    + '#npanel-screen #npanel-main .np-pr-chat-menu-btn{width:22px;height:22px!important;min-height:22px!important;padding:0;display:grid;place-items:center;border:0;border-radius:6px!important;background:transparent;color:var(--npdash-secondary);cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:background .12s ease,opacity .12s ease,visibility .12s ease}'
+    + '#npanel-screen #npanel-main .np-pr-chat-row:hover .np-pr-chat-menu-btn,#npanel-screen #npanel-main .np-pr-chat-row:focus-within .np-pr-chat-menu-btn{opacity:1;visibility:visible;pointer-events:auto}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-btn:hover{background:var(--npdash-fill-strong);color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-btn:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-btn img{width:14px;height:14px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-menu-btn img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-menu-btn img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-side-foot{margin-top:auto;padding:10px 6px 2px;border-top:1px solid var(--npdash-hairline);border-radius:0!important;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--npdash-tertiary)}'
     + '#npanel-screen #npanel-main .np-pr-side-foot strong{display:block;font-size:11.5px;font-weight:600;color:var(--npdash-secondary)}'
     + '#npanel-screen #npanel-main .np-pr-side-foot small{display:block;font-size:10.5px;color:var(--npdash-tertiary)}'
@@ -9378,7 +9444,6 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-plugin-active-slot{display:inline-flex;align-items:center;min-width:0}'
     + '#npanel-screen #npanel-main .np-pr-plugin-active{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 20px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;cursor:default}'
     + '#npanel-screen #npanel-main .np-pr-plugin-active .np-pr-plugin-icon{width:14px;height:14px!important;flex:0 0 14px;border-radius:50%;background:transparent}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-active .np-pr-plugin-icon{filter:brightness(0) invert(.82)}'
     + '#npanel-screen #npanel-main .np-pr-plugin-active-more{position:relative;width:auto;min-width:20px;padding:0 4px;border-radius:999px;background:var(--npdash-fill);color:var(--npdash-secondary);font-size:9px;font-weight:700;cursor:default;box-shadow:none}'
     + '#npanel-screen #npanel-main .np-pr-plugin-more-count{display:inline-flex;align-items:center;justify-content:center;line-height:1;text-align:center}'
     + '#npanel-screen #npanel-main .np-pr-plugin-active-more:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:2px}'
@@ -9386,6 +9451,8 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-plugin-active-more:hover .np-pr-plugin-more-pop,#npanel-screen #npanel-main .np-pr-plugin-active-more:focus-within .np-pr-plugin-more-pop{display:flex}'
     + '#npanel-screen #npanel-main .np-pr-plugin-more-item{display:flex;align-items:center;gap:6px;padding:3px 5px;border-radius:6px;font-size:10.5px;color:var(--npdash-secondary);white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-plugin-more-item .np-pr-plugin-icon{width:12px;height:12px!important;flex:0 0 12px;border-radius:3px;background:transparent}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-icon{display:block!important;opacity:1!important;visibility:visible!important;object-fit:contain!important;background:transparent!important;filter:brightness(0) invert(1)!important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-icon.is-praconect{filter:none!important}'
     + '#npanel-screen #npanel-main .np-pr-plugin-target{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding-left:6px}'
     + '#npanel-screen #npanel-main .np-pr-plugin-target[hidden]{display:none}'
     + '#npanel-screen #npanel-main .np-pr-plugin-target-btns{display:inline-flex;align-items:center;gap:4px}'
@@ -9396,16 +9463,16 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-plugin-target-btn.is-active::before{content:\'\';position:absolute;inset:0;padding:1px;border-radius:inherit;background:conic-gradient(from var(--np-shine-angle),rgba(96,150,255,.12),rgba(96,150,255,.7) 40deg,rgba(96,150,255,.12) 80deg,rgba(96,150,255,.12) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none;animation:np-pr-shine-rotate 6s linear infinite}'
     + '#npanel-screen #npanel-main .np-pr-plugin-target-btn img{width:20px;height:20px!important;object-fit:contain}'
     + '#npanel-screen #npanel-main .np-pr-plugin-target-btn img.np-pr-plugin-target-icon-sm{width:14px;height:14px!important}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-target-btn img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-plugin-target-btn img{filter:brightness(0) invert(1)}'
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-plugin-target-btn.is-active::before{animation:none;background:none}}'
     + '#npanel-screen #npanel-main .np-pr-chat-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-name-icon{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-name-icon{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-chat-actions{display:flex;align-items:center;gap:3px;flex:0 0 auto}'
     + '#npanel-screen #npanel-main .np-pr-chat-icon-btn{width:30px;height:30px!important;min-height:30px!important;padding:0;display:grid;place-items:center;border:0!important;border-radius:7px!important;background:transparent;color:var(--npdash-secondary);cursor:pointer;transition:background .15s ease}'
     + '#npanel-screen #npanel-main .np-pr-chat-icon-btn:hover{background:var(--npdash-fill);color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-chat-icon-btn:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-chat-icon-btn img{width:18px;height:18px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-icon-btn img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-icon-btn img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-wrap{position:relative;display:flex}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:216px;display:flex;flex-direction:column;gap:1px;padding:5px;border:1px solid var(--npdash-hairline);border-radius:10px;background:var(--npdash-card);box-shadow:0 10px 26px rgba(0,0,0,.16)}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu[hidden]{display:none}'
@@ -9413,7 +9480,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-chat-menu-item:hover{background:var(--npdash-fill)}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-item:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-chat-menu-item img{width:18px;height:18px!important;flex:0 0 18px;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-menu-item img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-chat-menu-item img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-messages{flex:1 1 auto;min-height:0;overflow:auto;padding:26px 24px 18px;display:flex;flex-direction:column;gap:20px;background:#f3f4f6;border-radius:0!important}'
     + '#npanel-screen #npanel-main .np-pr-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px 12px;max-width:640px;margin:0 auto}'
     + '#npanel-screen #npanel-main .np-pr-empty-mark{width:46px;height:46px!important;display:block;object-fit:cover;border-radius:0;background:transparent}'
@@ -9447,7 +9514,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-msg-action:hover{background:var(--npdash-fill);opacity:1}'
     + '#npanel-screen #npanel-main .np-pr-msg-action:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px;opacity:1}'
     + '#npanel-screen #npanel-main .np-pr-msg-action img{width:18px;height:18px!important;display:block;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-msg-action img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-msg-action img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-edit-box{width:100%;display:flex;flex-direction:column;gap:8px;padding:10px;border:0!important;border-radius:12px!important;background:#f3f4f6}'
     + '#npanel-screen #npanel-main .np-pr-edit-input{width:100%;min-height:44px;max-height:220px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--npdash-border)!important;border-radius:12px 12px 4px 12px!important;background:#7676801A!important;color:var(--npdash-text);font:inherit;font-size:13.5px;line-height:1.45;resize:none;outline:none!important;box-shadow:none!important;overflow:auto}'
     + '#npanel-screen #npanel-main .np-pr-edit-input:hover,#npanel-screen #npanel-main .np-pr-edit-input:focus{border-color:var(--npdash-border)!important;outline:none!important;box-shadow:none!important}'
@@ -9458,12 +9525,11 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-edit-btn.is-primary{background:var(--npdash-blue-fill);border-color:transparent;color:var(--npdash-on-accent)}'
     + '#npanel-screen #npanel-main .np-pr-edit-btn.is-primary:hover{background:var(--npdash-blue-fill-hover)}'
     + '#npanel-screen #npanel-main .np-pr-assistant{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:5px}'
-    + '#npanel-screen #npanel-main .np-pr-assistant-head{display:flex;align-items:baseline;gap:8px;min-width:0}'
+    + '#npanel-screen #npanel-main .np-pr-assistant-head{display:flex;align-items:center;gap:8px;min-width:0}'
     + '#npanel-screen #npanel-main .np-pr-assistant-head strong{font-size:13.5px;font-weight:700;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-assistant-head span{font-size:10.5px;color:var(--npdash-tertiary);white-space:nowrap}'
-    + '#npanel-screen #npanel-main .np-pr-assistant-head span.shimmer-text{font-weight:700;background:repeating-linear-gradient(90deg,#777777 0px,#858585 26px,#999999 52px,#aaaaaa 78px,#bdbdbd 104px,#d0d0d0 130px,#e2e2e2 156px,#f1f1f1 182px,#ffffff 200px,#ffffff 212px,#f1f1f1 230px,#e2e2e2 256px,#d0d0d0 282px,#bdbdbd 308px,#aaaaaa 334px,#999999 360px,#858585 386px,#777777 412px);background-size:412px 100%;background-repeat:repeat;background-position:-412px 0;color:transparent;background-clip:text;-webkit-background-clip:text;animation:shimmer 2.5s linear infinite}'
-    + '@keyframes shimmer{from{background-position:-412px 0}to{background-position:0 0}}'
-    + '@media (prefers-reduced-motion: reduce){#npanel-screen #npanel-main .np-pr-assistant-head span.shimmer-text{animation:none;background-position:center}}'
+    + '#npanel-screen #npanel-main .np-pr-assistant-head span.shimmer-text{font-weight:700;color:transparent;-webkit-text-fill-color:transparent;background-clip:text;-webkit-background-clip:text}'
+    + '#npanel-screen #npanel-main .np-pr-assistant-head .np-pr-stream-elapsed{margin-left:0;font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}'
     + '#npanel-screen #npanel-main .np-pr-text{font-size:13.5px;line-height:1.65;color:var(--npdash-text);overflow-wrap:anywhere}'
     + '#npanel-screen #npanel-main .np-pr-text p{margin:0 0 10px}'
     + '#npanel-screen #npanel-main .np-pr-text p:last-child{margin-bottom:0}'
@@ -9482,7 +9548,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-code-copy{position:absolute;top:5px;right:5px;z-index:2;width:26px;height:26px!important;min-height:26px!important;padding:0;display:grid;place-items:center;border:0!important;border-radius:5px!important;background:transparent;opacity:.55;cursor:pointer;transition:opacity .15s ease,background .15s ease}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-code-copy:hover,#npanel-screen #npanel-main .np-pr-text .np-pr-code-copy:focus-visible{opacity:1;background:var(--npdash-fill);outline:none}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-code-copy img{width:16px;height:16px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-code-copy img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-code-copy img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-text pre .np-code-keyword{color:#0000ff}'
     + '#npanel-screen #npanel-main .np-pr-text pre .np-code-fn{color:#795e26}'
     + '#npanel-screen #npanel-main .np-pr-text pre .np-code-string{color:#a31515}'
@@ -9505,7 +9571,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-lib-icon{width:20px;height:20px!important;flex:0 0 20px;display:block;object-fit:contain}'
     + '#npanel-screen #npanel-main .np-pr-lib-logo{position:relative;width:20px;height:20px;flex:0 0 20px;display:block}'
     + '#npanel-screen #npanel-main .np-pr-lib-mark{width:20px;height:20px;place-items:center;border-radius:5px;background:var(--npdash-fill);font-size:10px;font-weight:700;color:var(--npdash-secondary)}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-lib-icon{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-lib-icon{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-lib-title{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}'
     + '#npanel-screen #npanel-main .np-pr-lib-title strong{font-size:13px;font-weight:700;line-height:1.3;color:var(--npdash-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-lib-title span{font-size:10.5px;line-height:1.3;color:var(--npdash-tertiary)}'
@@ -9530,7 +9596,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-lib-copy:hover,#npanel-screen #npanel-main .np-pr-lib-copy:focus-visible{opacity:1;background:var(--npdash-fill)}'
     + '#npanel-screen #npanel-main .np-pr-lib-copy:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-lib-copy img{width:14px;height:14px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-lib-copy img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-lib-copy img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-lib-example{margin:0;padding:7px 32px 7px 9px;border:0;border-radius:8px;background:var(--npdash-bg);overflow:auto;max-height:150px;font-size:11px;line-height:1.45}'
     + '#npanel-screen #npanel-main .np-pr-lib-example code{padding:0;background:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;white-space:pre}'
     + '#npanel-screen #npanel-main .np-pr-lib-example .np-code-keyword{color:#0550ae}'
@@ -9598,6 +9664,15 @@ function npanelShellMarkup() {
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-link-url{background:rgba(10,132,255,.22)}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-md-tag{padding:1px 6px;border-radius:5px;background:#7676801a;color:var(--npdash-text);font-weight:500;font-family:monospace !important;font-size:12px !important}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-tag{background:#7676801a}'
+    + '#npanel-screen #npanel-main .np-pr-prd-document{position:relative !important;margin:12px 0;padding:10px 16px 16px !important;background:#7676801a;border:1px solid #d1d5db;border-radius:8px;max-height:460px;overflow-y:auto;overflow-x:auto}'
+    + '#npanel-screen #npanel-main .np-pr-prd-copy{position:sticky !important;top:0 !important;float:right !important;z-index:10 !important;display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-6px -4px 0 0 !important;padding:0;border:1px solid #d1d5db;border-radius:5px;background:#7676801a;color:#334155;cursor:pointer;font-size:11px}'
+    + '#npanel-screen #npanel-main .np-pr-prd-copy img{width:14px;height:14px;display:block;object-fit:contain;pointer-events:none}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-copy img{filter:brightness(0) invert(1)}'
+    + '#npanel-screen #npanel-main .np-pr-prd-source{background:transparent !important;border:none !important;border-radius:0 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1f2937}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-edit-input,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-messages :not(pre) > code:not(.np-pr-agent-code-line),html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text pre,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-path,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-link-label,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-text .np-pr-md-tag,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-document,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-copy{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important;color:#ffffff!important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-source,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-document pre.np-pr-prd-source,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-prd-document{background:#27272a !important;background-color:#27272a !important;color:#ffffff !important}'
+    + '#npanel-screen #npanel-main .np-pr-prd-skeleton{height:180px;border-radius:5px;background:linear-gradient(100deg,#e5e7eb 20%,#f8fafc 40%,#e5e7eb 60%);background-size:200% 100%;animation:npPrdShimmer 1.4s linear infinite}'
+    + '@keyframes npPrdShimmer{to{background-position:-200% 0}}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-quote-line{margin:2px 0}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-quote strong{font-weight:700}'
     + '#npanel-screen #npanel-main .np-pr-text .np-pr-quote .np-pr-quote-list{margin:4px 0 0;padding-left:18px}'
@@ -9607,7 +9682,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-msg-files{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}'
     + '#npanel-screen #npanel-main .np-pr-msg-file{display:inline-flex;align-items:center;gap:5px;max-width:230px;padding:3px 7px;border:1px solid var(--npdash-hairline);border-radius:6px;background:#0071e31f;font-size:11px;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-msg-file img{width:12px;height:12px!important;flex:0 0 12px;object-fit:contain}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-msg-file img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-msg-file img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-msg-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-sources{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}'
     + '#npanel-screen #npanel-main .np-pr-sources-label{font-size:10.5px;font-weight:600;color:var(--npdash-tertiary)}'
@@ -9623,7 +9698,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-agent-copy{position:static;flex:0 0 24px;margin-left:6px!important;width:24px;height:24px!important;min-height:24px!important;padding:0;display:grid;place-items:center;border:0!important;border-radius:5px!important;background:transparent;opacity:.55;cursor:pointer;transition:opacity .15s ease,background .15s ease}'
     + '#npanel-screen #npanel-main .np-pr-agent-copy:hover,#npanel-screen #npanel-main .np-pr-agent-copy:focus-visible{opacity:1;background:var(--npdash-fill);outline:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-copy img{width:16px;height:16px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-copy img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-copy img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-agent-code-line{flex:1 1 auto;width:auto;min-width:0;max-width:100%;padding:0;border:0;background:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:var(--npdash-secondary)}'
     + '#npanel-screen #npanel-main .np-pr-agent-code-line .np-code-keyword{color:#0550ae}'
     + '#npanel-screen #npanel-main .np-pr-agent-code-line .np-code-string{color:#0a7d4f}'
@@ -9640,19 +9715,9 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-agent-code-line .hljs-regexp{color:#811f3f}'
     + '#npanel-screen #npanel-main .np-pr-agent-code-line .hljs-addition{color:#098658}'
     + '#npanel-screen #npanel-main .np-pr-agent-code-line .hljs-deletion{color:#a31515}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .np-code-keyword,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-keyword,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-selector-tag,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-literal,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-section,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-link{color:#569cd6}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-function,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-title,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-class,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-built_in{color:#dcdcaa}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-type{color:#4ec9b0}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .np-code-string,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-string,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-attribute,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-symbol,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-bullet{color:#ce9178}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .np-code-number,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-number{color:#b5cea8}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-comment,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-quote{color:#6a9955}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-variable,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-template-variable,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-attr,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-property,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-params{color:#9cdcfe}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-operator,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-punctuation{color:#d4d4d4}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-meta{color:#569cd6}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-tag,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-name,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-selector-id,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-selector-class{color:#569cd6}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-regexp{color:#d16969}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-addition{color:#b5cea8}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-code-line .hljs-deletion{color:#ce9178}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main code.language-js:not(.np-pr-agent-code-line),html[data-theme="dark"] #npanel-screen #npanel-main pre code.language-js:not(.np-pr-agent-code-line),html[data-theme="dark"] #npanel-screen #npanel-main .language-js,html[data-theme="dark"] #npanel-screen #npanel-main code:not(.np-pr-agent-code-line){color:#ffffff!important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-keyword,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-string,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-number,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-comment,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-title,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-function,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-params,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-built_in,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-literal,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-attr,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-property,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-variable,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-operator,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-punctuation,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-meta,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-tag,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-name,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-selector-class,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-selector-id,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-regexp,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-addition,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-deletion,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-type,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-section,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-link,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-quote,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-symbol,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-bullet,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-template-variable,html[data-theme="dark"] #npanel-screen #npanel-main .language-js .hljs-template-tag{color:#ffffff!important}'
+    + 'html[data-theme="dark"] .np-pr-code-wrap pre,html[data-theme="dark"] .np-pr-code-wrap code:not(.np-pr-agent-code-line),html[data-theme="dark"] .np-pr-code-wrap code:not(.np-pr-agent-code-line) span,html[data-theme="dark"] pre code:not(.np-pr-agent-code-line),html[data-theme="dark"] code:not(.np-pr-agent-code-line),html[data-theme="dark"] .hljs:not(.np-pr-agent-code-line),html[data-theme="dark"] [class*="hljs-"]:not(.np-pr-agent-code-line *){color:#ffffff!important}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions .np-code-keyword{color:#0550ae}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions .np-code-string{color:#0a7d4f}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions .np-code-comment{color:#6b7280;font-style:italic}'
@@ -9661,9 +9726,12 @@ function npanelShellMarkup() {
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-actions .np-code-string{color:#7ee787}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-actions .np-code-number{color:#ffa657}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions-all summary{display:inline-flex;align-items:center;gap:5px;list-style:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--npdash-tertiary)}'
-    + '#npanel-screen #npanel-main .np-pr-agent-actions-all.is-streaming > summary{display:none}'
-    + '#npanel-screen #npanel-main .np-pr-agent-actions-all.is-streaming .np-pr-agent-action:not(:nth-last-child(-n+3)){display:none}'
-    + '#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note{display:inline-flex;margin:0 0 5px;font-size:10px;line-height:1.3;color:var(--npdash-tertiary)}'
+    + '#npanel-screen #npanel-main .np-pr-agent-actions-all.is-streaming:not(.is-expanded) .np-pr-agent-action:not(:nth-last-child(-n+3)){display:none}'
+    + '#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note{display:inline-flex;align-items:center;gap:5px;margin:0 0 5px;padding:0;border:0;background:transparent;color:var(--npdash-tertiary);font:inherit;font-size:11px;font-weight:600;line-height:1.3;cursor:pointer;box-shadow:none;outline:none}'
+    + '#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note:hover{color:var(--npdash-secondary)}'
+    + '#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note:focus,#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note:focus-visible{box-shadow:none;outline:none}'
+    + '#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note .np-pr-agent-action-caret{width:12px;height:12px;transition:transform .15s ease}'
+    + '#npanel-screen #npanel-main .np-pr-agent-actions-streaming-note[aria-expanded="true"] .np-pr-agent-action-caret{transform:rotate(180deg)}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions-all summary::-webkit-details-marker{display:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions-all summary::before{content:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-actions-all summary:hover{color:var(--npdash-secondary)}'
@@ -9674,23 +9742,25 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-agent-action::before{content:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-action-name{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--npdash-secondary);border-radius:0!important}'
     + '#npanel-screen #npanel-main .np-pr-agent-action-icon{width:11px;height:11px!important;flex:0 0 11px;margin:0;object-fit:contain;vertical-align:0}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-action-icon{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-action-icon{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-agent-live{display:flex;align-items:baseline;gap:7px;min-width:0;margin-top:6px;font-size:11px;line-height:1.4;border-radius:0!important}'
     + '#npanel-screen #npanel-main .np-pr-agent-live-name{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-weight:600;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-agent-live-name .np-pr-agent-live-version{font-family:monospace!important}'
     + '#npanel-screen #npanel-main .np-pr-agent-live-icon{width:12px;height:12px!important;flex:0 0 12px;object-fit:contain}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-live-icon{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-live-icon{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-agent-live-single{display:inline-flex;align-items:center;min-width:0}'
     + '#npanel-screen #npanel-main .np-pr-agent-live-pair{display:none;align-items:center;gap:7px;min-width:0}'
     + '#npanel-screen #npanel-main .np-pr-agent-live.is-praconect .np-pr-agent-live-single{display:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-live.is-praconect .np-pr-agent-live-pair{display:inline-flex}'
     + '#npanel-screen #npanel-main .np-pr-agent-live.is-active .np-pr-agent-live-name{font-weight:700;background-image:repeating-linear-gradient(90deg,#777 0px,#858585 24px,#999 48px,#aaa 72px,#bdbdbd 96px,#d0d0d0 120px,#e2e2e2 144px,#f1f1f1 168px,#fff 180px,#f1f1f1 192px,#e2e2e2 204px,#d0d0d0 216px,#bdbdbd 228px,#aaa 240px,#999 264px,#858585 288px,#777 312px);background-size:312px 100%;background-repeat:repeat;background-position:-312px 0;color:transparent;background-clip:text;-webkit-background-clip:text;animation:np-pr-agent-name-shine 2.5s linear infinite}'
     + '#npanel-screen #npanel-main .np-pr-agent-usage{flex:0 0 auto;margin-left:auto;text-align:right;color:var(--npdash-tertiary);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}'
-    + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-agent-live.is-active .np-pr-agent-live-name{animation:none;background-position:center}}'
     + '@keyframes np-pr-agent-name-shine{from{background-position:-312px 0}to{background-position:0 0}}'
-    + '#npanel-screen #npanel-main .np-pr-agent-action-name.is-running{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:700;background:repeating-linear-gradient(90deg,#777 0px,#858585 26px,#999 52px,#aaa 78px,#bdbdbd 104px,#d0d0d0 130px,#e2e2e2 156px,#f1f1f1 182px,#fff 200px,#fff 212px,#f1f1f1 230px,#e2e2e2 256px,#d0d0d0 282px,#bdbdbd 308px,#aaa 334px,#999 360px,#858585 386px,#777 412px);background-size:412px 100%;background-repeat:repeat;background-position:-412px 0;color:transparent;background-clip:text;-webkit-background-clip:text;animation:np-pr-agent-action-name-shimmer 2.5s linear infinite}'
-    + '@keyframes np-pr-agent-action-name-shimmer{from{background-position:-412px 0}to{background-position:0 0}}'
-    + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-agent-action-name.is-running{animation:none}}'
+    + '#npanel-screen #npanel-main .np-pr-agent-action-name.is-running{font-weight:700;background-image:repeating-linear-gradient(90deg,#777 0px,#858585 24px,#999 48px,#aaa 72px,#bdbdbd 96px,#d0d0d0 120px,#e2e2e2 144px,#f1f1f1 168px,#fff 180px,#f1f1f1 192px,#e2e2e2 204px,#d0d0d0 216px,#bdbdbd 228px,#aaa 240px,#999 264px,#858585 288px,#777 312px);background-size:312px 100%;background-repeat:repeat;background-position:-312px 0;color:transparent;background-clip:text;-webkit-background-clip:text;animation:np-pr-agent-name-shine 2.5s linear infinite}'
+    + '.shimmer-text{display:inline-block;font-weight:700;background-image:repeating-linear-gradient(90deg,#777 0px,#858585 24px,#999 48px,#aaa 72px,#bdbdbd 96px,#d0d0d0 120px,#e2e2e2 144px,#f1f1f1 168px,#fff 180px,#f1f1f1 192px,#e2e2e2 204px,#d0d0d0 216px,#bdbdbd 228px,#aaa 240px,#999 264px,#858585 288px,#777 312px);background-size:312px 100%;background-repeat:repeat;background-position:-312px 0;color:transparent;background-clip:text;-webkit-background-clip:text;animation:shimmer-text-animation 2.5s linear infinite}'
+    + '@keyframes shimmer-text-animation{from{background-position:-312px 0}to{background-position:0 0}}'
+    + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-agent-action-name.is-running,.shimmer-text{animation:none}}'
+    + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-agent-live.is-active .np-pr-agent-live-name{animation:none}}'
+    + '#npanel-screen #npanel-main .np-pr-agent-action-name.is-running{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:700}'
     + '#npanel-screen #npanel-main .np-pr-agent-action{border-radius:0!important;background-image:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-action,#npanel-screen #npanel-main .np-pr-agent-action-name,#npanel-screen #npanel-main .np-pr-agent-action-detail{border-radius:0!important;box-shadow:none}'
     + '#npanel-screen #npanel-main .np-pr-agent-action-detail{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.15;color:var(--npdash-blue);background:#e8f0fe;border-radius:0!important}'
@@ -9704,14 +9774,14 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-agent-code-block pre{margin:0;padding:8px 10px;max-height:240px;overflow:auto;font-size:11px;line-height:1.5}'
     + '#npanel-screen #npanel-main .np-pr-agent-code-block code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;white-space:pre}'
     + '#npanel-screen #npanel-main .np-pr-agent-action-caret{flex:0 0 auto;width:10px;height:10px!important;margin-left:auto;object-fit:contain;transition:transform .15s ease}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-action-caret{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-action-caret{filter:brightness(0) invert(1)}'
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-agent-action-caret{transition:none}}'
 
     + '#npanel-screen #npanel-main .np-pr-error{display:block;margin-top:6px;font-size:12px;line-height:1.5;color:var(--npdash-danger-text)}'
-    + '#npanel-screen #npanel-main .np-pr-typing{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:44px;margin-left:-4px;padding-left:0;overflow:hidden;isolation:isolate}'
+    + '#npanel-screen #npanel-main .np-pr-typing{position:relative;display:inline-flex;align-items:center;justify-content:center;width:fit-content;min-width:max-content;height:44px;margin-left:-4px;padding:6px 14px!important;overflow:visible!important;isolation:isolate}'
     + '#npanel-screen #npanel-main .np-pr-typing::after{content:"";position:absolute;inset:-20%;pointer-events:none;z-index:2;background:linear-gradient(110deg,transparent 10%,rgba(243,244,246,.25) 32%,rgba(243,244,246,.70) 48%,rgba(243,244,246,.80) 50%,rgba(243,244,246,.70) 52%,rgba(243,244,246,.25) 68%,transparent 90%);background-size:320% 100%;background-repeat:no-repeat;mix-blend-mode:lighten;filter:blur(1.5px);animation:npPrTypingShimmer 1.3s linear infinite}'
     + '@keyframes npPrTypingShimmer{0%{background-position:150% 50%}100%{background-position:-100% 50%}}'
-    + '#npanel-screen #npanel-main .np-pr-typing-dots,#npanel-screen #npanel-main .np-pr-typing-sparkle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}'
+    + '#npanel-screen #npanel-main .np-pr-typing-dots,#npanel-screen #npanel-main .np-pr-typing-sparkle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;overflow:visible!important}'
     + '#npanel-screen #npanel-main .np-pr-typing-dots{opacity:1;animation:npPrDotsOrbit 6s cubic-bezier(.45,0,.25,1) infinite both}'
     + '#npanel-screen #npanel-main .np-pr-typing-dots span{position:absolute;left:50%;top:50%;font-size:11px;line-height:1;color:#38bdf8;background:none;will-change:transform,opacity;animation:npPrDotMorph 6s cubic-bezier(.4,0,.2,1) infinite both}'
     + '#npanel-screen #npanel-main .np-pr-typing-dots span:nth-child(1){--horizontal:-8px;--angle:0deg;animation-delay:0s}'
@@ -9727,9 +9797,13 @@ function npanelShellMarkup() {
     + '@keyframes npPrSparkleVisibility{0%,49%{opacity:0}54%,84%{opacity:1}90%,100%{opacity:0}}'
     + '@keyframes npPrSparkleMorph{0%,50%{opacity:0;transform:translate(-50%,-50%) translateX(var(--horizontal)) translateY(0) scale(.1)}54%{opacity:1;transform:translate(-50%,-50%) translateX(var(--horizontal)) translateY(-6px) scale(1.1)}59%{opacity:1;transform:translate(-50%,-50%) translateX(var(--horizontal)) translateY(2px) scale(.96)}64%{opacity:1;transform:translate(-50%,-50%) translateX(var(--horizontal)) translateY(0) scale(1)}70%,82%{opacity:1;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-12px) scale(1)}88%,100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(0) scale(.1)}}'
     + '@keyframes npPrSparkleOrbit{0%,64%{transform:rotate(0deg)}75%{transform:rotate(180deg)}86%,100%{transform:rotate(360deg)}}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-typing{background:transparent!important;background-image:none!important;animation:none!important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-typing::after{background:none!important;background-image:none!important;animation:none!important}'
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-typing::after,#npanel-screen #npanel-main .np-pr-typing-dots,#npanel-screen #npanel-main .np-pr-typing-dots *,#npanel-screen #npanel-main .np-pr-typing-sparkle,#npanel-screen #npanel-main .np-pr-typing-sparkle *{animation:none!important}}'
-    + '#npanel-screen #npanel-main .np-pr-composer{flex:0 0 auto;padding:12px 24px 18px;background:var(--npdash-card)}'
+    + '#npanel-screen #npanel-main .np-pr-composer{flex:0 0 auto;padding:12px 24px 18px;background:var(--npdash-card);border-radius:0!important}'
     + '#npanel-screen #npanel-main .np-pr-composer-inner{width:100%;display:flex;align-items:flex-end;gap:6px;padding:8px;border:0!important;border-radius:999px!important;background:#f3f4f6;box-shadow:none}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-composer{background:#18181b!important}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-composer-inner{background:rgba(44,44,46,.55)!important}'
     + '#npanel-screen #npanel-main .np-pr-composer-inner:hover,#npanel-screen #npanel-main .np-pr-composer-inner:focus-within,#npanel-screen #npanel-main .np-pr-composer-inner:focus{outline:none!important;border:0!important;box-shadow:none!important}'
     + '#npanel-screen #npanel-main .np-pr-composer-inner.is-multiline{border-radius:16px!important}'
     + '#npanel-screen #npanel-main .np-pr-composer.is-dragover .np-pr-composer-inner{box-shadow:inset 0 0 0 2px var(--npdash-blue)!important}'
@@ -9737,7 +9811,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-tool-btn:hover{background:#d1d5db;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-tool-btn:focus-visible{outline:2px solid var(--npdash-blue);outline-offset:-2px}'
     + '#npanel-screen #npanel-main .np-pr-tool-btn img{width:19px;height:19px!important;display:block;object-fit:contain;pointer-events:none}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-attach-btn img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-attach-btn img{filter:brightness(0) invert(1)}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-tool-btn img,html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-send.is-mic img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-web-btn{width:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:999px!important;font:inherit;font-size:11.5px;font-weight:600;color:var(--npdash-secondary)}'
     + '#npanel-screen #npanel-main .np-pr-web-btn.is-active{background:#e8f0fe;color:#1a73e8}'
@@ -9760,7 +9834,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-image-preview-x{position:absolute;top:2px;right:2px;width:17px;height:17px!important;min-height:17px!important;padding:0;display:grid;place-items:center;border:0!important;border-radius:50%!important;background:rgba(17,24,39,.72);color:#fff;font-size:12px;line-height:1;cursor:pointer}'
     + '#npanel-screen #npanel-main .np-pr-image-wrap{position:relative;display:flex}'
     + '#npanel-screen #npanel-main .np-pr-agent-mode-wrap{position:relative;display:flex}'
-    + '#npanel-screen #npanel-main .np-pr-agent-mode-btn{height:34px!important;min-height:34px!important;padding:0 9px;display:inline-flex;align-items:center;border:0!important;border-radius:8px!important;background:#e8f0fe;color:#1a73e8;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap}'
+    + '#npanel-screen #npanel-main .np-pr-agent-mode-btn{height:34px!important;min-height:34px!important;padding:0 9px;display:inline-flex;align-items:center;border:0!important;border-radius:14px!important;background:#e8f0fe;color:#1a73e8;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-agent-mode-btn:hover{background:#dbe7fd}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-mode-btn{background:rgba(26,115,232,.08)!important;color:#1a73e8!important}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-agent-mode-btn:hover{background:rgba(26,115,232,.14)!important}'
@@ -9782,7 +9856,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-msg-images{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}'
     + '#npanel-screen #npanel-main .np-pr-attachment{display:inline-flex;align-items:center;gap:6px;max-width:240px;padding:5px 6px 5px 8px;border:1px solid var(--npdash-hairline);border-radius:8px;background:#f3f4f6;font-size:11.5px;color:var(--npdash-text)}'
     + '#npanel-screen #npanel-main .np-pr-attachment img{width:14px;height:14px!important;flex:0 0 14px;object-fit:contain}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-attachment img{filter:brightness(0) invert(.82)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-attachment img{filter:brightness(0) invert(1)}'
     + '#npanel-screen #npanel-main .np-pr-attachment-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#npanel-screen #npanel-main .np-pr-attachment-size{font-size:10.5px;color:var(--npdash-tertiary);flex:0 0 auto}'
     + '#npanel-screen #npanel-main .np-pr-attachment-x{width:18px;height:18px!important;min-height:18px!important;flex:0 0 18px;padding:0;display:grid;place-items:center;border:0!important;border-radius:50%!important;background:transparent;color:var(--npdash-tertiary);font-size:13px;line-height:1;cursor:pointer}'
@@ -9800,6 +9874,8 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-send.is-listening img{filter:none}'
     + '#npanel-screen #npanel-main .np-pr-send svg{width:16px;height:16px;display:block;pointer-events:none}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-send{color:#fff}html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-send svg{color:#fff;fill:#fff}'
+    + 'html[data-theme="dark"] #np-pr-send.is-stop{background:#27272a!important;color:#ffffff!important}'
+    + 'html[data-theme="dark"] #np-pr-send.is-stop svg{color:#ffffff!important;fill:#ffffff!important}'
     + '#npanel-screen #npanel-main .np-pr-composer-note{margin:7px 0 0;font-size:10.5px;color:var(--npdash-tertiary);text-align:center}'
     + '@media(max-width:860px){#npanel-screen #npanel-main .np-pr-page{flex-direction:column}#npanel-screen #npanel-main .np-pr-sidebar{width:auto;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:8px;padding:9px 10px;border-right:0;border-bottom:1px solid var(--npdash-hairline)}#npanel-screen #npanel-main .np-pr-side-head{padding:0;margin-bottom:0}#npanel-screen #npanel-main .np-pr-brand small{display:none}#npanel-screen #npanel-main .np-pr-new-wrap{width:100%;margin-left:0}#npanel-screen #npanel-main .np-pr-new-menu{flex-direction:row;flex-wrap:wrap;gap:2px}#npanel-screen #npanel-main .np-pr-new-option{flex:1 1 30%;min-height:36px!important;align-items:center;justify-content:center;padding:5px 8px;gap:6px;text-align:center}#npanel-screen #npanel-main .np-pr-new-icon{margin-top:0}#npanel-screen #npanel-main .np-pr-new-option small{display:none}#npanel-screen #npanel-main .np-pr-history-label,#npanel-screen #npanel-main .np-pr-history,#npanel-screen #npanel-main .np-pr-side-foot{display:none}#npanel-screen #npanel-main .np-pr-messages{padding:18px 14px 12px}#npanel-screen #npanel-main .np-pr-composer{padding:10px 12px 14px}#npanel-screen #npanel-main .np-pr-composer-inner{padding:7px;gap:2px}#npanel-screen #npanel-main .np-pr-web-btn{width:34px!important;padding:0}#npanel-screen #npanel-main .np-pr-web-label{display:none}#npanel-screen #npanel-main .np-pr-attachments{padding:0 4px 8px}#npanel-screen #npanel-main .np-pr-side-resize{display:none}}'
     + '@media(prefers-reduced-motion:reduce){#npanel-screen #npanel-main .np-pr-typing .np-pr-bounce{animation:none}#npanel-screen #npanel-main .np-pr-typing-sparkle{animation:none;opacity:0}#npanel-screen #npanel-main .np-pr-assistant-head span.shimmer-text{animation:none;background:none;color:var(--npdash-tertiary);-webkit-text-fill-color:var(--npdash-tertiary)}}'
@@ -9916,7 +9992,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-page.is-focus-strong :focus-visible{outline-width:3px!important;outline-offset:3px!important}'
     + '@media(max-width:860px){#npanel-screen #npanel-main .np-pr-settings-page{padding:14px 12px 20px}#npanel-screen #npanel-main .np-pr-settings-search-wrap{display:none}#npanel-screen #npanel-main .np-pr-settings-mobile-bar{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#npanel-screen #npanel-main .np-pr-settings-nav{display:none}#npanel-screen #npanel-main .np-pr-settings-title{font-size:19px}#npanel-screen #npanel-main .np-pr-settings-hero-item{flex:1 1 45%}#npanel-screen #npanel-main .np-pr-setting-grid{grid-template-columns:1fr}#npanel-screen #npanel-main .np-pr-shortcut-row{grid-template-columns:1fr}#npanel-screen #npanel-main .np-pr-shortcut-row .np-pr-setting-help{grid-column:1 / -1}#npanel-screen #npanel-main .np-pr-tool-perm-row{grid-template-columns:1fr}}'
     + '#npanel-screen #npanel-main .np-pr-settings-page{--pr-bg:#f3f4f6;--pr-surface:#ffffff;--pr-subtle:#f9fafb;--pr-input:#ffffff;--pr-border:#e5e7eb;--pr-border-strong:#d1d5db;--pr-text:#111827;--pr-text-2:#6b7280;--pr-text-3:#9ca3af;--pr-hover:#f9fafb;--pr-active:#f3f4f6;--pr-focus:#2563eb;--pr-primary:#111827;--pr-primary-hover:#1f2937;--pr-on-primary:#ffffff;--pr-danger:#b91c1c;--pr-danger-bg:#fef2f2;--pr-danger-border:#fecaca;--npdash-bg:#f9fafb;--npdash-card:#ffffff;--npdash-input-bg:#ffffff;--npdash-text:#111827;--npdash-secondary:#6b7280;--npdash-tertiary:#9ca3af;--npdash-hairline:#e5e7eb;--npdash-border:#e5e7eb;--npdash-border-strong:#d1d5db;--npdash-fill:#f3f4f6;--npdash-blue:#2563eb;--npdash-blue-fill:#2563eb;--npdash-blue-fill-hover:#1d4ed8;--npdash-danger-text:#b91c1c;--npdash-danger-bg:#fef2f2;--npdash-warn-text:#b45309;--npdash-warn-bg:#fffbeb;background:var(--pr-bg);color:var(--pr-text);padding:24px 28px 32px;line-height:1.5;border-radius:0!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-settings-page{--pr-bg:var(--npdash-bg);--pr-surface:var(--npdash-card);--pr-subtle:var(--npdash-bg);--pr-input:var(--npdash-input-bg);--pr-border:var(--npdash-hairline);--pr-border-strong:var(--npdash-border-strong);--pr-text:var(--npdash-text);--pr-text-2:var(--npdash-secondary);--pr-text-3:var(--npdash-tertiary);--pr-hover:var(--npdash-fill);--pr-active:var(--npdash-fill);--pr-focus:var(--npdash-blue);--pr-primary:#f5f5f7;--pr-primary-hover:#ffffff;--pr-on-primary:#111827;--pr-danger:var(--npdash-danger-text);--pr-danger-bg:var(--npdash-danger-bg);--pr-danger-border:var(--npdash-danger-bg)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-settings-page{--npdash-bg:#1c1c1e;--npdash-card:#2c2c2e;--npdash-card-2:#28282a;--npdash-text:#f5f5f7;--npdash-secondary:#a1a1a8;--npdash-tertiary:#98989d;--npdash-hairline:rgba(255,255,255,.12);--npdash-border:rgba(255,255,255,.18);--npdash-border-strong:rgba(255,255,255,.3);--npdash-fill:rgba(118,118,128,.24);--npdash-fill-strong:rgba(118,118,128,.34);--npdash-blue:#0a84ff;--npdash-blue-fill:#0071e3;--npdash-blue-fill-hover:#0066cc;--npdash-danger-text:#ff9f9a;--npdash-danger-bg:#3a1b19;--npdash-warn-text:#ffd479;--npdash-warn-bg:#3a2c10;--npdash-input-bg:#242426;--pr-bg:#1c1c1e;--pr-surface:#2c2c2e;--pr-subtle:#242426;--pr-input:#242426;--pr-border:rgba(255,255,255,.12);--pr-border-strong:rgba(255,255,255,.3);--pr-text:#f5f5f7;--pr-text-2:#a1a1a8;--pr-text-3:#98989d;--pr-hover:rgba(118,118,128,.24);--pr-active:rgba(118,118,128,.24);--pr-focus:#0a84ff;--pr-primary:#f5f5f7;--pr-primary-hover:#ffffff;--pr-on-primary:#111827;--pr-danger:#ff9f9a;--pr-danger-bg:#3a1b19;--pr-danger-border:#3a1b19}'
     + '#npanel-screen #npanel-main .np-pr-settings-inner{display:flex;flex-direction:column;gap:0;width:100%;max-width:920px;margin:0 auto;box-sizing:border-box;padding:0;border:0;border-radius:0;background:transparent}'
     + '#npanel-screen #npanel-main .np-pr-settings-top{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;border-bottom:0}'
     + '#npanel-screen #npanel-main .np-pr-settings-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}'
@@ -9998,7 +10074,7 @@ function npanelShellMarkup() {
     + '#npanel-screen #npanel-main .np-pr-status-info .np-pr-status-info-foot{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--pr-border);font-size:11px;line-height:1.5;color:var(--pr-text-3)}'
     + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-settings-page .np-pr-status-icon img{filter:invert(1);opacity:.75}'
     + '#npanel-screen #npanel-main .np-pr-page:has(.np-pr-settings-page) .np-pr-sidebar{--pr-side-bg:#ffffff;--pr-side-hover:#e9ebef;--pr-side-active:#f3f4f6;--pr-nav-text:#6b7280;--pr-group-title:#4b5563;--pr-input:#ffffff;--pr-search-bg:#f3f4f6;--pr-border:#e5e7eb;--pr-border-strong:#d1d5db;--pr-text:#111827;--pr-text-2:#6b7280;--pr-text-3:#9ca3af;--pr-focus:#2563eb;--npdash-text:#111827;--npdash-secondary:#6b7280;--npdash-tertiary:#9ca3af;--npdash-hairline:#e5e7eb;--npdash-border:#e5e7eb;--npdash-border-strong:#d1d5db;--npdash-fill:#e9ebef;--npdash-blue:#2563eb;--npdash-bg:#f3f4f6;--npdash-card:#ffffff;background:var(--pr-side-bg);border-right:1px solid var(--pr-border);padding:16px 12px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}'
-    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-page:has(.np-pr-settings-page) .np-pr-sidebar{--pr-side-bg:var(--npdash-bg);--pr-side-hover:var(--npdash-fill);--pr-side-active:var(--npdash-card);--pr-nav-text:var(--npdash-text);--pr-group-title:var(--npdash-secondary);--pr-input:var(--npdash-input-bg);--pr-search-bg:var(--npdash-bg);--pr-border:var(--npdash-hairline);--pr-border-strong:var(--npdash-border-strong);--pr-text:var(--npdash-text);--pr-text-2:var(--npdash-secondary);--pr-text-3:var(--npdash-tertiary);--pr-focus:var(--npdash-blue);background:var(--pr-side-bg);border-right-color:var(--pr-border)}'
+    + 'html[data-theme="dark"] #npanel-screen #npanel-main .np-pr-page:has(.np-pr-settings-page) .np-pr-sidebar{--npdash-bg:#1c1c1e;--npdash-card:#2c2c2e;--npdash-text:#f5f5f7;--npdash-secondary:#a1a1a8;--npdash-tertiary:#98989d;--npdash-hairline:rgba(255,255,255,.12);--npdash-border-strong:rgba(255,255,255,.3);--npdash-fill:rgba(118,118,128,.24);--npdash-blue:#0a84ff;--npdash-input-bg:#242426;--pr-side-bg:#1c1c1e;--pr-side-hover:rgba(118,118,128,.24);--pr-side-active:#2c2c2e;--pr-nav-text:#f5f5f7;--pr-group-title:#a1a1a8;--pr-input:#242426;--pr-search-bg:#242426;--pr-border:rgba(255,255,255,.12);--pr-border-strong:rgba(255,255,255,.3);--pr-text:#f5f5f7;--pr-text-2:#a1a1a8;--pr-text-3:#98989d;--pr-focus:#0a84ff;background:var(--pr-side-bg);border-right-color:var(--pr-border)}'
     + '#npanel-screen #npanel-main .np-pr-page:has(.np-pr-settings-page) .np-pr-side-head{margin-bottom:12px;padding:2px 4px 12px;border-bottom:0;border-radius:0!important}'
     + '#npanel-screen #npanel-main .np-pr-page:has(.np-pr-settings-page) .np-pr-brand strong{font-size:13px;font-weight:600;color:var(--pr-text)}'
     + '#npanel-screen #npanel-main .np-pr-page:has(.np-pr-settings-page) .np-pr-brand small{font-size:11px;color:var(--pr-text-2)}'
@@ -10382,7 +10458,7 @@ function npanelSetAdminHidden(hidden) {
   });
 }
 
-function npanelOpen() {
+function npanelOpen(forceModuleRender) {
   var screen = npanelOverlay();
   if (!screen) {
     document.body.insertAdjacentHTML('beforeend', npanelThemeTransform(npanelShellMarkup()));
@@ -10420,7 +10496,11 @@ function npanelOpen() {
   }
   if (npanelBrowserState.open) npanelBrowserRender();
   if (!window._npServerIp) fetchServerIP();
-  return npanelLoadModule(npanelModule || 'dashboard');
+  return new Promise(function(resolve) {
+    var load = function() { resolve(npanelLoadModule(npanelModule || 'dashboard', !!forceModuleRender)); };
+    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(load);
+    else window.setTimeout(load, 0);
+  });
 }
 
 function npanelHideOverlay() {
@@ -10455,6 +10535,10 @@ function npanelClose() {
   if (typeof window !== 'undefined') {
     try { window.close(); } catch (_) {}
     if (window.closed) return;
+  }
+  if (window.__NPANEL_STANDALONE__ === true || window.location.pathname === '/npanel') {
+    navTo('domain-manager');
+    return;
   }
   navTo('dashboard');
 }
@@ -10705,7 +10789,7 @@ var npanelConfirmResolver = null;
 
 function npanelPopupIcon(kind) {
   var name = kind === 'error' ? 'delete-sign' : kind === 'success' ? 'checkmark' : 'info';
-  var color = kind === 'error' ? '991B1B' : kind === 'success' ? '166534' : 'DF414F';
+  var color = kind === 'error' ? '991B1B' : kind === 'success' ? '166534' : '000000';
   return typeof npanelAddIcon === 'function' ? npanelAddIcon(name, 18, color) : '';
 }
 
@@ -10742,7 +10826,7 @@ function npanelConfirmAsync(message) {
     if (!content) { resolve(typeof window !== 'undefined' && window.confirm ? await npanelConfirmAsync(text) : false); return; }
     npanelConfirmResolver = resolve;
     content.innerHTML = '<div style="display:grid;gap:12px">'
-      + '<div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb;padding-bottom:10px">'
+      + '<div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb;padding-bottom:10px;border-radius:0">'
         + npanelPopupIcon('info')
         + '<h3 style="margin:0;font-size:16px;font-weight:800;color:#111827">Confirm</h3>'
       + '</div>'
@@ -10781,27 +10865,14 @@ function npanelModalToggleMaximize() {
   modal.classList.toggle('np-modal-max');
 }
 
-function renderDomainManager(el) {
+function renderDomainManager(el, forceModuleRender) {
   var restored = npanelModuleFromUrl();
   if (restored === 'website-manage' && !npanelActiveWebsiteId) restored = 'websites';
   var validRestored = restored && NPANEL_MODULE_META[restored] ? restored : '';
-  if (!validRestored) {
-    var target = window.location.pathname + '#' + getNpanelHash('dashboard');
-    var opened = null;
-    try { opened = window.open(target, '_blank'); } catch (_) { opened = null; }
-    if (opened) {
-      updateTitle('domain-manager');
-      el.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 20px;text-align:center">'
-        + '<strong style="font-size:16px;color:#111827">NPanel dibuka di tab baru</strong>'
-        + '<p style="margin:0;max-width:360px;font-size:13px;line-height:1.5;color:#6b7280">Layar NPanel sekarang berjalan di tab sendiri, bukan popup di halaman admin.</p>'
-        + '<a href="' + target + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:8px;background:#DF414F;color:#fff;font-size:12.5px;font-weight:600;text-decoration:none">Buka NPanel</a>'
-      + '</div>';
-      return;
-    }
-  }
   npanelModule = validRestored || 'dashboard';
+  if (!validRestored) npanelSyncUrl(npanelModule);
   updateTitle('domain-manager');
-  npanelOpen();
+  return npanelOpen(!!forceModuleRender);
 }
 
 function npanelDashboardUrlText(module) {
@@ -10957,7 +11028,7 @@ function npanelLoad() {
   return npanelLoadModule(npanelModule);
 }
 
-async function npanelLoadModule(module) {
+async function npanelLoadModule(module, forceRender) {
   var main = document.getElementById('npanel-main');
   if (!main) return;
   main.classList.remove('np-legacy-page');
@@ -10973,6 +11044,10 @@ async function npanelLoadModule(module) {
   npanelSetNpCodeMode(module === 'npcode' || module === 'filemanager', module === 'filemanager');
   var dbWorkspace = document.querySelector('#npanel-screen .np-workspace');
   if (dbWorkspace) dbWorkspace.classList.toggle('np-db-mode', module === 'database');
+  // Startup standalone must replace the shell loader even when this module was selected from the URL already.
+  if (forceRender) main.removeAttribute('data-loaded-module');
+  if (!forceRender && main.getAttribute('data-loaded-module') === module) return;
+  main.removeAttribute('data-loaded-module');
   var loadToken = (window._npLoadToken = (window._npLoadToken || 0) + 1);
   if (dbWorkspace) dbWorkspace.classList.toggle('np-dash-loading', module === 'dashboard');
   main.innerHTML = npanelIosLoader('Loading ' + ((NPANEL_MODULE_META[module] || {}).title || 'nPanel') + '...');
@@ -10984,10 +11059,21 @@ async function npanelLoadModule(module) {
     else if (module === 'server') await npanelRenderLegacy(main, renderServerStatus);
     else await npanelRenderDashboard(main);
     npanelThemeSyncPreviews();
+    if (window._npLoadToken === loadToken) main.setAttribute('data-loaded-module', module);
   } catch (error) {
-    main.innerHTML = '<div class="np-panel"><div class="np-panel-title">This module could not load</div>'
-      + '<div class="np-note-danger" style="margin-top:10px">' + npanelHref(error.message) + '</div>'
-      + '<button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="npanelLoad()">Retry</button></div>';
+    var errorMessage = String(error && error.message || error || 'Unknown error');
+    if (/\b401\b|unauthorized|token required/i.test(errorMessage)) {
+      var loginTarget = window.__NPANEL_STANDALONE__ === true || window.location.pathname === '/npanel' ? '/npanel/login' : '/AppNorthAuthAdmin';
+      main.innerHTML = '<div class="np-panel" style="max-width:400px;margin:32px auto;text-align:center;box-shadow:none;border:1px solid var(--np-border,#e5e7eb)">'
+        + '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:0 auto 14px;color:var(--np-muted,#64748b)"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+        + '<div class="np-panel-title">Admin Access Required</div>'
+        + '<div style="margin-top:8px;color:var(--np-muted,#64748b)">You must be logged in as an Admin to access this page.</div>'
+        + '<button class="btn btn-primary btn-sm" style="margin-top:16px" onclick="window.location.href=\'' + loginTarget + '\'">Login Now</button></div>';
+    } else {
+      main.innerHTML = '<div class="np-panel"><div class="np-panel-title">This module could not load</div>'
+        + '<div class="np-note-danger" style="margin-top:10px">' + npanelHref(errorMessage) + '</div>'
+        + '<button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="npanelLoad()">Retry</button></div>';
+    }
   } finally {
     if (window._npLoadToken === loadToken && dbWorkspace) dbWorkspace.classList.remove('np-dash-loading');
     npanelLoadingStop();
@@ -13085,6 +13171,127 @@ var NPANEL_PRANALA_PLUGIN_LOG_KEY = 'npanel.pranala.plugin.logs.v1';
 var NPANEL_PRANALA_ACTIVE_KEY = 'npanel.pranala.active.v1';
 var NPANEL_PRANALA_SETTINGS_KEY = 'npanel.pranala.settings.v1';
 var NPANEL_PRANALA_SECRETS_KEY = 'npanel.pranala.secrets.v1';
+var NP_PR_I18N = {
+  id: { 'language.auto': 'Otomatis (Ikut Browser)', 'chat.menu': 'Menu chat', 'chat.sessionMenu': 'Menu sesi chat', 'chat.share': 'Bagikan', 'chat.pin': 'Sematkan', 'chat.unpin': 'Lepas sematan', 'chat.rename': 'Ganti nama', 'chat.read': 'Tandai sudah dibaca', 'chat.unread': 'Tandai belum dibaca', 'chat.delete': 'Hapus', 'chat.name': 'Nama sesi chat', 'chat.deleted': 'Sesi chat dihapus.', 'chat.deleteConfirm': 'Hapus sesi chat "{name}"? Tindakan ini tidak bisa dibatalkan.', 'chat.deleteFallback': 'Hapus sesi chat ini?', 'github.connected': 'GitHub CLI terhubung', 'github.loading': 'Memeriksa status GitHub CLI...', 'github.needsAuth': 'Perlu autentikasi', 'github.loginTitle': 'GitHub CLI belum login', 'github.loginPrompt': 'Login dengan perintah:', 'github.connectedLabel': 'Terhubung', 'github.statusError': 'Status GitHub CLI tidak dapat dimuat.', 'plugin.information': 'Informasi', 'plugin.capabilities': 'Kapabilitas', 'plugin.uninstall': 'Copot pemasangan', 'plugin.configure': 'Konfigurasi', 'plugin.connected': 'Terhubung', 'chat.renamePrompt': 'Masukkan nama sesi chat:', 'api.error': 'Permintaan gagal.', 'actions.latestCommand': 'Perintah Terbaru', 'actions.allCommands': 'Lihat semua perintah' },
+  en: { 'language.auto': 'Auto (Browser Default)', 'chat.menu': 'Chat menu', 'chat.sessionMenu': 'Chat session menu', 'chat.share': 'Share', 'chat.pin': 'Pin', 'chat.unpin': 'Unpin', 'chat.rename': 'Rename', 'chat.read': 'Mark as read', 'chat.unread': 'Mark as unread', 'chat.delete': 'Delete', 'chat.name': 'Chat session name', 'chat.deleted': 'Chat session deleted.', 'chat.deleteConfirm': 'Delete chat session "{name}"? This cannot be undone.', 'chat.deleteFallback': 'Delete this chat session?', 'github.connected': 'GitHub CLI connected', 'github.loading': 'Checking GitHub CLI status...', 'github.needsAuth': 'Needs authentication', 'github.loginTitle': 'GitHub CLI is not logged in', 'github.loginPrompt': 'Log in with this command:', 'github.connectedLabel': 'Connected', 'github.statusError': 'GitHub CLI status could not be loaded.', 'plugin.information': 'Information', 'plugin.capabilities': 'Capabilities', 'plugin.uninstall': 'Uninstall', 'plugin.configure': 'Configure', 'plugin.connected': 'Connected', 'chat.renamePrompt': 'Enter a chat session name:', 'api.error': 'Request failed.', 'actions.latestCommand': 'Latest Command', 'actions.allCommands': 'See all commands' }
+};
+function npPrResolveUiLang() {
+  var selected = String((npanelPranalaState && npanelPranalaState.uiLanguage) || 'auto').toLowerCase();
+  if (selected === 'id' || selected === 'en') return selected;
+  return typeof navigator !== 'undefined' && /^en(?:-|$)/i.test(String(navigator.language || '')) ? 'en' : 'id';
+}
+var npPrLocaleCache = {};
+var npPrApplyingLang = false;
+function npPrLoadLocale(lang) {
+  if (npPrLocaleCache[lang]) return Promise.resolve(npPrLocaleCache[lang]);
+  if (typeof fetch !== 'function') return Promise.reject(new Error('fetch unavailable'));
+  return fetch('/i18n/' + lang + '.json', { cache: 'no-cache' }).then(function(response) {
+    if (!response.ok) throw new Error('Locale request failed');
+    return response.json();
+  }).then(function(locale) { npPrLocaleCache[lang] = locale; return locale; });
+}
+function npPrT(key) {
+  var lang = npPrResolveUiLang(), table = npPrLocaleCache[lang] || NP_PR_I18N[lang] || NP_PR_I18N.id;
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : (NP_PR_I18N.id[key] || key);
+}
+function npPrTranslateSettings(root) {
+  if (!root || npPrResolveUiLang() !== 'en') return;
+  if (!npPrLocaleCache.en) {
+    npPrLoadLocale('en').then(function() { npPrTranslateSettings(root); }).catch(function() {});
+    return;
+  }
+  var lang = npPrLocaleCache.en || NP_PR_I18N.en || {};
+  var translate = function(value) {
+    var normalized = String(value).replace(/\s+/g, ' ').trim();
+    var key = 'settings.' + normalized;
+    if (Object.prototype.hasOwnProperty.call(lang, key)) return lang[key];
+    var dynamicPatterns = [
+      { pattern: /^(\d+)\s+KB\s+terpakai$/i, format: '$1 KB used' },
+      { pattern: /^(\d+)\s+chat\s+·\s+settings\s+tersimpan$/i, format: '$1 chats · settings saved' },
+      { pattern: /^Chat tersimpan:\s*(.*)$/i, format: 'Chat saved: $1' },
+      { pattern: /^(\d+)\s+aksi terbaru$/i, format: '$1 recent actions' },
+      { pattern: /^(\d+)\s+repository\s+dimuat\.?$/i, format: '$1 repositories loaded.' },
+      { pattern: /^(\d+)\s+bintang$/i, format: '$1 stars' },
+      { pattern: /^Gagal memuat repository:\s*(.*)$/i, format: 'Failed to load repositories: $1' },
+      { pattern: /^Rilis terbaru\s+(.+)$/i, format: 'Latest release $1' },
+      { pattern: /^Username:\s*(.*)$/i, format: 'Username: $1' },
+      { pattern: /^Disk bebas:\s*(.*)$/i, format: 'Free disk space: $1' },
+      { pattern: /^Retensi:\s*(.*?)\s*·\s*redaksi log:\s*(.*)$/i, format: 'Retention: $1 · log redaction: $2' }
+    ];
+    for (var i = 0; i < dynamicPatterns.length; i += 1) {
+      if (dynamicPatterns[i].pattern.test(normalized)) return normalized.replace(dynamicPatterns[i].pattern, dynamicPatterns[i].format);
+    }
+    if (normalized.indexOf('·') !== -1) {
+      return normalized.split('·').map(function(part) { return translate(part); }).join(' · ');
+    }
+    var translated = normalized;
+    if (translated.indexOf('Disk bebas: ') === 0) translated = lang['settings.Disk bebas'] + translated.slice('Disk bebas:'.length);
+    if (translated.indexOf('Chat tersimpan: ') === 0) translated = lang['settings.Chat tersimpan: '] + translated.slice('Chat tersimpan: '.length);
+    [
+      [' terpakai', ' used'],
+      [' chat · settings tersimpan', ' chats · settings saved'],
+      [' chat · settings kosong', ' chats · no settings'],
+      [' chat · ', ' chats · '],
+      ['retensi ', 'retention '],
+      ['Redaksi log: ', 'Log redaction: '],
+      ['redaksi log: ', 'log redaction: '],
+      ['Data server dihapus (', 'Server data deleted ('],
+      ['Data browser lokal tetap tersimpan.', 'Local browser data remains stored.'],
+      ['Data server disinkronkan ke perangkat ini.', 'Server data synced to this device.'],
+      ['Data server diunduh (', 'Server data downloaded ('],
+      ['Data lokal browser dihapus. Data server tidak berubah.', 'Local browser data deleted. Server data is unchanged.']
+    ].forEach(function(pair) { translated = translated.split(pair[0]).join(pair[1]); });
+    return translated;
+  };
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  var nodes = [], node;
+  while ((node = walker.nextNode())) nodes.push(node);
+  nodes.forEach(function(textNode) {
+    var parent = textNode.parentElement;
+    while (parent && parent !== root) {
+      if (/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(parent.tagName)) return;
+      parent = parent.parentElement;
+    }
+    if (parent && /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(parent.tagName)) return;
+    textNode.nodeValue = translate(textNode.nodeValue);
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('[placeholder],[title],[aria-label]'), function(el) {
+    ['placeholder', 'title', 'aria-label'].forEach(function(name) {
+      if (el.hasAttribute(name)) el.setAttribute(name, translate(el.getAttribute(name)));
+    });
+  });
+}
+function npanelPranalaApplyUiLanguage(skipFetch) {
+  if (typeof document === 'undefined' || npPrApplyingLang) return;
+  npPrApplyingLang = true;
+  var lang = npPrResolveUiLang();
+  if (!skipFetch && !npPrLocaleCache[lang]) {
+    npPrLoadLocale(lang).then(function() {
+      npPrApplyingLang = false;
+      if (npPrResolveUiLang() === lang) npanelPranalaApplyUiLanguage(true);
+    }).catch(function() { npPrApplyingLang = false; });
+  }
+  try {
+    document.documentElement.lang = lang;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(el) { el.textContent = npPrT(el.getAttribute('data-i18n')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-placeholder]'), function(el) { el.setAttribute('placeholder', npPrT(el.getAttribute('data-i18n-placeholder'))); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-title]'), function(el) { el.setAttribute('title', npPrT(el.getAttribute('data-i18n-title'))); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function(el) { el.setAttribute('aria-label', npPrT(el.getAttribute('data-i18n-aria'))); });
+    var settingsBody = document.getElementById('np-pr-body');
+    if (settingsBody && npanelPranalaState.view === 'settings') {
+      npanelPranalaRenderBody();
+      npanelPranalaSyncSettingsNav();
+      npPrTranslateSettings(settingsBody);
+      npPrTranslateSettings(document.getElementById('np-pr-sidebar'));
+    }
+  } finally {
+    if (skipFetch || npPrLocaleCache[lang]) npPrApplyingLang = false;
+  }
+}
+if (typeof window !== 'undefined' && !window._npPrLanguageChangeBound) {
+  window._npPrLanguageChangeBound = true;
+  window.addEventListener('languagechange', npanelPranalaApplyUiLanguage);
+}
 var NPANEL_PRANALA_SETTINGS_REGISTRY = [
   { key: 'model', section: 'model', label: 'Model aktif', type: 'string', default: 'gemma3:1b', scope: 'server', validator: 'model', consumer: 'Pilihan model di chat dan payload request.' },
   { key: 'temperature', section: 'model', label: 'Temperature', type: 'number', default: 0.6, scope: 'server', validator: 'number', min: 0, max: 1.5, consumer: 'Payload request ke model.' },
@@ -13132,7 +13339,7 @@ var NPANEL_PRANALA_SETTINGS_REGISTRY = [
   { key: 'ttsEnabled', section: 'voice', label: 'Bacakan jawaban (TTS)', type: 'boolean', default: false, scope: 'local', consumer: 'Memiliki suara jawaban setelah streaming selesai.' },
   { key: 'ttsLanguage', section: 'voice', label: 'Bahasa TTS', type: 'string', default: 'id-ID', scope: 'local', validator: 'string', max: 20, consumer: 'Dipakai sebagai utterance.lang.' },
 
-  { key: 'uiLanguage', section: 'language', label: 'Bahasa UI', type: 'enum', default: 'id', scope: 'local', options: ['id'], consumer: '', unavailable: 'UI Pranala saat ini hanya tersedia dalam bahasa Indonesia.' },
+  { key: 'uiLanguage', section: 'language', label: 'Bahasa UI', type: 'enum', default: 'auto', scope: 'local', options: ['id', 'en', 'auto'], consumer: 'Mengatur bahasa antarmuka Pranala.' },
   { key: 'responseLanguage', section: 'language', label: 'Bahasa jawaban', type: 'enum', default: 'id', scope: 'server', options: ['id', 'en', 'auto'], consumer: 'Ditambahkan ke system prompt.' },
   { key: 'responseLength', section: 'language', label: 'Panjang jawaban', type: 'enum', default: 'balanced', scope: 'server', options: ['short', 'balanced', 'long'], consumer: 'Ditambahkan ke system prompt.' },
   { key: 'responseTone', section: 'language', label: 'Nada jawaban', type: 'enum', default: 'formal', scope: 'server', options: ['formal', 'casual'], consumer: 'Ditambahkan ke system prompt.' },
@@ -13222,14 +13429,7 @@ var NPANEL_PRANALA_MODE_PROMPTS = {
     + 'Jika nama file, bahasa, atau kebutuhan isi belum jelas, tanyakan singkat terlebih dahulu. '
     + 'Jika sudah jelas, sebutkan nama file yang disarankan, lalu tampilkan isi file lengkap dalam satu blok kode dengan penanda bahasa yang tepat. '
     + 'Jangan memotong isi file dan jangan menaruh penjelasan panjang di dalam blok kode. Setelah blok kode, beri langkah singkat cara menyimpan atau memakai file.',
-  prd: 'Mode sesi: Buat PRD. Kamu adalah agen spesialis PRD di sesi ini: fokus penuh menyusun Product Requirements Document yang lengkap, konsisten, dan siap dipakai tim. '
-    + 'Jika detail produk belum cukup, ajukan pertanyaan klarifikasi singkat terlebih dahulu. '
-    + 'Jika sudah cukup, tulis PRD dalam bahasa Indonesia memakai heading markdown "##" berurutan: ringkasan produk, latar belakang dan masalah, tujuan dan metrik keberhasilan, pengguna sasaran, lingkup dan di luar lingkup, kebutuhan fungsional (tabel prioritas), alur pengguna utama, bagan UI, kebutuhan non-fungsional, data dan API, kriteria penerimaan, risiko dan asumsi, roadmap singkat. '
-    + 'Bagian "Alur pengguna utama" wajib berisi flow chart ASCII yang konsisten dengan kebutuhan fungsional: alur utama mengalir ke samping (kiri ke kanan) dengan panah →, cabang keputusan/error turun ke bawah dengan panah ↓, node sejenis sejajar kolomnya, gunakan karakter box-drawing (┌ ┐ └ ┘ │ ─ ├ ┤ ▲ ▼), beri label singkat di dalam kotak, dan jangan biarkan garis saling tumpang tindih. '
-    + 'Bagan UI berisi wireframe tiap layar utama dalam blok kode terpisah, tersusun rapi dan sejajar. '
-    + 'Jika tool file tersedia (mode agent), simpan PRD final ke file "PRD-<nama-produk>.md" di folder kerja memakai write_file, lalu tampilkan ringkasan singkat dan lokasi filenya. '
-    + 'Sebelum menyatakan selesai, periksa konsistensi: alur harus cocok dengan kebutuhan fungsional, kriteria penerimaan harus bisa diuji, dan bagan harus sejajar. Perbaiki dulu jika ada yang tidak konsisten. '
-    + 'Gunakan daftar dan tabel sederhana bila membantu. Hindari klaim yang tidak berdasar.',
+  prd: 'Kamu adalah Product Manager & Software Architect senior.\nBuat PRD (Product Requirements Document) yang mendalam, jelas, dan rapi dalam format Markdown.\n\nATURAN:\n1. Tulis dalam bahasa Indonesia yang natural dan mudah dipahami.\n2. Jelaskan alasan singkat di setiap bagian penting agar pembaca paham konteksnya.\n3. Jangan mengulang bagian atau judul yang sama.\n4. Tidak perlu membuat flowchart atau diagram Mermaid.\n5. Pada User Flow, jelaskan langkah pengguna dan respons sistem secara detail.\n\nSTRUKTUR:\n## Pengantar\n## 1. Tujuan & Metrik Keberhasilan (KPI)\n## 2. Alur Pengguna (User Flow)\n## 3. Kebutuhan Fungsional & Non-Fungsional\n## 4. Arsitektur Data & Spesifikasi API\n## 5. Contoh Kode Implementasi\n## 6. Kriteria Penerimaan & Risiko',
   plugin: 'Mode sesi: Plugin. Kamu adalah ahli pembuatan plugin, extension, dan integrasi. '
     + 'Sebelum menulis kode, pastikan target platform, API/SDK, bahasa, entry point, dan manifest yang dipakai; jika belum jelas, tanyakan singkat. '
     + 'Ikuti kontrak API resmi platform dan jangan mengarang nama fungsi atau endpoint. '
@@ -13254,6 +13454,8 @@ var NPANEL_PRANALA_MODE_PROMPTS = {
     + 'Bedakan fakta, dugaan, dan ketidakpastian. Jika data kurang, sebutkan apa yang perlu diverifikasi. '
     + 'Akhiri dengan kesimpulan ringkas yang bisa diuji.'
 };
+var npPrGithubStatusCache = null;
+var npPrGithubStatusPromise = null;
 var npanelPranalaState = {
   chats: [],
   activeId: null,
@@ -13278,6 +13480,7 @@ var npanelPranalaState = {
   unloadBound: false,
   lastStreamSave: 0,
   statusTimer: null,
+  streamElapsedTimer: null,
   modelsLoading: false,
   pendingFiles: [],
   pendingImages: [],
@@ -13959,6 +14162,11 @@ function npanelPranalaLoad() {
             durationMs: Number(message.durationMs) || 0,
             model: message.role === 'assistant' ? String(message.model || '').slice(0, 80) : ''
           };
+          if (message.role === 'assistant' && message.mode === 'prd') {
+            item.mode = 'prd';
+            item.provider = String(message.provider || '').slice(0, 80);
+            item.requestPrompt = String(message.requestPrompt || '').slice(0, 4000);
+          }
           if (message.role === 'assistant' && message.agentName) item.agentName = String(message.agentName).slice(0, 80);
           if (message.role === 'assistant' && message.error) item.error = String(message.error).slice(0, 500);
           var images = npanelPranalaSanitizeImages(message.images);
@@ -14023,6 +14231,8 @@ function npanelPranalaSerializeChats() {
       unread: !!chat.unread,
       plugins: Array.isArray(chat.plugins) ? chat.plugins.map(String).filter(Boolean).slice(0, 6) : [],
       memory: String(chat.memory || '').slice(0, 2500),
+      summary: String(chat.summary || '').slice(0, 6000),
+      summarizedUntil: chat.summarizedUntil || 0,
       mode: npanelPranalaMode(chat.mode),
       messages: chat.messages.filter(function(message) {
         return String(message.content || '').trim()
@@ -14042,6 +14252,11 @@ function npanelPranalaSerializeChats() {
           durationMs: message.durationMs || 0,
           model: message.role === 'assistant' ? String(message.model || '') : ''
         };
+        if (message.role === 'assistant' && message.mode === 'prd') {
+          item.mode = 'prd';
+          item.provider = String(message.provider || '').slice(0, 80);
+          item.requestPrompt = String(message.requestPrompt || '').slice(0, 4000);
+        }
         if (message.role === 'assistant' && message.agentName) item.agentName = String(message.agentName).slice(0, 80);
         if (attachments.length) item.attachments = attachments;
         if (message.webSearch && message.role === 'user') item.webSearch = true;
@@ -14783,18 +14998,80 @@ function npanelPranalaOpenSource(url, title) {
   else if (typeof window !== 'undefined') window.open(target, '_blank', 'noopener');
 }
 
-function npanelPranalaStatusLabel(message, elapsed) {
-  var content = String(message && message.content || '');
-  var ms = Math.max(0, Number(elapsed) || 0);
-  if (content.trim()) {
-    if (/```[^`]*$/.test(content)) return 'Edited';
-    if (message && Array.isArray(message.sources) && message.sources.length) return 'Searching';
-    if (/\n\s*\n/.test(content) || /(^|\n)\s*[-*]\s+/.test(content) || content.length > 280) return 'Explaining';
-    return 'Answering';
-  }
-  if (ms < 1000) return 'Thinking';
-  if (message && (message.webSearch || (Array.isArray(message.attachments) && message.attachments.length))) return 'Searching';
+function npanelPranalaStatusLabel(message) {
+  if (!message) return 'Preparing';
+  if (message.status) return String(message.status).slice(0, 120);
+  if (message.reasoningActive) return 'Thinking';
+  if (message.searchActive) return 'Searching';
+  if (message.fileChanged) return 'Edited';
+  if (message.contentStarted) return 'Answering';
   return 'Preparing';
+}
+
+function npanelPranalaStreamStatus(message, event) {
+  if (!message || !event) return;
+  var type = String(event.type || event.event || '').toLowerCase();
+  var name = String(event.name || event.tool || event.toolName || event.tool_name || '').toLowerCase();
+  var detail = String(event.detail || event.text || event.status || event.path || event.file || event.fileName || '').slice(0, 200);
+  var combined = (type + ' ' + name + ' ' + detail).toLowerCase();
+  var file = String(event.path || event.file || event.fileName || event.filename || '').split(/[\\/]/).pop();
+  var rawStatus = String(event.status || event.label || (type === 'status' ? event.text : '') || '').trim();
+  if (type === 'delta' && String(event.text || '').length) {
+    message.contentStarted = true;
+    message.status = 'Answering';
+  } else if (/reasoning|thinking/.test(combined)) {
+    message.reasoningActive = true;
+    message.status = 'Thinking';
+  } else if (/read|open_file|read_file|filesystem.*get/.test(combined) || /membaca file|reading file/.test(combined)) {
+    message.status = 'Reading' + (file ? ' ' + file : ' file');
+  } else if (/context|history|summary/.test(combined)) {
+    message.status = 'Loading context';
+  } else if (/run_command|terminal|bash|shell|exec/.test(combined) || /menjalankan perintah|running command/.test(combined)) {
+    message.status = 'Running command';
+  } else if (/search|searxng|web_search|rg|grep/.test(combined)) {
+    message.searchActive = true;
+    message.status = 'Searching';
+  } else if (/edit|write|patch|create_file/.test(combined) || event.after !== undefined) {
+    if (/done|complete|success/i.test(rawStatus) || event.after !== undefined) message.fileChanged = true;
+    message.status = message.fileChanged ? 'Edited' : 'Preparing';
+  } else if (/explain|summariz/.test(combined)) {
+    message.status = 'Explaining';
+  } else if (type === 'status' && rawStatus) {
+    message.status = 'Preparing';
+  } else if (type === 'action' && /done|complete|success/i.test(rawStatus)) {
+    message.status = message.fileChanged ? 'Edited' : (message.contentStarted ? 'Answering' : 'Preparing');
+  } else if (type === 'tool' || type === 'tool_start' || type === 'tool_call') {
+    message.status = 'Preparing';
+  }
+}
+
+function npanelPranalaUpdateStreamingStatus(message) {
+  var box = document.getElementById('np-pr-messages');
+  if (!box || !box.querySelectorAll) return;
+  var nodes = box.querySelectorAll('.np-pr-msg.is-assistant');
+  var node = nodes[nodes.length - 1];
+  var meta = node && node.querySelector('.np-pr-assistant-head span.shimmer-text');
+  if (meta) meta.textContent = npanelPranalaStatusLabel(message);
+  var elapsed = node && node.querySelector('.np-pr-stream-elapsed');
+  if (elapsed) elapsed.textContent = Math.max(0, Math.floor((Date.now() - Number(message.streamStartedAt || message.at || Date.now())) / 1000)) + 's';
+}
+
+function npanelPranalaStopElapsedTimer() {
+  if (!npanelPranalaState.streamElapsedTimer) return;
+  clearInterval(npanelPranalaState.streamElapsedTimer);
+  npanelPranalaState.streamElapsedTimer = null;
+}
+
+function npanelPranalaStartElapsedTimer(message) {
+  npanelPranalaStopElapsedTimer();
+  message.streamStartedAt = Date.now();
+  npanelPranalaState.streamElapsedTimer = setInterval(function() {
+    var box = document.getElementById('np-pr-messages');
+    var nodes = box && box.querySelectorAll ? box.querySelectorAll('.np-pr-msg.is-assistant') : [];
+    var node = nodes[nodes.length - 1];
+    var elapsed = node && node.querySelector('.np-pr-stream-elapsed');
+    if (elapsed) elapsed.textContent = Math.floor((Date.now() - message.streamStartedAt) / 1000) + 's';
+  }, 1000);
 }
 
 function npanelPranalaStopStatusTimer() {
@@ -14806,16 +15083,7 @@ function npanelPranalaStopStatusTimer() {
 
 function npanelPranalaStartStatusTimer(message) {
   npanelPranalaStopStatusTimer();
-  if (typeof setInterval !== 'function') return;
-  npanelPranalaState.statusTimer = setInterval(function() {
-    if (!npanelPranalaState.busy) {
-      npanelPranalaStopStatusTimer();
-      return;
-    }
-    var node = document.querySelector ? document.querySelector('#np-pr-messages .np-pr-msg.is-assistant:last-child .np-pr-assistant-head span') : null;
-    if (!node) return;
-    node.textContent = npanelPranalaStatusLabel(message, Date.now() - Number(message.at || Date.now()));
-  }, 450);
+  if (message) message.status = 'Preparing';
 }
 
 function npanelPranalaSanitizeActions(list) {
@@ -14990,7 +15258,7 @@ function npanelPranalaAgentActionHtml(item, isLatest) {
     ? (isCommand
       ? '<span class="np-pr-agent-code-wrap">'
         + '<code class="np-pr-agent-code-line" data-shiki-lang="bash">' + npanelHighlightCode(detail, 'bash') + '</code>'
-        + '<button type="button" class="np-pr-agent-copy" title="Salin perintah" aria-label="Salin perintah" onclick="npanelPranalaCopyCommand(this)"><img src="https://img.icons8.com/material-outlined/48/6B7280/copy.png" alt="" width="16" height="16" loading="lazy" decoding="async"></button>'
+        + '<button type="button" class="np-pr-agent-copy" title="Salin perintah" aria-label="Salin perintah" onclick="npanelPranalaCopyCommand(this)"><img src="https://img.icons8.com/?size=100&amp;id=pNYOTp5DinZ3&amp;format=png&amp;color=000000" alt="" width="16" height="16" loading="lazy" decoding="async"></button>'
       + '</span>'
       : (detailPath
         ? '<button type="button" class="np-pr-agent-action-detail is-path" title="Buka di NP Code" onclick="npanelPranalaOpenAgentFile(\'' + npanelHref(detailPath) + '\')">' + npanelHref(detailPath) + '</button>'
@@ -15007,6 +15275,15 @@ function npanelPranalaAgentActionHtml(item, isLatest) {
   + '</div>';
 }
 
+function npanelPranalaToggleStreamingActions(btn) {
+  if (!btn) return;
+  var container = btn.closest('.np-pr-agent-actions-all.is-streaming');
+  if (!container) return;
+  var expanded = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  container.classList.toggle('is-expanded', expanded);
+}
+
 function npanelPranalaAgentActionItems(actions, usage, streaming, agentName, praconectUsed) {
   var list = npanelPranalaSanitizeActions(actions);
   var name = String(agentName || '').trim() || npanelPranalaAgentName();
@@ -15017,13 +15294,12 @@ function npanelPranalaAgentActionItems(actions, usage, streaming, agentName, pra
     var allList = list.map(function (item, i) {
       return npanelPranalaAgentActionHtml(item, !!streaming && i === lastIndex);
     }).join('');
-    var allSummary = '<summary class="np-pr-agent-actions-summary">Lihat semua aksi (' + list.length + ')<img class="np-pr-agent-action-caret" src="https://img.icons8.com/?size=100&amp;id=60662&amp;format=png&amp;color=000000" alt="" width="10" height="10" loading="lazy" decoding="async"></summary>';
+    var allSummary = '<summary class="np-pr-agent-actions-summary">' + npPrT('actions.allCommands') + ' (' + list.length + ')<img class="np-pr-agent-action-caret" src="https://img.icons8.com/?size=100&amp;id=60662&amp;format=png&amp;color=000000" alt="" width="10" height="10" loading="lazy" decoding="async"></summary>';
     if (streaming) {
-      html += '<details class="np-pr-agent-actions-all is-streaming" open>'
-        + (list.length > 3 ? '<span class="np-pr-agent-actions-streaming-note">Menampilkan 3 aksi terbaru</span>' : '')
-        + allSummary
+      html += '<div class="np-pr-agent-actions-all is-streaming">'
+        + (list.length > 3 ? '<button type="button" class="np-pr-agent-actions-streaming-note" aria-expanded="false" onclick="npanelPranalaToggleStreamingActions(this)">' + npPrT('actions.latestCommand') + '<img class="np-pr-agent-action-caret" src="https://img.icons8.com/?size=100&amp;id=60662&amp;format=png&amp;color=000000" alt="" width="12" height="12" loading="lazy" decoding="async"></button>' : '')
         + '<div class="np-pr-agent-actions-list">' + allList + '</div>'
-      + '</details>';
+      + '</div>';
     } else {
       html += npanelPranalaAgentActionHtml(list[list.length - 1]);
       if (list.length > 1) {
@@ -15074,6 +15350,8 @@ function npanelPranalaTrackAgentAction(message, event) {
   var name = String(event.name || '').slice(0, 40);
   var detail = String(event.detail || '').slice(0, 200);
   if (!name) return;
+  npanelPranalaStreamStatus(message, event);
+  npanelPranalaUpdateStreamingStatus(message);
   if (!Array.isArray(message.actions)) message.actions = [];
   var last = message.actions[message.actions.length - 1];
   var extra = {};
@@ -15139,17 +15417,69 @@ function npanelPranalaMessageHtml(message, index) {
   }
   var meta = '';
   var metaClass = '';
+  var elapsedHtml = '';
   if (message.streaming) {
     meta = npanelPranalaStatusLabel(message, Date.now() - Number(message.at || Date.now()));
     metaClass = ' class="shimmer-text"';
+    elapsedHtml = '<span class="np-pr-stream-elapsed">' + Math.max(0, Math.floor((Date.now() - Number(message.streamStartedAt || message.at || Date.now())) / 1000)) + 's</span>';
   } else if (message.durationMs) meta = (Number(message.durationMs) / 1000).toFixed(1) + ' sec';
   var used = npanelPranalaPluginMentions(message.content);
   var content = npanelPranalaPluginStripMentions(message.content);
+  var mermaidBlocks = [];
+  var prdMarkdown = content.replace(/```mermaid\s*\n([\s\S]*?)```/gi, function(_, diagram) {
+    var normalized = diagram.trim();
+    if (normalized && !mermaidBlocks.length) {
+      var nextNodeId = 1;
+      normalized = normalized.split('\n').map(function(diagramLine) {
+        if (!/^\s*\[[^\]\n]+\](?:\s*(?:-->|---|-.->|==>|--o|--x)\s*\[[^\]\n]+\])+\s*$/.test(diagramLine)) return diagramLine;
+        return diagramLine.replace(/\[([^\]\n]+)\]/g, function(_, label) {
+          var id = 'npAuto' + nextNodeId++;
+          return id + '["' + label.trim().replace(/"/g, '\\"') + '"]';
+        });
+      });
+      normalized = normalized.join('\n');
+      mermaidBlocks.push(normalized);
+    }
+    return '\n';
+  });
+  if (mermaidBlocks.length) {
+    var firstHeader = mermaidBlocks[0].match(/^\s*(flowchart|graph)\s+(TD|TB|BT|RL|LR)\b/i);
+    var direction = firstHeader ? firstHeader[2].toUpperCase() : 'TD';
+    mermaidBlocks[0] = mermaidBlocks[0].replace(/(^|\n)\s*(?:flowchart|graph)\s+(?:TD|TB|BT|RL|LR)\b[^\n]*(?=\n|$)/gi, '$1').trim();
+    mermaidBlocks[0] = 'flowchart ' + direction + '\n' + mermaidBlocks[0];
+  }
   var sourcesHtml = npanelPranalaSourcesHtml(message.sources);
   var summaryMatch = content.match(/(^|\n)(#{1,4}\s*Ringkasan\b[\s\S]*)$/i);
-  var mainContent = summaryMatch ? content.slice(0, summaryMatch.index + (summaryMatch[1] ? summaryMatch[1].length : 0)) : content;
+  var mainContent = summaryMatch ? prdMarkdown.slice(0, summaryMatch.index + (summaryMatch[1] ? summaryMatch[1].length : 0)) : prdMarkdown;
   var summaryContent = summaryMatch ? summaryMatch[2] : '';
   var body = mainContent ? npanelPranalaFormat(mainContent) : '';
+  if (message.mode === 'prd' || message.prdPath) {
+    var fullPrd = String(message.prdContent || message.fileContent || '');
+    var prdPath = String(message.prdPath || '');
+    if (!prdPath) {
+      var prdPathMatch = String(message.content || '').match(/(?:\.np-pr-path[^>]*>|\/home\/hostinesia\/northline\/)[^\s<>"']*?\.md\b/i);
+      if (prdPathMatch) prdPath = prdPathMatch[0].replace(/^.*?>/, '').replace(/[),.;]+$/, '');
+    }
+    if (!fullPrd && prdPath && !message._prdFetching && !message._prdLoaded) {
+      message._prdFetching = true;
+      fetch('/api/admin/npanel/pranala/prd-file?path=' + encodeURIComponent(prdPath), { credentials: 'same-origin' })
+        .then(function(response) { return response.json(); })
+        .then(function(result) {
+          if (result && result.ok && typeof result.content === 'string') {
+            message.prdContent = result.content;
+            message._prdLoaded = true;
+          }
+        })
+        .catch(function() {})
+        .then(function() {
+          message._prdFetching = false;
+          npanelPranalaRenderChat({ scroll: false });
+        });
+    }
+    var escapedPrd = npanelHref(fullPrd);
+    var copyIcon = '<img src="https://img.icons8.com/?size=100&amp;id=pNYOTp5DinZ3&amp;format=png&amp;color=000000" alt="" width="14" height="14" loading="lazy" decoding="async">';
+    body += '<div class="np-pr-prd-document">' + (fullPrd ? '<button type="button" class="np-pr-prd-copy" title="Copy PRD" aria-label="Copy PRD" onclick="npanelPranalaCopyText(this.nextElementSibling.textContent,this,\'PRD disalin\',\'Gagal menyalin PRD\')">' + copyIcon + '</button><pre class="np-pr-prd-source">' + escapedPrd + '</pre>' : '<div class="np-pr-prd-skeleton" aria-label="Memuat isi PRD"></div>') + '</div>';
+  }
   body = body.replace(/<pre(\s[^>]*)?><code([^>]*)>([\s\S]*?)<\/code><\/pre>/g, function(full, preAttrs, codeAttrs, codeHtml, offset, source) {
     if (/np-pr-agent-code-line/.test(codeAttrs || '')) return full;
     var langMatch = String(codeAttrs || '').match(/language-([\w+#.-]+)/i);
@@ -15165,11 +15495,15 @@ function npanelPranalaMessageHtml(message, index) {
   if (sourcesHtml && summaryContent) body += sourcesHtml;
   if (summaryContent) body += npanelPranalaFormat(summaryContent);
   if (sourcesHtml && !summaryContent) body += sourcesHtml;
+  if (mermaidBlocks.length) {
+    var diagram = mermaidBlocks[0];
+    body += '<style>.np-pr-mermaid-box{margin:20px 0;border:1px solid #e2e8f0;border-radius:0!important;overflow:hidden;background:#fff;color:#0f172a;box-shadow:none}.np-pr-mermaid-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;color:#0f172a;border-bottom:1px solid #e2e8f0;border-radius:0!important}.np-pr-mermaid-head strong{font-size:14px;color:#0f172a}.np-pr-mermaid-head button,.np-pr-download-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d1d5db;border-radius:0;background:#f3f4f6;color:#111827;padding:8px 11px;cursor:pointer}.np-pr-file-badge{display:inline-flex;align-items:center;background:transparent;border:none;padding:0;color:#2563eb;font-size:11px;font-weight:700;line-height:1.2}.np-pr-file-badge-svg,.np-pr-file-badge-md{background:transparent;border:none;padding:0;color:#2563eb}.np-pr-mermaid-canvas{min-height:320px;max-height:720px;overflow:auto;padding:32px;background-color:#fff;background-image:radial-gradient(#e2e8f0 1px,transparent 1px);background-size:20px 20px;border-radius:0!important}.np-pr-mermaid-canvas svg{display:block;width:max-content;min-width:100%;height:auto;max-width:none;border-radius:0!important}.np-pr-mermaid-canvas .node rect,.np-pr-mermaid-canvas .node polygon,.np-pr-mermaid-canvas .node circle{fill:#fff;stroke:#cbd5e1;stroke-width:1px;rx:0}.np-pr-mermaid-canvas .nodeLabel,.np-pr-mermaid-canvas .label{color:#0f172a;fill:#0f172a}.np-pr-mermaid-canvas .edgePath path{stroke:#64748b;stroke-width:1.5px;stroke-linecap:round}.np-pr-mermaid-canvas marker path{fill:#64748b}.np-pr-mermaid-canvas .cluster rect{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1px;rx:0}.np-pr-mermaid-canvas .cluster-label,.np-pr-mermaid-canvas .cluster-label span{color:#0f172a!important;fill:#0f172a!important}</style><div class="np-pr-mermaid-box" data-mermaid="' + npanelHref(diagram) + '"><div class="np-pr-mermaid-head"><strong>Canvas Flowchart</strong><button type="button" onclick="npanelPranalaDownloadFlowchart(this)">Download Flowchart <span class="np-pr-file-badge np-pr-file-badge-svg">.SVG</span></button></div><div class="np-pr-mermaid-canvas" role="img" aria-label="Diagram alur PRD"></div></div>';
+  }
   if (message.error) body += '<span class="np-pr-error">' + npanelHref(npanelPranalaCapitalize(message.error)) + '</span>';
   if (!body && !used.length) body = message.streaming ? npanelPranalaTypingHtml() : '<span class="np-pr-error">Pranala tidak mengembalikan jawaban.</span>';
   return '<div class="np-pr-msg is-assistant">'
     + '<div class="np-pr-assistant">'
-      + '<div class="np-pr-assistant-head"><strong class="np-pr-ai-name">Pranala</strong><span' + metaClass + '>' + npanelHref(meta) + '</span></div>'
+      + '<div class="np-pr-assistant-head"><strong class="np-pr-ai-name">Pranala</strong><span' + metaClass + '>' + npanelHref(meta) + '</span>' + elapsedHtml + '</div>'
       + '<div class="np-pr-plugin-used-row"' + (used.length ? '' : ' hidden') + '>' + npanelPranalaPluginUsedHtml(used) + '</div>'
       + '<div class="np-pr-text">' + body + '</div>'
       + (message.image ? '<img class="np-pr-msg-image" src="' + npanelHref(message.image) + '" alt="Gambar hasil" loading="lazy" decoding="async">' : '')
@@ -15177,6 +15511,69 @@ function npanelPranalaMessageHtml(message, index) {
       + '<div class="np-pr-msg-actions is-assistant">' + npanelPranalaMsgActionHtml('copy', msgIndex) + '</div>'
     + '</div>'
   + '</div>';
+}
+
+function npanelPranalaDownloadFlowchart(button) {
+  var box = button && button.closest('.np-pr-mermaid-box');
+  var svg = box && box.querySelector('svg');
+  if (!svg) return;
+  var url = URL.createObjectURL(new Blob([svg.outerHTML], { type: 'image/svg+xml;charset=utf-8' }));
+  var link = document.createElement('a'); link.href = url; link.download = 'flowchart.svg'; link.click(); URL.revokeObjectURL(url);
+}
+
+function npanelPranalaRenderMermaid(root) {
+  var boxes = (root || document).querySelectorAll('.np-pr-mermaid-box:not([data-rendered])');
+  if (!boxes.length) return;
+  function render() {
+    window.mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { background: '#ffffff', primaryColor: '#ffffff', primaryTextColor: '#0f172a', primaryBorderColor: '#cbd5e1', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#ffffff', clusterBkg: '#f8fafc', clusterBorder: '#cbd5e1', fontFamily: 'Inter, system-ui, sans-serif' } });
+    Array.prototype.forEach.call(boxes, function(box, i) {
+      box.setAttribute('data-rendered', '1');
+      window.mermaid.render('np-pr-mermaid-' + Date.now() + '-' + i, box.getAttribute('data-mermaid')).then(function(result) {
+        var canvas = box.querySelector('.np-pr-mermaid-canvas');
+        canvas.innerHTML = result.svg;
+        var svg = canvas.querySelector('svg');
+        if (!svg) return;
+        var palette = [['#f8fafc','#0f172a'],['#ffffff','#0f172a'],['#f8fafc','#0f172a'],['#ffffff','#0f172a'],['#f8fafc','#0f172a']];
+        Array.prototype.forEach.call(svg.querySelectorAll('.cluster'), function(cluster, index) {
+          var colors = palette[index % palette.length];
+          var zone = cluster.querySelector('rect');
+          if (zone) { zone.setAttribute('fill', colors[0]); zone.setAttribute('fill-opacity', '1'); zone.setAttribute('stroke', '#cbd5e1'); zone.setAttribute('rx', '0'); }
+          Array.prototype.forEach.call(cluster.querySelectorAll('.cluster-label text, .cluster-label span'), function(label) { label.setAttribute('fill', '#0f172a'); label.style.color = '#0f172a'; });
+        });
+        Array.prototype.forEach.call(svg.querySelectorAll('.node rect,.node polygon,.node circle'), function(node) {
+          node.setAttribute('fill', '#ffffff'); node.setAttribute('stroke', '#cbd5e1');
+          if (node.tagName.toLowerCase() === 'rect') node.setAttribute('rx', '0');
+        });
+        Array.prototype.forEach.call(svg.querySelectorAll('.edgePath path'), function(path) {
+          path.setAttribute('stroke', '#64748b'); path.setAttribute('stroke-width', '1.5');
+          try {
+            var point = path.getPointAtLength(0);
+            var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.setAttribute('cx', point.x); dot.setAttribute('cy', point.y); dot.setAttribute('r', '3'); dot.setAttribute('fill', '#64748b');
+            path.parentNode.appendChild(dot);
+          } catch (error) {}
+        });
+        var svgNs = 'http://www.w3.org/2000/svg';
+        var defs = document.createElementNS(svgNs, 'defs');
+        var pattern = document.createElementNS(svgNs, 'pattern');
+        pattern.setAttribute('id', 'np-pr-dots-' + i); pattern.setAttribute('width', '20'); pattern.setAttribute('height', '20'); pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+        var gridDot = document.createElementNS(svgNs, 'circle'); gridDot.setAttribute('cx', '1'); gridDot.setAttribute('cy', '1'); gridDot.setAttribute('r', '1'); gridDot.setAttribute('fill', '#e2e8f0');
+        pattern.appendChild(gridDot); defs.appendChild(pattern); svg.insertBefore(defs, svg.firstChild);
+        var background = document.createElementNS(svgNs, 'rect');
+        background.setAttribute('x', '0'); background.setAttribute('y', '0'); background.setAttribute('width', '100%'); background.setAttribute('height', '100%'); background.setAttribute('fill', '#ffffff');
+        svg.insertBefore(background, defs);
+        var dots = document.createElementNS(svgNs, 'rect');
+        dots.setAttribute('x', '0'); dots.setAttribute('y', '0'); dots.setAttribute('width', '100%'); dots.setAttribute('height', '100%'); dots.setAttribute('fill', 'url(#np-pr-dots-' + i + ')');
+        svg.insertBefore(dots, defs);
+        var svgStyle = document.createElementNS(svgNs, 'style');
+        svgStyle.textContent = '.nodeLabel,.label,.cluster-label{fill:#0f172a;color:#0f172a}.edgePath path{stroke:#64748b;stroke-linecap:round}marker path{fill:#64748b}svg{border-radius:0!important}';
+        svg.insertBefore(svgStyle, defs);
+      }).catch(function() {});
+    });
+  }
+  if (window.mermaid) return render();
+  var script = document.createElement('script'); script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js'; script.onload = render;
+  document.head.appendChild(script);
 }
 
 var NPANEL_PRANALA_ABBREVIATIONS = ['AI','API','CLI','CPU','CSS','CSV','DNS','GPU','HTML','HTTP','HTTPS','ID','IP','JSON','JS','NPC','PDF','PRD','RAM','SQL','SSD','SSL','UI','URL','UX','XML'];
@@ -16865,6 +17262,8 @@ function npanelPranalaSyncSettingsNav() {
     select.disabled = !filtered.length;
   }
   npanelPranalaSyncSettingsResults();
+  npPrTranslateSettings(host);
+  npPrTranslateSettings(select);
 }
 
 function npanelPranalaSyncSettingsResults() {
@@ -17111,6 +17510,16 @@ function npanelPranalaSetSetting(key, value) {
   }
   var clean = npanelPranalaValidateSetting(def, value);
   npanelPranalaState[key] = clean;
+  if (key === 'uiLanguage') {
+    npanelPranalaApplyUiLanguage();
+    try {
+      npanelStorageSet(NPANEL_PRANALA_SETTINGS_KEY, JSON.stringify(npanelPranalaLocalSettingsPayload()));
+    } finally {
+      npanelPranalaSetSaveStatus('saved');
+    }
+    npanelPranalaRefreshSettingDependents(key);
+    return;
+  }
   if (def.type === 'number') {
     var inputEl = document.getElementById('np-pr-setting-' + key);
     if (inputEl && String(inputEl.value) !== '' && Number(inputEl.value) !== Number(clean)) inputEl.value = clean;
@@ -17298,7 +17707,7 @@ function npanelPranalaPluginLogo(item) {
   try { host = new URL(repo).hostname.toLowerCase(); } catch (_) {}
   var slug = name.toLowerCase().replace(/^@[^\/]+\//, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   var favicon = host ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64' : '';
-  var simple = slug ? 'https://cdn.simpleicons.org/' + slug : '';
+  var simple = slug ? 'https://cdn.simpleicons.org/' + (slug === 'github-cli' ? 'github' : slug) : '';
   var owner = host === 'github.com' ? npanelPranalaPluginOwner(repo) : '';
   var avatar = owner ? 'https://github.com/' + encodeURIComponent(owner) + '.png?size=40' : '';
   var custom = /^(https?:\/\/|\/)/i.test(String(item && item.icon || '')) ? String(item.icon) : '';
@@ -17310,7 +17719,8 @@ function npanelPranalaPluginLogo(item) {
 
 function npanelPranalaPluginIconHtml(item) {
   var logo = npanelPranalaPluginLogo(item);
-  return '<img class="np-pr-plugin-icon" src="' + npanelHref(logo.src) + '" alt="" width="20" height="20" loading="lazy" decoding="async" data-fb="' + npanelHref(logo.fb) + '" data-fb2="' + npanelHref(logo.fb2) + '" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=this.dataset.fb2||\'\';this.dataset.fb2=\'\';}else{this.onerror=null;this.src=\'https://img.icons8.com/sf-regular/50/github.png\';}">';
+  var iconClass = /praconect/i.test(String(item && item.name || '')) ? 'np-pr-plugin-icon is-praconect' : 'np-pr-plugin-icon';
+  return '<img class="' + iconClass + '" src="' + npanelHref(logo.src) + '" alt="" width="20" height="20" loading="lazy" decoding="async" data-fb="' + npanelHref(logo.fb) + '" data-fb2="' + npanelHref(logo.fb2) + '" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=this.dataset.fb2||\'\';this.dataset.fb2=\'\';}else{this.onerror=null;this.src=\'https://img.icons8.com/sf-regular/50/github.png\';}">';
 }
 
 function npanelPranalaPluginMentions(text) {
@@ -17347,24 +17757,31 @@ function npanelPranalaPluginUsedHtml(names) {
   }).join('');
 }
 
-var npanelPranalaPluginCommitCache = {};
+function npanelPranalaGithubJson(url, headers) {
+  var cachePrefix = 'npPrGithubCache:';
+  var cooldownKey = 'np_gh_cooldown_until';
+  var now = Date.now();
+  try {
+    var cached = JSON.parse(localStorage.getItem(cachePrefix + url) || 'null');
+    if (cached && cached.expiresAt > now) return Promise.resolve(cached.data);
+    var cooldownUntil = Number(localStorage.getItem(cooldownKey) || 0);
+    if (cooldownUntil > now) return Promise.resolve(cached && cached.data || null);
+  } catch (_) {}
+  return fetch(url, { headers: headers || { Accept: 'application/vnd.github+json' }, credentials: 'omit' }).then(function(res) {
+    if (res.status === 403) {
+      try { localStorage.setItem(cooldownKey, String(Date.now() + 3600000)); } catch (_) {}
+      return null;
+    }
+    if (!res.ok) throw new Error('GitHub ' + res.status);
+    return res.json().then(function(data) {
+      try { localStorage.setItem(cachePrefix + url, JSON.stringify({ expiresAt: Date.now() + 60 * 60 * 1000, data: data })); } catch (_) {}
+      return data;
+    });
+  });
+}
 function npanelPranalaPluginVersion(item) {
   var base = String(item && item.version || '1.0.0').split('-')[0];
-  var repo = String(item && item.repo || '').replace(/\/$/, '');
-  var match = repo.match(/^https?:\/\/github\.com\/([^/]+)\/([^/#?]+)/i);
-  var key = match ? (match[1] + '/' + match[2].replace(/\.git$/i, '')).toLowerCase() : '';
-  if (!key) return base;
-  if (!npanelPranalaPluginCommitCache[key]) {
-    npanelPranalaPluginCommitCache[key] = { sha: '', loading: true };
-    fetch('https://api.github.com/repos/' + encodeURIComponent(match[1]) + '/' + encodeURIComponent(match[2].replace(/\.git$/i, '')) + '/commits?per_page=1', { headers: { Accept: 'application/vnd.github+json' }, credentials: 'omit' })
-      .then(function(res) { if (!res.ok) throw new Error('GitHub ' + res.status); return res.json(); })
-      .then(function(data) {
-        npanelPranalaPluginCommitCache[key] = { sha: Array.isArray(data) && data[0] ? String(data[0].sha || '').slice(0, 12) : '', loading: false };
-        npanelPranalaRefreshPluginShell();
-      }).catch(function() { npanelPranalaPluginCommitCache[key] = { sha: '', loading: false }; });
-  }
-  var sha = npanelPranalaPluginCommitCache[key].sha;
-  return base + (sha ? '-' + sha : '');
+  return base;
 }
 
 function npanelPranalaPluginListHtml() {
@@ -17398,8 +17815,8 @@ function npanelPranalaPluginListHtml() {
       + '</div>'
       + '<label class="np-pr-plugin-enabled"><input type="checkbox"' + (item.enabled ? ' checked' : '') + ' onchange="npanelPranalaPluginToggle(\'' + npanelHref(item.id) + '\', this.checked)"> Aktif</label>'
       + (item.updateAvailable ? '<button type="button" class="np-pr-setting-btn" onclick="npanelPranalaPluginUpdate(\'' + npanelHref(item.id) + '\')">Update</button>' : '')
-      + '<button type="button" class="np-pr-plugin-remove" onclick="npanelPranalaPluginRemove(\'' + npanelHref(item.id) + '\')">Uninstall</button>'
-      + '<details class="np-pr-plugin-config" ontoggle="npanelPranalaPluginDetail(this)"><summary>Configure</summary>'
+      + '<button type="button" class="np-pr-plugin-remove" onclick="npanelPranalaPluginRemove(\'' + npanelHref(item.id) + '\')">' + npPrT('plugin.uninstall') + '</button>'
+      + '<details class="np-pr-plugin-config" ontoggle="npanelPranalaPluginDetail(this)"><summary>' + npPrT('plugin.configure') + '</summary>'
         + npanelPranalaPluginSpecHtml(item)
       + '</details>'
     + '</div>';
@@ -17455,12 +17872,18 @@ function npanelPranalaPluginResultsHtml() {
 
 function npanelPranalaRefreshPluginShell() {
   var host = document.getElementById('np-pr-plugin-shell');
-  if (host) host.innerHTML = npanelPranalaPluginShellHtml();
+  if (host) {
+    host.innerHTML = npanelPranalaPluginShellHtml();
+    npPrTranslateSettings(host);
+  }
 }
 
 function npanelPranalaRefreshPluginResults() {
   var host = document.getElementById('np-pr-plugin-results');
-  if (host) host.innerHTML = npanelPranalaPluginResultsHtml();
+  if (host) {
+    host.innerHTML = npanelPranalaPluginResultsHtml();
+    npPrTranslateSettings(host);
+  }
 }
 
 function npanelPranalaPluginAdd(name, repo, extra) {
@@ -17651,8 +18074,8 @@ function npanelPranalaPluginSpecHtml(item) {
   var pluginName = item.name || item.title || item.slug || item.id || '';
   var liveHost = '<div class="np-pr-plugin-live" data-repo="' + npanelHref(item.repo || '') + '" data-name="' + npanelHref(pluginName) + '"></div>';
   var links = [['Situs web', item.website || item.homepage || item.repo], ['Kebijakan Privasi', item.privacyPolicy], ['Ketentuan Layanan', item.termsOfService]];
-  return '<div class="np-pr-plugin-detail"><strong>Informasi</strong>'
-      + '<span class="np-pr-plugin-label">Kapabilitas</span><ul>' + actions.map(function(action) { action = String(action); return '<li>' + npanelHref(action.charAt(0).toUpperCase() + action.slice(1)) + '</li>'; }).join('') + '</ul>'
+  return '<div class="np-pr-plugin-detail"><strong>' + npPrT('plugin.information') + '</strong>'
+      + '<span class="np-pr-plugin-label">' + npPrT('plugin.capabilities') + '</span><ul>' + actions.map(function(action) { action = String(action); return '<li>' + npanelHref(action.charAt(0).toUpperCase() + action.slice(1)) + '</li>'; }).join('') + '</ul>'
       + '<p>Pengembang Pranala</p><p>Kategori: ' + npanelHref(item.category || '-') + '</p><p>Versi: ' + npanelHref(npanelPranalaPluginVersion(item)) + '</p>'
       + links.map(function(link) { return link[1] ? '<p><img src="' + linkIcon + '" alt="" width="16" height="16"> <a href="' + npanelHref(link[1]) + '" target="_blank" rel="noopener noreferrer">' + link[0] + '</a></p>' : '<p><img src="' + linkIcon + '" alt="" width="16" height="16"> ' + link[0] + '</p>'; }).join('')
       + '<p style="margin-top:10px">Plugin ini dapat berisi satu atau beberapa aplikasi, seperti tercantum di atas. Saat terhubung ke aplikasi, Pranala dapat membagikan obrolan dan memori yang relevan kepada aplikasi tersebut untuk membantu memberikan konteks bagi permintaan Anda. Penggunaan data ini oleh aplikasi tunduk pada ketentuan dan kebijakan privasinya, yang dapat ditemukan di halaman aplikasi tersebut. Jika Memori diaktifkan, data dari aplikasi dapat digunakan secara proaktif untuk memberikan informasi atau saran yang bermanfaat. Pranala selalu menghormati preferensi data pelatihan Anda, termasuk untuk data dari aplikasi yang terhubung. Penggunaan aplikasi dapat disertai risiko yang lebih tinggi. Anda dapat mengelola preferensi atau memutuskan koneksi dari aplikasi kapan saja di pengaturan.</p>'
@@ -17668,30 +18091,27 @@ function npanelPranalaPluginDetail(node) {
     || /^(gh|github[\s_-]*cli)$/i.test(pluginName);
   if (isGitHubCli) {
     host.setAttribute('data-loaded', '1');
-    host.innerHTML = '<p class="np-pr-setting-help">Memeriksa status GitHub CLI...</p>';
-    fetch('/api/admin/npanel/pranala/github/status', { credentials: 'same-origin' }).then(function(response) {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.json();
-    }).then(function(status) {
+    host.innerHTML = '<p class="np-pr-setting-help">' + npPrT('github.loading') + '</p>';
+    npanelPranalaGetGithubStatus().then(function(status) {
       var content;
       var card = host.closest ? host.closest('.np-pr-plugin-item') : null;
       var statusIcon = card ? card.querySelector('.np-pr-plugin-status-icon img') : null;
       if (statusIcon) {
-        var iconStatus = !status.installed ? ['https://img.icons8.com/sf-regular/48/dc2626/error.png', 'Not Installed'] : (status.authenticated ? ['https://img.icons8.com/sf-regular/48/16a34a/ok.png', 'Connected'] : ['https://img.icons8.com/sf-regular/48/d97706/lock.png', 'Needs Auth']);
+        var iconStatus = status.connected ? ['https://img.icons8.com/sf-regular/48/16a34a/ok.png', npPrT('plugin.connected')] : ['https://img.icons8.com/sf-regular/48/d97706/lock.png', npPrT('github.needsAuth')];
         statusIcon.src = iconStatus[0];
         statusIcon.alt = iconStatus[1];
         statusIcon.parentNode.title = iconStatus[1];
       }
-      if (!status.installed) {
-        content = '<strong>GitHub CLI belum terinstall</strong><p>Install dengan perintah:</p><pre>sudo apt update &amp;&amp; sudo apt install gh -y</pre>';
-      } else if (!status.authenticated) {
-        content = '<strong>GitHub CLI belum login</strong><p>Login dengan perintah:</p><pre>gh auth login</pre>';
+      if (!status.connected) {
+        content = '<strong>' + npPrT('github.loginTitle') + '</strong><p>' + npPrT('github.loginPrompt') + '</p><pre>gh auth login</pre>';
       } else {
-        content = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.26 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><div><strong>Terhubung</strong><p style="margin:0;">Username: ' + npanelHref(status.username || '-') + '</p></div>';
+        content = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.26 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><div><strong>' + npPrT('github.connectedLabel') + '</strong><p style="margin:0;">Username: ' + npanelHref(status.username || '-') + '</p></div>';
       }
       host.innerHTML = '<div class="np-pr-plugin-detail"' + (status.installed && status.authenticated ? ' style="display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;gap:10px;"' : '') + '>' + content + '</div>';
+      npPrTranslateSettings(host);
     }).catch(function() {
-      host.innerHTML = '<p class="np-pr-setting-help">Status GitHub CLI tidak dapat dimuat.</p>';
+      host.innerHTML = '<p class="np-pr-setting-help">' + npPrT('github.statusError') + '</p>';
+      npPrTranslateSettings(host);
     });
     return;
   }
@@ -17708,10 +18128,7 @@ function npanelPranalaPluginDetail(node) {
   var headers = { Accept: 'application/vnd.github+json' };
   if (token) headers.Authorization = 'Bearer ' + token;
   var json = function(url) {
-    return fetch(url, { headers: headers, credentials: 'omit' }).then(function(res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    });
+    return npanelPranalaGithubJson(url, headers);
   };
   Promise.all([
     json('https://api.github.com/repos/' + full),
@@ -17735,9 +18152,11 @@ function npanelPranalaPluginDetail(node) {
       + rows.map(function(row) { return '<div class="np-pr-plugin-spec-row"><span>' + npanelHref(row[0]) + '</span><strong>' + npanelHref(row[1]) + '</strong></div>'; }).join('')
       + '</div>'
       + (release ? '<div class="np-pr-plugin-release"><span class="np-pr-plugin-label">Rilis terbaru ' + npanelHref(release.tag_name || release.name || '') + '</span><p>' + npanelHref(npanelPranalaStripEmoji(String(release.body || '').replace(/\s+/g, ' ')).slice(0, 400)) + '</p></div>' : '');
+    npPrTranslateSettings(host);
   }).catch(function(error) {
     host.setAttribute('data-loaded', '0');
-    host.innerHTML = '<p class="np-pr-setting-help">Gagal memuat dari sumber: ' + npanelHref((error && error.message) || String(error)) + '</p>';
+      host.innerHTML = '<p class="np-pr-setting-help">' + (error && error.message ? 'Gagal memuat dari sumber: ' + npanelHref(error.message) : npPrT('api.error')) + '</p>';
+    npPrTranslateSettings(host);
   });
 }
 
@@ -17792,13 +18211,19 @@ function npanelPranalaPluginStoreHtml() {
 function npanelPranalaPluginStoreSearch(value) {
   npanelPranalaState.pluginStoreQuery = String(value || '');
   var host = document.getElementById('np-pr-plugin-store-results');
-  if (host) host.innerHTML = npanelPranalaPluginStoreResultsHtml();
+  if (host) {
+    host.innerHTML = npanelPranalaPluginStoreResultsHtml();
+    npPrTranslateSettings(host);
+  }
 }
 
 function npanelPranalaPluginStoreDetail(name) {
   npanelPranalaState.pluginStoreDetail = String(name || '');
   var host = document.getElementById('np-pr-plugin-store-results');
-  if (host) host.innerHTML = npanelPranalaPluginStoreResultsHtml();
+  if (host) {
+    host.innerHTML = npanelPranalaPluginStoreResultsHtml();
+    npPrTranslateSettings(host);
+  }
 }
 
 function npanelPranalaPluginStoreCategory(category) {
@@ -17836,7 +18261,10 @@ function npanelPranalaPluginRepoSearch(value) {
 
 function npanelPranalaPluginRefreshRepoList() {
   var host = document.getElementById('np-pr-plugin-repo-list');
-  if (host) host.innerHTML = npanelPranalaPluginRepoListHtml();
+  if (host) {
+    host.innerHTML = npanelPranalaPluginRepoListHtml();
+    npPrTranslateSettings(host);
+  }
 }
 
 function npanelPranalaPluginRepoStatusSet(message, isError) {
@@ -17845,6 +18273,7 @@ function npanelPranalaPluginRepoStatusSet(message, isError) {
   if (!host) return;
   host.className = 'np-pr-plugin-status' + (isError ? ' is-error' : ' is-ok');
   host.textContent = String(message || '');
+  npPrTranslateSettings(host);
 }
 
 function npanelPranalaPluginRepoListHtml() {
@@ -20954,7 +21383,7 @@ function npanelPranalaVoiceSectionHtml() {
 
 function npanelPranalaLanguageSectionHtml() {
   return npanelPranalaSettingsCardHtml('language', 'Bahasa & Nada', 'Bahasa UI, bahasa jawaban, panjang, dan nada.',
-    npanelPranalaField('uiLanguage', { type: 'select', options: [['id', 'Indonesia']] })
+    npanelPranalaField('uiLanguage', { type: 'select', options: [['auto', npPrT('language.auto')], ['id', 'Indonesia'], ['en', 'English']] })
     + npanelPranalaField('responseLanguage', { type: 'select', label: 'Bahasa jawaban', options: [['id', 'Indonesia'], ['en', 'English'], ['auto', 'Ikuti pengguna']] })
     + npanelPranalaField('responseLength', { type: 'select', label: 'Panjang jawaban', options: [['short', 'Singkat'], ['balanced', 'Seimbang'], ['long', 'Lengkap']] })
     + npanelPranalaField('responseTone', { type: 'select', label: 'Nada jawaban', options: [['formal', 'Formal'], ['casual', 'Santai']] })
@@ -21429,7 +21858,7 @@ function npanelPranalaSettingsPageHtml() {
       + (key === 'model' ? npanelPranalaSettingsSummaryHtml() : '')
       + '<div class="np-pr-settings-content" id="np-pr-settings-content">' + npanelPranalaSettingsSectionHtml(key) + '</div>'
       + '<div class="np-pr-settings-foot">'
-        + '<div class="np-pr-settings-note">Pranala adalah AI buatan Northpers di dalam nPanel. Preferensi tampilan disimpan di browser, konfigurasi kerja disinkronkan ke server, dan API key disimpan terpisah di penyimpanan secret lokal.</div>'
+        + '<div class="np-pr-settings-note">Pranala adalah agent buatan Northpers di dalam nPanel. Preferensi tampilan disimpan di browser, konfigurasi kerja disinkronkan ke server, dan API key disimpan aman di penyimpanan secret lokal.</div>'
         + '<div class="np-pr-settings-actions">'
           + '<button type="button" class="np-pr-setting-btn is-danger" onclick="npanelPranalaResetSettings()">Reset semua pengaturan</button>'
           + '<button type="button" class="np-pr-setting-btn" onclick="npanelPranalaSetView(\'chat\')">Selesai</button>'
@@ -21447,6 +21876,7 @@ function npanelPranalaToolbarHtml() {
       + '<button type="button" class="np-ios-dot np-ios-expand" title="Fullscreen" aria-label="Fullscreen" onclick="npanelDashboardToggleFullscreen()"><span class="np-ios-glyph" aria-hidden="true">+</span></button>'
     + '</div>'
     + '<div class="np-pr-topbar-title"><span class="np-pr-topbar-name">Pranala</span></div>'
+    + '<div class="np-pr-gh-status" id="np-pr-gh-status" tabindex="0" aria-label="' + npPrT('github.connected') + '"><img src="https://img.icons8.com/?size=100&amp;id=12599&amp;format=png&amp;color=000000" alt="" width="16" height="16"><div class="np-pr-gh-tooltip" id="np-pr-gh-tooltip" role="tooltip"></div></div>'
   + '</div>';
 }
 
@@ -21455,7 +21885,34 @@ function npanelPranalaMountToolbar() {
   if (!slot) return false;
   slot.innerHTML = npanelPranalaToolbarHtml();
   slot.hidden = false;
+  npanelPranalaLoadGithubStatus();
   return true;
+}
+
+async function npanelPranalaLoadGithubStatus() {
+  var host = document.getElementById('np-pr-gh-status');
+  var tooltip = document.getElementById('np-pr-gh-tooltip');
+  if (!host || !tooltip) return;
+  try {
+    var status = await npanelPranalaGetGithubStatus();
+    if (!status || status.connected !== true) return;
+    host.classList.add('is-connected');
+    tooltip.innerHTML = '<strong>@' + npanelHref(status.username || '') + '</strong><br>' + npanelHref(status.workspacePath || '') + (status.remoteUrl ? '<br>' + npanelHref(status.remoteUrl) : '');
+  } catch (_) {}
+}
+
+function npanelPranalaGetGithubStatus(force) {
+  if (npPrGithubStatusPromise) return npPrGithubStatusPromise;
+  if (!force && npPrGithubStatusCache !== null) return Promise.resolve(npPrGithubStatusCache);
+  npPrGithubStatusPromise = api('/api/admin/npanel/pranala/github-status').then(function(status) {
+    npPrGithubStatusCache = status;
+    npPrGithubStatusPromise = null;
+    return status;
+  }, function(error) {
+    npPrGithubStatusPromise = null;
+    throw error;
+  });
+  return npPrGithubStatusPromise;
 }
 
 function npanelPranalaChatBodyHtml() {
@@ -22256,18 +22713,18 @@ function npanelPranalaRenderSidebar() {
     var renaming = npanelPranalaState.renamingId === chat.id;
     var chatId = npanelHref(chat.id);
     var rowMenu = '<div class="np-pr-chat-menu-wrap is-history">'
-      + '<button type="button" class="np-pr-chat-menu-btn" title="Menu chat" aria-label="Menu chat" aria-haspopup="menu" aria-expanded="false" onclick="npanelPranalaToggleHistoryMenu(event)"><img src="https://img.icons8.com/?size=100&amp;id=ak92fQuQ1tKa&amp;format=png&amp;color=000000" alt="" width="14" height="14" loading="lazy" decoding="async"></button>'
-      + '<div class="np-pr-chat-menu" role="menu" aria-label="Menu sesi chat" hidden>'
-        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaShareChatById(\'' + chatId + '\')">' + historyImg('share') + '<span>Bagikan</span></button>'
-        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaTogglePinChatById(\'' + chatId + '\')">' + historyImg('pin') + '<span>' + (chat.pinned ? 'Lepas sematan' : 'Sematkan') + '</span></button>'
-        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaRenameChatById(\'' + chatId + '\')">' + historyImg('edit') + '<span>Rename</span></button>'
-        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaToggleChatUnread(\'' + chatId + '\')">' + historyImg('new-message') + '<span>' + (chat.unread ? 'Tandai sudah dibaca' : 'Tandai belum dibaca') + '</span></button>'
-        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaDeleteChatById(\'' + chatId + '\')">' + historyImg('trash') + '<span>Hapus</span></button>'
+      + '<button type="button" class="np-pr-chat-menu-btn" title="' + npPrT('chat.menu') + '" aria-label="' + npPrT('chat.menu') + '" aria-haspopup="menu" aria-expanded="false" onclick="npanelPranalaToggleHistoryMenu(event)"><img src="https://img.icons8.com/?size=100&amp;id=98963&amp;format=png&amp;color=000000" alt="" width="14" height="14" loading="lazy" decoding="async"></button>'
+      + '<div class="np-pr-chat-menu" role="menu" aria-label="' + npPrT('chat.sessionMenu') + '" hidden>'
+        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaShareChatById(\'' + chatId + '\')">' + historyImg('share') + '<span>' + npPrT('chat.share') + '</span></button>'
+        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaTogglePinChatById(\'' + chatId + '\')">' + historyImg('pin') + '<span>' + npPrT(chat.pinned ? 'chat.unpin' : 'chat.pin') + '</span></button>'
+        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaRenameChatById(\'' + chatId + '\')">' + historyImg('edit') + '<span>' + npPrT('chat.rename') + '</span></button>'
+        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaToggleChatUnread(\'' + chatId + '\')">' + historyImg('new-message') + '<span>' + npPrT(chat.unread ? 'chat.read' : 'chat.unread') + '</span></button>'
+        + '<button type="button" class="np-pr-chat-menu-item" role="menuitem" onclick="npanelPranalaDeleteChatById(\'' + chatId + '\')">' + historyImg('trash') + '<span>' + npPrT('chat.delete') + '</span></button>'
       + '</div>'
     + '</div>';
     return '<div class="np-pr-chat-row' + active + (chat.pinned ? ' is-pinned' : '') + (renaming ? ' is-renaming' : '') + (chat.unread ? ' is-unread' : '') + '">'
       + (renaming
-        ? '<input type="text" class="np-pr-chat-rename" id="np-pr-chat-rename" maxlength="60" value="' + npanelHref(chat.title) + '" aria-label="Nama sesi chat" onkeydown="npanelPranalaRenameKeydown(event, \'' + npanelHref(chat.id) + '\')" onblur="npanelPranalaCancelRename()">'
+        ? '<input type="text" class="np-pr-chat-rename" id="np-pr-chat-rename" maxlength="60" value="' + npanelHref(chat.title) + '" aria-label="' + npPrT('chat.name') + '" onkeydown="npanelPranalaRenameKeydown(event, \'' + npanelHref(chat.id) + '\')" onblur="npanelPranalaCancelRename()">'
         : '<button type="button" class="np-pr-chat-item" onclick="npanelPranalaOpenChat(\'' + npanelHref(chat.id) + '\')" title="' + npanelHref(npanelPranalaDisplayTitle(chat.title)) + '">' + pin + npanelHref(npanelPranalaDisplayTitle(chat.title)) + '</button>')
       + (renaming ? '' : rowMenu)
     + '</div>';
@@ -22437,6 +22894,7 @@ function npanelPranalaUpdateStreamingMessage(message) {
 
 function npanelPranalaStop() {
   npanelPranalaStopStatusTimer();
+  npanelPranalaStopElapsedTimer();
   if (npanelPranalaState.controller) {
     try { npanelPranalaState.controller.abort(); } catch (_) {}
   }
@@ -22675,13 +23133,13 @@ async function npanelPranalaDeleteActiveChat() {
     return;
   }
   var confirmed = typeof npanelConfirmAsync === 'function'
-    ? await npanelConfirmAsync('Hapus sesi chat "' + String(chat.title || 'Percakapan') + '"? Tindakan ini tidak bisa dibatalkan.')
-    : !!(typeof window !== 'undefined' && window.confirm && window.confirm('Hapus sesi chat ini?'));
+    ? await npanelConfirmAsync(npPrT('chat.deleteConfirm').replace('{name}', String(chat.title || 'Percakapan')))
+    : !!(typeof window !== 'undefined' && window.confirm && window.confirm(npPrT('chat.deleteFallback')));
   if (!confirmed) return;
   var id = chat.id;
   var wasActive = npanelPranalaState.activeId === id;
   npanelPranalaDeleteChat(id);
-  if (wasActive) npanelPranalaToast('Sesi chat dihapus.');
+  if (wasActive) npanelPranalaToast(npPrT('chat.deleted'));
 }
 
 function npanelPranalaChatById(id) {
@@ -22775,11 +23233,11 @@ async function npanelPranalaDeleteChatById(id) {
   var chat = npanelPranalaChatById(id);
   if (!chat) return;
   var confirmed = typeof npanelConfirmAsync === 'function'
-    ? await npanelConfirmAsync('Hapus sesi chat "' + String(chat.title || 'Percakapan') + '"? Tindakan ini tidak bisa dibatalkan.')
-    : !!(typeof window !== 'undefined' && window.confirm && window.confirm('Hapus sesi chat ini?'));
+    ? await npanelConfirmAsync(npPrT('chat.deleteConfirm').replace('{name}', String(chat.title || 'Percakapan')))
+    : !!(typeof window !== 'undefined' && window.confirm && window.confirm(npPrT('chat.deleteFallback')));
   if (!confirmed) return;
   npanelPranalaDeleteChat(chat.id);
-  npanelPranalaToast('Sesi chat dihapus.');
+  npanelPranalaToast(npPrT('chat.deleted'));
 }
 
 function npanelPranalaFileName(title, ext) {
@@ -23177,6 +23635,27 @@ function npanelPranalaUpdateMemory(chat, userMessage, assistantMessage) {
   chat.memory = lines.slice(-10).join('\n').slice(-2500);
 }
 
+function npanelPranalaBuildRollingSummary(chat) {
+  if (!chat || !Array.isArray(chat.messages)) return;
+  var messages = chat.messages.filter(function(message) {
+    return message && !message.streaming && (message.role === 'user' || message.role === 'assistant') && String(message.content || '').trim();
+  });
+  var totalChars = messages.reduce(function(total, message) { return total + String(message.content || '').length; }, 0);
+  if (totalChars <= 16000 || messages.length <= 6) return;
+  var older = messages.slice(0, -6);
+  var facts = older.map(function(message) {
+    return (message.role === 'user' ? 'Pengguna: ' : 'Pranala: ') + String(message.content || '').replace(/\s+/g, ' ').trim();
+  });
+  var prior = String(chat.summary || '').trim();
+  chat.summary = [
+    'Tujuan: Lanjutkan tujuan utama percakapan berdasarkan konteks berikut.',
+    'Info Penting: ' + (prior ? prior.replace(/\n/g, ' | ') + ' | ' : '') + facts.join(' | '),
+    'Progres: Pertahankan keputusan dan pekerjaan yang sudah dicapai dalam pesan lama.',
+    'Konteks Aktif: Gunakan ringkasan ini bersama enam pesan terbaru.'
+  ].join('\n').slice(-6000);
+  chat.summarizedUntil = Number(older[older.length - 1].at) || chat.messages.indexOf(older[older.length - 1]);
+}
+
 function npanelPranalaNextChunk(buffer) {
   var text = String(buffer || '');
   if (!text) return '';
@@ -23203,9 +23682,10 @@ async function npanelPranalaStreamReply(chat, options) {
   if (!lastUser) return;
   var text = npanelPranalaMessageForModel(lastUser);
   var mode = npanelPranalaMode(chat.mode);
-  var replyTokens = mode === 'prd' ? Math.max(1600, Number(npanelPranalaState.maxTokens) || 0) : Number(npanelPranalaState.maxTokens) || 700;
-  var assistant = { role: 'assistant', content: '', pending: '', at: Date.now(), durationMs: 0, model: npanelPranalaState.model, agentName: npanelPranalaAgentName(), streaming: true, webSearch: !!lastUser.webSearch, attachments: npanelPranalaSanitizeAttachments(lastUser.attachments), sources: Array.isArray(npanelPranalaState.pendingSources) && npanelPranalaState.pendingSources.length ? npanelPranalaState.pendingSources.slice() : undefined };
+  var replyTokens = Number(npanelPranalaState.maxTokens) || 700;
+  var assistant = { role: 'assistant', content: '', pending: '', at: Date.now(), durationMs: 0, model: npanelPranalaState.model, provider: npanelPranalaState.provider, mode: mode, requestPrompt: text, agentName: npanelPranalaAgentName(), streaming: true, webSearch: !!lastUser.webSearch, attachments: npanelPranalaSanitizeAttachments(lastUser.attachments), sources: Array.isArray(npanelPranalaState.pendingSources) && npanelPranalaState.pendingSources.length ? npanelPranalaState.pendingSources.slice() : undefined };
   npanelPranalaStartStatusTimer(assistant);
+  npanelPranalaStartElapsedTimer(assistant);
   var revealTimer = null;
   var revealStep = function() {
     revealTimer = null;
@@ -23222,7 +23702,7 @@ async function npanelPranalaStreamReply(chat, options) {
   };
   var queueDelta = function(text) {
     assistant.pending = String(assistant.pending || '') + String(text || '');
-    if (!revealTimer) revealTimer = setTimeout(revealStep, 20);
+    if (!revealTimer) revealStep();
   };
   var flushReveal = function() {
     if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
@@ -23245,11 +23725,12 @@ async function npanelPranalaStreamReply(chat, options) {
     if (npanelPranalaState.useHistory === false) {
       history = [{ role: 'user', content: text }];
     } else {
-      history = chat.messages
+        npanelPranalaBuildRollingSummary(chat);
+        history = chat.messages
         .filter(function(message) {
           return !message.streaming && (message.role === 'user' || message.role === 'assistant') && String(message.content || '').trim();
         })
-        .slice(-Math.max(1, Math.round(npanelPranalaState.contextMessages || NPANEL_PRANALA_DEFAULTS.contextMessages)))
+        .slice(-Math.min(6, Math.max(1, Math.round(npanelPranalaState.contextMessages || NPANEL_PRANALA_DEFAULTS.contextMessages))))
         .map(function(message) {
           return { role: message.role, content: npanelPranalaMessageForModel(message) };
         });
@@ -23259,6 +23740,7 @@ async function npanelPranalaStreamReply(chat, options) {
     if (agentMode) {
       payload = {
         messages: history,
+        summary: String(chat.summary || ''),
         provider: npanelPranalaState.provider,
         apiKey: npanelPranalaState.apiKey,
         baseUrl: npanelPranalaState.apiBase,
@@ -23287,6 +23769,9 @@ async function npanelPranalaStreamReply(chat, options) {
       var stop = String(npanelPranalaState.stopSequence || '').trim();
       payload = {
         messages: history,
+        summary: String(chat.summary || ''),
+        mode: mode,
+        provider: npanelPranalaState.provider,
         model: npanelPranalaState.model,
         temperature: npanelPranalaState.temperature,
         maxTokens: replyTokens,
@@ -23336,10 +23821,15 @@ async function npanelPranalaStreamReply(chat, options) {
         if (!line) return;
         var event;
         try { event = JSON.parse(line); } catch (_) { return; }
+        npanelPranalaStreamStatus(assistant, event);
+        npanelPranalaUpdateStreamingStatus(assistant);
         if (event.type === 'delta') {
           queueDelta(event.text);
+        } else if (event.type === 'status') {
+          npanelPranalaUpdateStreamingStatus(assistant);
         } else if (event.type === 'action') {
           npanelPranalaTrackAgentAction(assistant, event);
+          npanelPranalaUpdateStreamingStatus(assistant);
         } else if (event.type === 'usage') {
           assistant.usage = {
             tokens: Math.max(Number(assistant.usage && assistant.usage.tokens) || 0, Number(event.tokens) || 0),
@@ -23381,6 +23871,7 @@ async function npanelPranalaStreamReply(chat, options) {
     }
   } finally {
     npanelPranalaStopStatusTimer();
+    npanelPranalaStopElapsedTimer();
     flushReveal();
     assistant.streaming = false;
     (assistant.actions || []).forEach(function(action) {
@@ -23564,6 +24055,7 @@ function npanelPranalaRenderBody() {
   }
   if (!isSettings) npanelPranalaRenderChat();
   else npanelPranalaSettingsHooks();
+  if (isSettings) npPrTranslateSettings(body);
 }
 
 function npanelPranalaSyncSettingsButton() {

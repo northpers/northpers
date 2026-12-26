@@ -4,6 +4,7 @@ const express = require('express');
 const dns = require('dns').promises;
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
 const fsp = require('fs').promises;
 const fspConstants = require('fs').constants;
 const { execFile, spawn } = require('child_process');
@@ -2053,6 +2054,26 @@ function npanelPranalaModel() {
   return String(process.env.NPANEL_OLLAMA_MODEL || '').trim() || 'gemma3:1b';
 }
 
+router.get('/npanel/pranala/prd-file', (req, res) => {
+  const workspaceRoot = path.resolve('/home/hostinesia/northline');
+  const requestedPath = String(req.query.path || '').trim();
+  if (!requestedPath) return res.status(400).json({ ok: false, error: 'Path wajib diisi' });
+
+  const resolvedPath = path.resolve(workspaceRoot, requestedPath);
+  if (resolvedPath !== workspaceRoot && !resolvedPath.startsWith(workspaceRoot + path.sep)) {
+    return res.status(403).json({ ok: false, error: 'Path di luar folder kerja ditolak' });
+  }
+  if (path.extname(resolvedPath).toLowerCase() !== '.md') {
+    return res.status(403).json({ ok: false, error: 'Hanya file .md yang diizinkan' });
+  }
+  if (!fs.existsSync(resolvedPath) || !fs.statSync(resolvedPath).isFile()) {
+    return res.status(404).json({ ok: false, error: 'File tidak ditemukan' });
+  }
+
+  const content = fs.readFileSync(resolvedPath, 'utf8');
+  return res.json({ ok: true, path: resolvedPath, content });
+});
+
 router.get('/npanel/pranala/config', async (req, res) => {
   const model = npanelPranalaModel();
   let models = [];
@@ -2191,15 +2212,24 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
   const requestedLimit = Number(req.body && req.body.contextLimit);
   const contextLimit = Number.isFinite(requestedLimit) ? Math.min(24, Math.max(1, Math.round(requestedLimit))) : 12;
   const raw = Array.isArray(req.body && req.body.messages) ? req.body.messages : [];
-  const messages = raw
+  let messages = raw
     .filter((item) => item && (item.role === 'user' || item.role === 'assistant') && String(item.content || '').trim())
     .slice(-contextLimit)
     .map((item) => ({ role: item.role, content: String(item.content || '').slice(0, 12000) }));
+  const totalMessageChars = messages.reduce((total, item) => total + item.content.length, 0);
+  const historyTruncated = totalMessageChars > 16000 && messages.length > 6;
+  if (historyTruncated) messages = messages.slice(-6);
+  const conversationSummary = typeof (req.body && req.body.summary) === 'string'
+    ? req.body.summary.trim().slice(0, 6000)
+    : '';
   if (!messages.length || messages[messages.length - 1].role !== 'user') {
     return res.status(400).json({ success: false, message: 'Pesan pengguna diperlukan.' });
   }
   const requestedModel = String((req.body && req.body.model) || '').trim();
   const model = /^[a-z0-9][a-z0-9._:-]{0,79}$/i.test(requestedModel) ? requestedModel : npanelPranalaModel();
+  const requestMode = String((req.body && req.body.mode) || '').toLowerCase();
+  const isPrdRequest = requestMode === 'prd';
+  const activeProvider = String((req.body && req.body.provider) || '').trim() || 'Local runtime';
   const requestedTemp = Number(req.body && req.body.temperature);
   const temperature = Number.isFinite(requestedTemp) ? Math.min(1.5, Math.max(0, requestedTemp)) : 0.6;
   const requestedTokens = Number(req.body && req.body.maxTokens);
@@ -2247,12 +2277,17 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
   const webSources = requestedWeb
     ? await npanelPranalaWebSearch(messages[messages.length - 1].content, { limit: webSearchLimit, allowedDomains: webAllowedDomains })
     : [];
-  let systemPrompt = 'Kamu adalah Pranala, asisten AI buatan Northpers yang berjalan di dalam nPanel secara lokal di server dengan model ' + model + '. '
+  let systemPrompt = 'Kamu adalah Pranala, asisten AI buatan Northpers yang berjalan di dalam nPanel dengan provider ' + activeProvider + ' dan model ' + model + '. '
     + 'Kamu adalah agent AI yang tegas, teliti, dan jujur: pahami permintaan, periksa konteks yang relevan, susun langkah, kerjakan, lalu verifikasi hasilnya sebelum menjawab. '
     + 'Lakukan penalaran internal sebelum menjawab; tampilkan hanya kesimpulan dan langkah penting, bukan proses berpikir mentah. '
     + 'Jangan mengarang fakta, jangan mengaku sudah melakukan sesuatu yang belum dilakukan, dan jika tidak yakin katakan terus terang beserta alasannya. '
     + 'Jawab dalam bahasa yang dipakai pengguna (utamakan bahasa Indonesia), jelas, dan langsung ke inti. '
-    + 'Gunakan paragraf pendek dan daftar bila membantu. Hindari heading markdown yang berat.'
+    + 'Gunakan paragraf pendek dan daftar bila membantu. Hindari heading markdown yang berat.';
+  if (isPrdRequest) {
+    systemPrompt += '\n\nMode Create PRD:\nKamu adalah Product Manager & Software Architect senior.\nBuat PRD (Product Requirements Document) yang lengkap, jelas, dan rapi dalam format Markdown.\n\nATURAN:\n1. Tulis dalam bahasa Indonesia yang natural dan mudah dipahami.\n2. Jelaskan alasan singkat di setiap bagian penting agar pembaca paham konteksnya.\n3. Jangan mengulang bagian atau judul yang sama.\n4. Tidak perlu membuat flowchart atau diagram Mermaid.\n\nSTRUKTUR:\n## Pengantar\n## 1. Tujuan & Metrik Keberhasilan (KPI)\n## 2. Alur Pengguna (User Flow)\n## 3. Kebutuhan Fungsional & Non-Fungsional\n## 4. Arsitektur Data & Spesifikasi API\n## 5. Contoh Kode Implementasi\n## 6. Kriteria Penerimaan & Risiko';
+  }
+  systemPrompt += '\n\nAturan penggunaan plugin aktif: Saat pengguna meminta menggunakan plugin aktif, jika ada plugin aktif yang relevan dengan tugas (misalnya GitHub CLI untuk repo/commit/push/PR, SearXNG untuk pencarian web, Document Reader untuk file dokumen), WAJIB panggil tool plugin tersebut. Jika memang tidak ada plugin aktif yang cocok dengan tugas, jelaskan secara singkat plugin apa yang aktif dan kenapa tugas tetap dikerjakan dengan tool lokal—tanpa terdengar menolak.'
+    + (conversationSummary ? '\n\nRingkasan percakapan sebelumnya:\n' + conversationSummary : '')
     + (extraInstructions ? '\n\nInstruksi tambahan dari pengguna:\n' + extraInstructions : '');
   if (requestedWeb) {
     if (webSources.length) {
@@ -2305,12 +2340,12 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
     });
   } catch (error) {
     clearTimeout(timeout);
-    const message = controller.signal.aborted ? 'Permintaan dihentikan.' : 'Ollama lokal tidak dapat dihubungi.';
+    const message = controller.signal.aborted ? 'Permintaan dihentikan.' : activeProvider + ' tidak dapat dihubungi.';
     return res.status(502).json({ success: false, message });
   }
   if (!upstream.ok || !upstream.body) {
     clearTimeout(timeout);
-    let detail = 'Model lokal tidak tersedia.';
+    let detail = activeProvider + ' · ' + model + ' tidak tersedia.';
     try {
       const data = await upstream.json();
       if (data && data.error) detail = String(data.error);
@@ -2331,6 +2366,7 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
     if (!res.writableEnded) res.write(JSON.stringify(event) + '\n');
   };
   send({ type: 'usage', tokens: 0, limit: contextBudget });
+  send({ type: 'status', text: activeProvider + ' · ' + model + ' sedang menyusun jawaban…' });
   if (webSources.length) {
     send({ type: 'action', name: 'web_search', detail: webSources.length + ' sumber', status: 'done' });
   }
@@ -2356,9 +2392,11 @@ router.post('/npanel/pranala/chat', requireSameOrigin, async (req, res) => {
         }
       }
     }
-    if (!finished) send({ type: 'done', model, durationMs: Date.now() - started, sources: webSources });
+    if (!finished) {
+      send({ type: 'done', model, durationMs: Date.now() - started, sources: webSources });
+    }
   } catch (error) {
-    if (!controller.signal.aborted) send({ type: 'error', message: 'Koneksi ke model lokal terputus.' });
+    if (!controller.signal.aborted) send({ type: 'error', message: 'Koneksi ke ' + activeProvider + ' · ' + model + ' terputus.' });
   } finally {
     clearTimeout(timeout);
     try { await reader.cancel(); } catch (_) {}
@@ -3833,6 +3871,18 @@ router.get('/npanel/pranala/github/status', (req, res) => {
     const installed = !(error && error.code === 'ENOENT');
     const usernameMatch = output.match(/Logged in to [^\s]+ account ([^\s]+)/i);
     res.json({ success: true, installed, authenticated: !error, username: usernameMatch ? usernameMatch[1] : null, message: output || (installed ? 'GitHub CLI belum login.' : 'GitHub CLI belum terpasang.') });
+  });
+});
+
+router.get('/npanel/pranala/github-status', (req, res) => {
+  const workspacePath = process.cwd();
+  execFile('gh', ['auth', 'status'], { cwd: workspacePath, timeout: 5000 }, (error, stdout, stderr) => {
+    const output = String(stdout || stderr || '').replace(/\u001b\[[0-9;]*m/g, '').trim();
+    const usernameMatch = output.match(/Logged in to [^\s]+ account ([^\s]+)/i);
+    const connected = !error && !!usernameMatch;
+    execFile('git', ['remote', 'get-url', 'origin'], { cwd: workspacePath, timeout: 5000 }, (gitError, gitStdout) => {
+      res.json({ connected, username: connected ? usernameMatch[1] : null, workspacePath, remoteUrl: gitError ? null : String(gitStdout || '').trim() || null });
+    });
   });
 });
 
